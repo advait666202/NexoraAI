@@ -38,3 +38,23 @@ ruff check .
 ```
 
 Environment variables are listed in [.env.example](.env.example). Get the shared development values with `vercel env pull apps/api/.env.local`. Without them the API still runs: with no `DATABASE_URL` it uses an in-memory store, and with no `AI_GATEWAY_API_KEY` the LLM client returns placeholder text.
+
+## Run everything together
+
+[vercel.json](vercel.json) defines two Vercel Services: `web` (`apps/web`, Next.js) and `api` (`apps/api`, FastAPI). Requests to `/api/v1/...` go to the API and everything else goes to the web app. You need a recent Vercel CLI (`npm i -g vercel@latest`) and [uv](https://docs.astral.sh/uv/), which Vercel uses to run the Python service.
+
+```bash
+cd apps/web && npm install && cd ../..
+vercel link        # once, choose the Nexora AI project
+vercel dev         # or `vercel dev --local` to run without logging in
+```
+
+Open http://localhost:3000. The page should say `API health: ok, version 0.1.0`.
+
+**Windows, path with a space:** if `vercel dev` stops with `No dev server available for service "api"`, run it again with `--debug`. If the log says `Found uv at "C:\Users\Your Name\..." but could not run "uv --version"`, Vercel's Python builder is tripping over the space in the path. In PowerShell, put the short (no-space) form of uv's folder first on `PATH` for that session, then start `vercel dev` again:
+
+```powershell
+$uvDir = (New-Object -ComObject Scripting.FileSystemObject).GetFolder((Split-Path (Get-Command uv).Source)).ShortPath
+$env:PATH = "$uvDir;$env:PATH"
+vercel dev
+```
