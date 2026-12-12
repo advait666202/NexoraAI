@@ -1,0 +1,83 @@
+# Frontend requests for Part A
+
+What the frontend (Part B) needs from the API that `docs/Nexora_AI_Tech_Stack.md` (sections 6 and 7), `docs/api-examples.md` and `apps/api/nexora/schemas/` do not define yet. Each entry is written so it can be opened as a GitHub issue. Zedan reviews them and opens the issues; none has been opened from here.
+
+The frontend builds on stand-in types for these (`apps/web/lib/api/provisional.ts`) and on mock data (`NEXT_PUBLIC_USE_MOCKS=1`). When a contract is published, only `lib/api/` changes; the screens do not.
+
+Last updated with: `b/ui-setup` (Setup screen).
+
+---
+
+## A1. `[for A] Document the POST /api/v1/plan/preview response`
+
+- **Why:** The Setup screen shows the live preview. Section 7 says the route returns "instant TVM and Monte Carlo" figures, but no schema or example defines the response, so the frontend cannot type it.
+- **Screen:** Setup, Plan preview panel.
+- **Request:** a `Goal`, as the schema says (no change).
+- **Response fields the screen uses** (names follow `engine/tvm.py` and `MonteCarloResult`; any names are fine as long as they are documented):
+  - `goal`: the `Goal` the figures were computed for, echoed back. The screen compares it with the inputs on screen to mark figures as out of date, without guessing.
+  - `assumptions.annual_rate`, `assumptions.inflation`, `assumptions.volatility`: the decimals the engine used. `Goal` has no fields for them, so the screen can only show them if the response does.
+  - `future_value`: nominal value at the horizon, AED.
+  - `real_value`: the same in today's money, AED.
+  - `required_monthly_saving`: AED a month.
+  - `p_goal_real` (or a full `MonteCarloResult`): probability of reaching the goal in today's money.
+- **Expected behaviour:** `200` with the fields above; `422` with FastAPI's standard `{"detail": [{"loc": [...], "msg": "..."}]}` for invalid input (the screen already maps `loc` to the form field).
+- **Acceptance criteria:** an example request and response in `docs/api-examples.md`; for the base case it returns 1,718,891 / 951,708 / 2,648 / about 0.36 with assumptions 0.08 / 0.03 / 0.15.
+- **Part C dependency:** yes. The figures come from Alex's `engine.future_value`, `real_value`, `required_monthly_saving` and `simulate`.
+
+## A2. `[for A] Document the POST /api/v1/runs response`
+
+- **Why:** Setup's "Start analysis" button starts a run. Section 7 says the route "Returns `run_id`", but not the JSON shape or status code.
+- **Screen:** Setup, Start analysis.
+- **Response the frontend assumes:** `{"run_id": "<uuid>"}`, status `201` or `202`.
+- **Acceptance criteria:** an example in `docs/api-examples.md`, including the `422` shape.
+- **Part C dependency:** no.
+
+## A3. `[for A] Evidence for engine-computed figures`
+
+- **Why:** Every financial figure must lead to its evidence (source, date, link) from the screen it appears on. The schema allows `Evidence.url = null` for figures the engine computed itself, but no output links a figure to an `Evidence` record: the preview response, `RiskMetrics`, `MonteCarloResult` and `StrategyCandidates` carry no `source_id`. Today the Setup screen can only say "Nexora engine, no external data" and shows the date as "Not provided by the API".
+- **Screens:** Setup now; Review, Evidence and Report later.
+- **Needed:** for each displayed figure, either an `Evidence` record (with `retrieved_at` as the computation time, `url = null`) or a `source_id` the frontend can look up in `GET /runs/{run_id}/evidence`.
+- **Acceptance criteria:** a documented way to go from any number in a response to its evidence record.
+- **Part C dependency:** yes. The quant outputs would need a reference to their inputs' evidence.
+
+## A4. `[for A] Per-step statuses in GET /api/v1/runs/{run_id}`
+
+- **Why:** Section 7 says the route returns "current stage, step statuses, and the filled parts of RunState". `RunState` has `stage` but no step statuses, and `Stage` has 12 values while the brief describes a seven-step progress screen.
+- **Screen:** Analysis progress (not built yet).
+- **Needed:** the list of steps the progress screen should show, each with a status (for example `pending` / `running` / `done` / `failed` / `skipped`) and optionally start and finish times.
+- **Acceptance criteria:** documented in section 6 or `api-examples.md`, with which `Stage` values map to which step.
+- **Part C dependency:** no.
+
+## A5. `[for A] Document the report response`
+
+- **Why:** `GET /api/v1/runs/{run_id}/report` returns "final report JSON with every figure's evidence", but there is no schema for it.
+- **Screen:** Report (not built yet). The client types it as `unknown` for now.
+- **Acceptance criteria:** a schema or example in `api-examples.md`.
+- **Part C dependency:** possibly, for the figures it includes.
+
+## A6. `[for A] Error response format and the decision endpoint's rejections`
+
+- **Why:** Only FastAPI's default `422` shape is known. The frontend needs to know what `POST /runs/{run_id}/decision` returns when a run is not at `awaiting_approval` or validation has not passed (the screen relies on the backend for that rule), and what an unknown `run_id` returns.
+- **Screens:** Review; any screen that loads a run.
+- **Needed:** status codes and body for: run not found, decision at the wrong stage, decision when `validation_report.passed` is false. The frontend currently maps `404` to "not available" and `409` to "not available at the current stage".
+- **Acceptance criteria:** documented in `api-examples.md`.
+- **Part C dependency:** no.
+
+## A7. `[for A] GET /api/v1/runs/{run_id}/evidence response shape`
+
+- **Why:** Section 7 says "all evidence records for the run". The frontend assumes a JSON array of `Evidence`; it could also be wrapped in an object.
+- **Screen:** Evidence (not built yet).
+- **Acceptance criteria:** an example in `api-examples.md`.
+- **Part C dependency:** no.
+
+## A8. `[for A] Freshness of data on screen`
+
+- **Why:** Screens must never present stale data as fresh. `DataQualityReport.stale_series` lists stale series as free text (`"ADX:ADNOCDIST, last 2026-11-30"`), and `Evidence` has `data_date` but no freshness limit or stale flag. The frontend should not decide freshness on its own.
+- **Screens:** Evidence, Review, Report.
+- **Needed:** a per-evidence `stale` flag (or the freshness limit used by the quality gate), so a figure can be marked stale next to its source.
+- **Acceptance criteria:** documented field; the critic and the screen agree on what is stale.
+- **Part C dependency:** the critic's `stale_data` issue type uses the same rule.
+
+## Note for Vercel previews
+
+To show the frontend on mock data, the Preview environment needs `NEXT_PUBLIC_USE_MOCKS=1` (already listed in `.env.example`). It is read at build time, so a redeploy is needed after changing it. With it unset, the preview calls the real API and, until A1 and A2 exist, Setup shows its error state.

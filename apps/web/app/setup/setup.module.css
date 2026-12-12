@@ -1,0 +1,604 @@
+/* Setup screen. Tokens come from app/globals.css; rules from DESIGN.md. */
+
+.page {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: var(--space-7) var(--space-5) var(--space-8);
+}
+
+.intro {
+  max-width: 42rem;
+  margin-bottom: var(--space-7);
+}
+
+.title {
+  font-size: var(--text-3xl);
+  letter-spacing: -0.025em;
+}
+
+.lead {
+  margin-top: var(--space-3);
+  color: var(--ink-2);
+  font-size: var(--text-lg);
+  line-height: 1.45;
+  max-width: 65ch;
+}
+
+/* Desktop: inputs on the left, preview pinned on the right, action under the inputs.
+   Phone: inputs, then the preview, then the action, in one column. */
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "form"
+    "preview"
+    "action";
+  gap: var(--space-6);
+}
+
+@media (min-width: 64rem) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr) 27rem;
+    grid-template-areas:
+      "form preview"
+      "action preview";
+    grid-template-rows: auto 1fr;
+    column-gap: var(--space-7);
+    row-gap: var(--space-6);
+  }
+
+  .previewArea {
+    position: sticky;
+    top: var(--space-5);
+    align-self: start;
+  }
+}
+
+.formArea {
+  grid-area: form;
+  min-width: 0;
+}
+
+.previewArea {
+  grid-area: preview;
+  min-width: 0;
+}
+
+.actionArea {
+  grid-area: action;
+  min-width: 0;
+}
+
+.sectionTitle {
+  font-size: var(--text-lg);
+}
+
+.subTitle {
+  font-size: var(--text-md);
+}
+
+/* Form */
+
+.form {
+  margin-top: var(--space-5);
+  display: grid;
+  gap: var(--space-5);
+  max-width: 34rem;
+}
+
+.field,
+.fieldset {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.label {
+  font-weight: 550;
+  font-size: var(--text-md);
+  padding: 0;
+}
+
+.optional {
+  font-weight: 400;
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+  margin-left: var(--space-1);
+}
+
+.help {
+  font-size: var(--text-sm);
+  color: var(--ink-3);
+  line-height: 1.45;
+}
+
+.inputGroup {
+  margin-top: var(--space-1);
+  display: flex;
+  align-items: stretch;
+  background: var(--surface);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  transition: border-color var(--duration-fast) ease;
+}
+
+.inputGroup:focus-within {
+  border-color: var(--focus);
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.inputGroup[data-invalid] {
+  border-color: var(--error);
+}
+
+.unit {
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--ink-3);
+  background: var(--surface-sunk);
+}
+
+.inputGroup .unit:first-child {
+  border-right: 1px solid var(--rule);
+}
+
+.inputGroup .unit:last-child {
+  border-left: 1px solid var(--rule);
+}
+
+.input {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+}
+
+.field > .input {
+  margin-top: var(--space-1);
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+  border-color: var(--focus);
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--error);
+}
+
+.input::placeholder {
+  color: var(--ink-3);
+  opacity: 0.75;
+}
+
+/* Inside a group the group draws the border and the focus ring. */
+.inputGroup .input {
+  border: 0;
+  background: transparent;
+}
+
+.inputGroup .input:focus-visible {
+  outline: none;
+}
+
+.numberInput {
+  text-align: right;
+}
+
+.segmented {
+  margin-top: var(--space-1);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.segment {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: var(--space-2);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) ease,
+    color var(--duration-fast) ease;
+}
+
+.segment + .segment {
+  border-left: 1px solid var(--rule);
+}
+
+.segment input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segment:has(input:checked) {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.segment:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  z-index: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .segment:hover:not(:has(input:checked)) {
+    background: var(--surface-sunk);
+  }
+}
+
+.fieldset[aria-invalid="true"] .segmented {
+  border-color: var(--error);
+}
+
+.error {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--error);
+}
+
+/* Action */
+
+.action {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 34rem;
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--rule);
+}
+
+.primaryButton,
+.secondaryButton {
+  justify-self: start;
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-5);
+  border-radius: var(--radius);
+  font-weight: 550;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease,
+    transform 100ms var(--ease-out);
+}
+
+.primaryButton {
+  background: var(--ink);
+  color: var(--surface);
+  border: 1px solid var(--ink);
+}
+
+.secondaryButton {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--rule-strong);
+  min-height: 2.5rem;
+  padding: var(--space-1) var(--space-4);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .primaryButton:hover:not(:disabled) {
+    background: var(--ink-2);
+    border-color: var(--ink-2);
+  }
+
+  .secondaryButton:hover {
+    border-color: var(--ink);
+  }
+}
+
+.primaryButton:active:not(:disabled),
+.secondaryButton:active {
+  transform: scale(0.98);
+}
+
+.primaryButton:disabled {
+  cursor: progress;
+  background: var(--ink-2);
+}
+
+.runStatus:empty {
+  display: none;
+}
+
+.runStarted {
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+/* Preview panel */
+
+.preview {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: var(--space-5);
+}
+
+.previewHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--ink);
+}
+
+.previewScope {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--ink-3);
+  letter-spacing: 0.02em;
+}
+
+.previewMessage {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-5);
+  color: var(--ink-2);
+}
+
+.previewNotice:empty {
+  display: none;
+}
+
+.previewNotice {
+  padding-top: var(--space-4);
+  font-size: var(--text-sm);
+}
+
+.noticeQuiet {
+  color: var(--ink-3);
+}
+
+.noticeStale,
+.noticeError p {
+  color: var(--ink-2);
+  line-height: 1.6;
+}
+
+.noticeError {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* Out-of-date figures stay readable but visibly recede; they never move. */
+.figures {
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+
+.figures[data-stale] {
+  opacity: 0.55;
+}
+
+.computedFor {
+  padding-top: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--ink-3);
+  line-height: 1.55;
+}
+
+.figureList {
+  margin-top: var(--space-4);
+  border-top: 1px solid var(--rule);
+}
+
+.figure {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--space-4);
+  row-gap: var(--space-2);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.figureLabel {
+  display: grid;
+  gap: 0.125rem;
+  font-weight: 550;
+}
+
+.figureNote {
+  font-weight: 400;
+  font-size: var(--text-sm);
+  color: var(--ink-3);
+}
+
+.figureValue {
+  justify-self: end;
+  font-size: var(--text-xl);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  text-align: right;
+}
+
+/* Tag on the left, the source toggle on the right; the open detail fills the row. */
+.figureMeta {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.source {
+  flex: 1;
+  min-width: 0;
+}
+
+.source summary {
+  cursor: pointer;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--estimate);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  list-style: none;
+  text-align: right;
+}
+
+.source summary::-webkit-details-marker {
+  display: none;
+}
+
+.source summary::after {
+  content: " +";
+}
+
+.source[open] summary::after {
+  content: " −";
+}
+
+.sourceList {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  background: var(--surface-sunk);
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+  text-align: left;
+}
+
+.sourceList > div {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.sourceList dt {
+  color: var(--ink-3);
+  font-weight: 500;
+}
+
+.sourceList dd {
+  color: var(--ink-2);
+}
+
+.assumptions {
+  margin-top: var(--space-5);
+  display: grid;
+  gap: var(--space-2);
+}
+
+.assumptionsHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.assumptionList {
+  margin-top: var(--space-2);
+  border-top: 1px solid var(--rule);
+}
+
+.assumptionList > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: var(--text-sm);
+}
+
+.assumptionList dt {
+  color: var(--ink-2);
+}
+
+.assumptionList dd {
+  font-weight: 550;
+  text-align: right;
+}
+
+/* Loading: static placeholders in the exact slots the figures will take. No shimmer. */
+.skeleton {
+  display: grid;
+  margin-top: var(--space-5);
+  border-top: 1px solid var(--rule);
+}
+
+.skeletonRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 5.5rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.skeletonLabel,
+.skeletonValue {
+  display: block;
+  height: 0.875rem;
+  border-radius: var(--radius);
+  background: var(--surface-sunk);
+}
+
+.skeletonLabel {
+  width: 45%;
+}
+
+.skeletonValue {
+  width: 30%;
+  height: 1.5rem;
+}
+
+@media (max-width: 40rem) {
+  .page {
+    padding: var(--space-6) var(--space-4) var(--space-7);
+  }
+
+  .intro {
+    margin-bottom: var(--space-6);
+  }
+
+  .title {
+    font-size: var(--text-2xl);
+  }
+
+  .lead {
+    font-size: var(--text-md);
+  }
+
+  .preview {
+    padding: var(--space-4);
+  }
+
+  .figureValue {
+    font-size: var(--text-lg);
+  }
+}
+
+/* Reduced motion: no movement. State changes that use opacity stay, since they carry meaning. */
+@media (prefers-reduced-motion: reduce) {
+  .primaryButton:active:not(:disabled),
+  .secondaryButton:active {
+    transform: none;
+  }
+}
