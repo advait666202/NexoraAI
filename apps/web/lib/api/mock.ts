@@ -1,0 +1,153 @@
+/**
+ * Mock adapter, used only when NEXT_PUBLIC_USE_MOCKS=1.
+ *
+ * Every figure here is a FIXED mock API output: the base case from
+ * docs/Nexora_AI_Tech_Stack.md, section 6.1. Nothing is calculated. The mock does not
+ * know how to price other inputs, so the preview always answers for the base-case
+ * amounts and echoes them back in `goal`; the screen then shows that the figures do not
+ * match the inputs on screen, exactly as it would for a real stale response.
+ *
+ * For testing the data states in a browser, add ?mock=<scenario> to the page URL:
+ *   slow     every call takes 4 seconds (loading state)
+ *   error    every call fails with HTTP 500 (error state)
+ *   offline  every call fails before reaching the server (network error state)
+ *   invalid  POST calls fail with a FastAPI-style 422 on target_amount (validation state)
+ * Scenarios are read in the browser only and have no effect when mocks are off.
+ */
+
+import { ApiError } from "./errors";
+import type { NexoraApi } from "./client";
+import type { PlanPreview, StartRunResponse } from "./provisional";
+import type { DecisionRequest, Evidence, Goal, Health, RunState } from "./types";
+
+const BASE_CASE = {
+  target_amount: 1_000_000,
+  years: 20,
+  current_savings: 50_000,
+  monthly_saving: 2_500,
+} as const;
+
+const BASE_CASE_PREVIEW = {
+  assumptions: { annual_rate: 0.08, inflation: 0.03, volatility: 0.15 },
+  future_value: 1_718_891,
+  real_value: 951_708,
+  required_monthly_saving: 2_648,
+  p_goal_real: 0.36,
+} as const;
+
+type Scenario = "normal" | "slow" | "error" | "offline" | "invalid";
+
+function currentScenario(): Scenario {
+  if (typeof window === "undefined") return "normal";
+  const value = new URLSearchParams(window.location.search).get("mock");
+  if (value === "slow" || value === "error" || value === "offline" || value === "invalid") {
+    return value;
+  }
+  return "normal";
+}
+
+function wait(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) return reject(signal.reason);
+    const timer = setTimeout(resolve, ms);
+    signal?.addEventListener(
+      "abort",
+      () => {
+        clearTimeout(timer);
+        reject(signal.reason);
+      },
+      { once: true },
+    );
+  });
+}
+
+/** Simulates network latency and the failure scenarios. */
+async function respond<T>(make: () => T, opts: { signal?: AbortSignal; post?: boolean } = {}): Promise<T> {
+  const scenario = currentScenario();
+  await wait(scenario === "slow" ? 4000 : 650, opts.signal);
+  if (scenario === "offline") throw new ApiError("network", null);
+  if (scenario === "error") throw new ApiError("server", 500);
+  if (scenario === "invalid" && opts.post) {
+    throw new ApiError("validation", 422, [
+      { field: "target_amount", message: "Mock validation error: Input should be greater than 0" },
+    ]);
+  }
+  return make();
+}
+
+/** Runs started in this browser tab. Kept in memory only; nothing is written to storage. */
+const runs = new Map<string, RunState>();
+
+function newRunId(): string {
+  return typeof crypto !== "undefined" && "randomUUID" in crypto
+    ? crypto.randomUUID()
+    : "00000000-0000-4000-8000-000000000000";
+}
+
+export const mockApi: NexoraApi = {
+  getHealth: (signal) => respond<Health>(() => ({ status: "ok", version: "mock" }), { signal }),
+
+  previewPlan: (goal: Goal, signal) =>
+    respond<PlanPreview>(
+      () => ({
+        // Echo the base-case amounts the fixed figures belong to, with the request's
+        // own risk comfort and exclusions (the base case does not specify them).
+        goal: { ...goal, ...BASE_CASE },
+        ...BASE_CASE_PREVIEW,
+        assumptions: { ...BASE_CASE_PREVIEW.assumptions },
+      }),
+      { signal, post: true },
+    ),
+
+  startRun: (goal: Goal, signal) =>
+    respond<StartRunResponse>(
+      () => {
+        const run_id = newRunId();
+        runs.set(run_id, {
+          run_id,
+          stage: "queued",
+          revision_count: 0,
+          approval: null,
+          error: null,
+          goal,
+          investor_profile: null,
+          market_research: null,
+          fundamental_analysis: null,
+          sentiment_evidence: null,
+          data_quality_report: null,
+          risk_metrics: null,
+          monte_carlo_result: null,
+          strategy_candidates: null,
+          validation_report: null,
+        });
+        return { run_id };
+      },
+      { signal, post: true },
+    ),
+
+  getRun: (runId, signal) =>
+    respond<RunState>(
+      () => {
+        const run = runs.get(runId);
+        if (!run) throw new ApiError("not_found", 404);
+        return run;
+      },
+      { signal },
+    ),
+
+  // Not mocked yet: these belong to later screens and have no documented response.
+  postDecision: (_runId: string, _body: DecisionRequest, signal) =>
+    respond<never>(() => {
+      throw new ApiError("not_found", 404);
+    }, { signal, post: true }),
+
+  getReport: (_runId, signal) =>
+    respond<never>(() => {
+      throw new ApiError("not_found", 404);
+    }, { signal }),
+
+  getEvidence: (_runId, signal) =>
+    respond<Evidence[]>(() => {
+      throw new ApiError("not_found", 404);
+    }, { signal }),
+};
