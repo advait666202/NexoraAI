@@ -49,6 +49,7 @@ class Settings:
     bayanat_api_key: str = field(default="", repr=False)
     hf_api_token: str = field(default="", repr=False)
     database_url: str = field(default="", repr=False)
+    goal_encryption_key: str = field(default="", repr=False)
     upstash_redis_rest_url: str = ""
     upstash_redis_rest_token: str = field(default="", repr=False)
     use_stubs: bool = False
@@ -63,6 +64,7 @@ class Settings:
             bayanat_api_key=_first(env, "BAYANAT_API_KEY"),
             hf_api_token=_first(env, "HF_API_TOKEN"),
             database_url=_first(env, "DATABASE_URL"),
+            goal_encryption_key=_first(env, "GOAL_ENCRYPTION_KEY"),
             # The Upstash integration on Vercel may name these KV_REST_API_*.
             upstash_redis_rest_url=_first(env, "UPSTASH_REDIS_REST_URL", "KV_REST_API_URL"),
             upstash_redis_rest_token=_first(env, "UPSTASH_REDIS_REST_TOKEN", "KV_REST_API_TOKEN"),
