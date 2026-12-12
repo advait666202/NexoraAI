@@ -19,7 +19,7 @@ Each path has exactly one owner. Edit only your own lane; if you need something 
 ## How changes reach `main`
 
 1. Branch from `main`, named for your lane: `a/...`, `b/...` or `c/...`.
-2. Open a pull request into `main` and fill in the checklist.
+2. Open a pull request into `main` and fill in the checklist. CI runs `ruff` and `pytest` for `apps/api`, and lint and build for `apps/web`; the `CI passed` check must be green.
 3. Advait reviews and merges every pull request, his own included. Never push to `main` directly, and never force-push.
 
 No secrets in commits: keys live in Vercel and in your own `.env.local` file, which git ignores. If a key is ever pushed, rotate it straight away.
