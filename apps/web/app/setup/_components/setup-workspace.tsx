@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api, isAbort } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/errors";
+import { usePlan } from "@/lib/plan-context";
 import type { PlanPreview } from "@/lib/api/provisional";
 import {
   EMPTY_GOAL_FORM,
@@ -49,6 +50,7 @@ export function SetupWorkspace() {
 
   const [run, setRun] = useState<RunRequest>({ state: "idle" });
   const formRef = useRef<HTMLFormElement>(null);
+  const { setGoal: setPlanGoal, setRunId: setPlanRunId } = usePlan();
   const retryNow = useRef(false);
 
   function retryPreview() {
@@ -74,6 +76,7 @@ export function SetupWorkspace() {
         .previewPlan(goalForRequest, controller.signal)
         .then((result) => {
           setPreview(result);
+          setPlanGoal(goalForRequest); // The Dashboard reads the goal the API last answered for.
           setPreviewError(null);
           setPreviewStatus("ready");
         })
@@ -89,7 +92,7 @@ export function SetupWorkspace() {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [goalKey, retryCount]);
+  }, [goalKey, retryCount, setPlanGoal]);
 
   function update(field: GoalField, value: string) {
     setValues((current) => ({ ...current, [field]: value }));
@@ -124,6 +127,8 @@ export function SetupWorkspace() {
         .then((state) => state.stage)
         .catch(() => null);
       setRun({ state: "started", runId: result.run_id, stage });
+      setPlanGoal(goal);
+      setPlanRunId(result.run_id);
     } catch (error) {
       const apiError = error instanceof ApiError ? error : new ApiError("bad_response", null);
       setServerErrors((current) => ({ ...current, ...toServerErrors(apiError) }));

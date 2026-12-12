@@ -4,7 +4,7 @@ What the frontend (Part B) needs from the API that `docs/Nexora_AI_Tech_Stack.md
 
 The frontend builds on stand-in types for these (`apps/web/lib/api/provisional.ts`) and on mock data (`NEXT_PUBLIC_USE_MOCKS=1`). When a contract is published, only `lib/api/` changes; the screens do not.
 
-Last updated with: `b/ui-setup` (Setup screen, revised to the design specification).
+Last updated with: `b/ui-dashboard` (Dashboard).
 
 ---
 
@@ -86,6 +86,14 @@ Last updated with: `b/ui-setup` (Setup screen, revised to the design specificati
 - **Expected behaviour:** values left out fall back to the platform's defaults; out-of-range values return a 422 naming the field.
 - **Acceptance criteria:** schema change agreed by all three (it touches `nexora/schemas/`), plus examples in `docs/api-examples.md`.
 - **Part C dependency:** yes. The engine and the profiling defaults would read them.
+
+## A10. `[for A] Read the current plan after a reload`
+
+- **Why:** The Dashboard shows the goal and run that Setup started in the same browser tab, held in memory only (no browser storage of financial data). After a reload or on a second device there is nothing to show, because no route returns "my current goal and latest run".
+- **Screen:** Dashboard, later Review and Report.
+- **Needed:** a documented way to list or fetch a person's latest run with its `goal` (for example `GET /api/v1/runs?latest=1`), or confirmation that runs are only reachable by `run_id` and the URL should carry it.
+- **Acceptance criteria:** documented in `api-examples.md`; the Dashboard can rebuild its view from the API alone.
+- **Part C dependency:** no.
 
 ## Note for Vercel previews
 

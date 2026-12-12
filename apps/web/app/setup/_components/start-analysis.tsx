@@ -2,6 +2,7 @@
 
 import type { ApiError } from "@/lib/api/errors";
 import type { Stage } from "@/lib/api/types";
+import { STAGE_LABEL } from "@/lib/stages";
 import styles from "../setup.module.css";
 
 export type RunRequest =
@@ -10,22 +11,6 @@ export type RunRequest =
   /** The API accepted the run. `stage` is what GET /runs/{id} returned, or null if that read failed. */
   | { state: "started"; runId: string; stage: Stage | null }
   | { state: "error"; error: ApiError };
-
-/** Plain-language names for the RunState.stage values in the schema. */
-const STAGE_LABEL: Record<Stage, string> = {
-  queued: "Queued",
-  profiling: "Interpreting the goal",
-  research: "Gathering evidence",
-  quality_gate: "Checking data quality",
-  risk: "Testing risk",
-  portfolio: "Building plan options",
-  critic: "Independent critique",
-  awaiting_approval: "Waiting for your review",
-  report: "Preparing the report",
-  completed: "Completed",
-  changes_requested: "Changes requested",
-  failed: "Failed",
-};
 
 /**
  * design.md 6.8 action block: what is being asked, what changes, readiness, the control.

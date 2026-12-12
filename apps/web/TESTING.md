@@ -6,6 +6,57 @@ Viewports: laptop 1440 × 900 and phone 390 × 844, plus spot checks at 320, 768
 
 ---
 
+## Step 2: Dashboard (`b/ui-dashboard`), 2026-12-13
+
+What was built: `/dashboard`, desktop-first as Zedan asked, with four chapters (outcome against the goal, how the estimate is built, plan options, assumptions and freshness), a sticky "On this page" rail, GSAP motion and a three.js provenance map. The new packages, all approved by Zedan: `gsap`, `@gsap/react`, `three`, `@react-three/fiber` and `@types/three` (dev).
+
+Run as: `npx tsc --noEmit` and `npm run lint`, both clean. `npm run build` with and without `NEXT_PUBLIC_USE_MOCKS=1`, then `next start --port 3000`. The FastAPI service was not running.
+
+### Mock mode
+
+| Check | Result |
+|---|---|
+| Figures | Pass: 1,718,891 · 951,708 · 36% · 2,648 · 20 years, exactly the mock values; nothing is computed in the browser |
+| Goal source | Pass: with no Setup in this tab, the base case shows with an "Example scenario" note |
+| Setup → Dashboard | Pass: goal 1,200,000 and Bold carried over in memory; the figures are marked "Out of date" (the mock only knows the base case); options show "Queued" and the run ID read back from `GET /runs/{id}` |
+| Outcome instrument | Pass: two bars on one AED axis with the goal mark; values and labels are text, the bars are hidden from assistive tech |
+| Evidence | Pass: every figure and assumption has an Evidence disclosure (source, method, date marked missing, link, status) |
+| Provenance map (WebGL) | Pass: the canvas renders in headless Chromium (SwiftShader); the paths draw when the chapter scrolls into view (a frame captured mid-draw) |
+| Tracing | Pass: selecting Probability highlights its paths and dims the rest; Enter selects, Escape clears; the status line announces the change |
+| Connections list | Pass: "List every connection" gives the full structure as text |
+| Chapter rail | Pass: each link marks its own chapter, including the short last two, after the page grows |
+| Plan options empty state | Pass: explains that options come from the full analysis and links to Setup |
+| Freshness | Pass: estimate date "Not provided by the API", the goal match shown, data quality "none returned yet" |
+| Console | One warning from a third-party library: `THREE.Clock` deprecated (inside `@react-three/fiber` 9.8.2 with three 0.187). No errors. |
+
+### Real-API mode (mocks off)
+
+| Check | Result |
+|---|---|
+| No goal | Pass: "There is no plan to show yet" with a link to Setup; no mock data, no mock badge |
+| Setup with no backend | Pass: the preview fails (404), so no goal is recorded and the Dashboard stays empty instead of showing anything invented |
+| Mock adapter | Pass: its chunk is not referenced by either page |
+
+### Motion and accessibility
+
+| Check | Result |
+|---|---|
+| Reduced motion | Pass: instrument opacity 1 and bars untransformed immediately; map paths fully drawn with no animation |
+| Keyboard | Pass: tab order runs map items → connections list → options link → evidence → chapter rail |
+| Widths | No horizontal overflow at 1440, 1280, 1024 and 768. Phone layouts were not tuned for this step, by request |
+
+### Not tested
+
+- Frame rate on real hardware (headless WebGL runs on the CPU).
+- Firefox and Safari, screen readers, the Vercel preview.
+- Plan options with real `strategy_candidates`: the mock run never returns them, so the tables are type-checked but never rendered with data.
+
+### Screenshots
+
+`dashboard-laptop-1440.png` (first screen), `dashboard-laptop-1440-full.png`, `dashboard-laptop-1440-map.png`, `dashboard-map-drawing.png` (mid-draw), `dashboard-laptop-1440-map-traced.png` (probability traced), `dashboard-from-setup-stale.png`, `dashboard-reduced-motion-map.png`, `dashboard-real-api-empty.png`, `dashboard-laptop-1440-options.png`.
+
+---
+
 ## Step 1: Setup screen (`b/ui-setup`)
 
 ### Revision 2, 2026-12-13: aligned with the design specification

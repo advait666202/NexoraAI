@@ -51,6 +51,26 @@ Every tag carries its word; no state is shown by colour alone.
 - Button press: `scale(0.98)` over `motion-instant`; removed under reduced motion.
 - No loops, no pulsing skeletons, no scroll effects.
 
+## Dashboard (7.2)
+
+- **Hierarchy:** the goal statement (Display size), then the outcome instrument, then key figures, then how the estimate is built, the options, and the assumptions with freshness.
+- **Signature:** the outcome instrument. The goal is a fixed accent mark and the two estimates are bars on one AED axis. Bar lengths are drawing geometry only; no derived number is shown.
+- **3D provenance map:** a three.js scene (`@react-three/fiber`, orthographic, on-demand rendering, no idle motion). Inputs, assumptions, the engine and the estimates are machined plates; paths lift toward the viewer, and paths that skip a column pass behind it. The structure comes only from the engine signatures in tech-stack section 6.1 and `InvestorProfile`. HTML labels sit on top and carry all content, keyboard control and the no-WebGL fallback; "List every connection" gives the same structure as text.
+- **Motion (GSAP, `lib/gsap.ts`):** CustomEase reproduces the 8.2 curves exactly. There are three moments: the figure group's reveal when data arrives (360ms), the instrument registering once when scrolled into view (goal mark, then bars), and the map's paths drawing once in workflow order. The chapter rail follows native scroll. There is no pinning, no scroll-jacking and no number counting, and reduced motion shows every final state at once.
+- **Desktop-first by request:** no horizontal overflow at 768 and up; phone layouts are not tuned yet.
+
+## Skills applied, and what was declined
+
+| Skill | Applied | Declined, and why |
+|---|---|---|
+| apple-design | Wayfinding rail, size-specific tracking, press feedback | Translucent glass chrome (spec 2.1 bans glassmorphism) |
+| build-light-3d-ui, light-3d-design-system | Lazy 3D behind an HTML layer, text fallback, disposal, shape encodes kind, tokens only | Glass surfaces, bloom, idle auto-rotate (spec 8.1: no idle motion) |
+| design-taste-frontend, hallmark | Tokens only (the menu shadow is now a token), `overflow-x: clip`, no eyebrows, no invented figures, 44px targets | Marketing-page rules (hero, photo counts, word budgets): this is an app screen |
+| emil-design-eng, animate, ask-emil | Gate every animation on purpose; transform and opacity only; strong ease-out; press scale; reduced motion | Animating numbers |
+| pick-ui-library | Reviewed; base-ui would fix Escape on the compact menu | Not installed: not approved this round |
+| premium-website-workflow | Structure, then motion, then polish, checked in the browser | Lenis smooth scroll (spec 8.4: native scrolling) |
+| gsap-react | `useGSAP` with scope, `contextSafe` patterns, `matchMedia` for reduced motion, cleanup | ScrollTrigger pinning and scrub |
+
 ## Brand mark
 
 Spec section 9 describes an original N monogram, but no approved mark file exists yet. The shell shows the wordmark as text and the favicon is intentionally empty.
