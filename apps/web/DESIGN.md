@@ -1,78 +1,56 @@
-# Nexora AI: design decisions
+# Nexora AI: design implementation notes
 
-Zedan owns the design. This file records the concrete values chosen to carry out the art direction in the Part B master prompt (section 5). Where the prompt states a principle, the value below is the implementation of it, open to change by Zedan. The tokens live in `app/globals.css`.
+The design source of truth is Zedan's specification, kept in this folder as [`docs/design-spec.md`](docs/design-spec.md). This file only records how the specification is implemented and where the implementation has to deviate. When the two disagree, the specification wins; raise the conflict with Zedan.
 
-## Posture
+## Where things live
 
-Institutional calm, precision, editorial clarity: Swiss financial print paired with a precision instrument. Light-first warm paper. No neon, glassmorphism, gradient meshes, glows, floating orbs or ornamental cards. Product screens are task surfaces: familiar controls, restraint, and the brand lives in precise details.
+| Spec section | Implementation |
+|---|---|
+| 3.1 colour tokens | `app/globals.css`, names kept as in the spec (`--canvas`, `--ink-primary`, `--accent`…) |
+| 4.1 typefaces | Geist Sans and Geist Mono via `next/font/local` in `app/layout.tsx` |
+| 4.2 type scale | `--type-*` tokens; phone sizes step down once below 768px |
+| 4.3 numbers | `.num` class (tabular, lining); formatting in `lib/format.ts` |
+| 5 grid and breakpoints | `--content-max` 1360px, `--page-margin` (40–64px on desktop), 12 columns and 24px gutter on Setup |
+| 5.2 / 6.1 app shell | `components/shell/` |
+| 6.3 evidence reference | the Evidence disclosure on each figure in `app/setup/_components/scenario-summary.tsx` |
+| 6.4 provenance | `components/tag.tsx`: input, evidence, model, assumption, provisional, stale, alert |
+| 6.8 action block | `app/setup/_components/start-analysis.tsx` |
+| 7.1 Setup | `app/setup/` |
+| 8.2 motion tokens | `--motion-*` and `--ease-*` in `app/globals.css` |
 
-## Surfaces and lines
+## Fonts (4.1)
 
-| Token | Value | Use |
+The spec prefers Geist and forbids new font dependencies and remote font fetches. The installed `next` package already ships Geist and Geist Mono (`node_modules/next/dist/next-devtools/server/font/`, SIL Open Font License 1.1, variable weights 400–600). `app/layout.tsx` loads those files with `next/font/local`: no new dependency, no network request at build or run time. If a Next.js upgrade moves the files, the build fails loudly at that import.
+
+## Deliberate deviations, for Zedan to confirm
+
+1. **`ink-muted` is not used for essential text.** It measures 3.4:1 on `canvas` and 3.7:1 on `surface`, below the 4.5:1 that WCAG 2.2 AA (spec section 11) requires for 11–14px text. Metadata, help text and timestamps use `ink-secondary` (5.7:1) instead. `ink-muted` is used only for non-text edges.
+2. **Form control edges use `ink-muted`, not `rule-strong`.** WCAG 1.4.11 needs 3:1 for input boundaries; `rule-strong` is 1.8:1 on `surface`. The alias is `--control-edge`. `rule-strong` is still used for the segment dividers and the menu panel.
+3. **Planning assumptions are read-only on Setup.** Spec 7.1 lists expected return, inflation and volatility as percentage inputs, but also says to match the API contract. `Goal` has no fields for them, so they are shown as "Supplied by Nexora" values taken from the preview response. Making them editable needs request A9 in `PART_A_HANDOFF.md`.
+4. **Unavailable product areas.** Spec 6.1 asks for all six destinations but not to show unavailable ones as available. Areas without a route yet are listed with a dashed marker and "Not yet", and are not links.
+
+## Provenance on screen (6.4)
+
+| Kind | Look | Used for |
 |---|---|---|
-| `--paper` | `#f5f2eb` | Page background |
-| `--surface` | `#fbfaf6` | Lifted panels, inputs |
-| `--surface-sunk` | `#ede9e0` | Unit wells, source detail, skeletons |
-| `--rule` | `#d8d2c5` | Hairlines between rows |
-| `--rule-strong` | `#8a8170` | Input and control borders (3.4:1 or more on paper and surface) |
+| User-provided | white, solid edge | the "Your inputs" summary |
+| External evidence | `accent-soft`, accent edge | sourced facts (later screens) |
+| Model output | `surface-subtle` | engine figures in the preview |
+| Supplied by Nexora | `surface-raised`, muted edge | platform assumptions |
+| Provisional | dashed edge, no fill | fields the API does not provide yet (for example evidence dates) |
+| Out of date | dashed dark edge | figures returned for different inputs |
+| Alert | `alert-soft`, alert edge | failures and errors only |
 
-Depth comes from small value steps and 1px hairlines, never from shadows.
+Every tag carries its word; no state is shown by colour alone.
 
-## Ink
+## Motion (8)
 
-| Token | Value | Contrast on paper |
-|---|---|---|
-| `--ink` | `#1b1a17` | 15.6:1 |
-| `--ink-2` | `#47433b` | 8.8:1 |
-| `--ink-3` | `#635d51` | 5.8:1 (lowest text colour allowed) |
-
-## Semantic colours
-
-Colour is never the only signal: every state also carries a word (the `Tag` component).
-
-| Meaning | Text | Tint | Where |
-|---|---|---|---|
-| Verified fact (sourced data) | `--fact` `#1d5a45` | `#e2ece6` | Evidence-backed figures (later screens) |
-| Assumption | `--assumption` `#7a4c08` | `#f3e8d4` | Inputs Nexora assumed, mock-data badge |
-| Estimate / recommendation | `--estimate` `#23457a` | `#e1e7f0` | Engine-computed figures |
-| Provisional (low confidence) | `--provisional` `#5b574f` | none, dashed edge | Simulations, missing contract fields |
-| Stale | `--stale` `#8a3c10` | `#f4e3d6` | Figures that no longer match their inputs or freshness |
-| Error | `--error` `#962828` | `#f5e0dc` | Failures and invalid fields |
-
-All text colours are 6:1 or more on paper and on their tints. Focus ring: 2px `--focus` (`#23457a`), offset 2px.
-
-## Type
-
-- **Inter** (SIL Open Font License) for everything: a neo-grotesk that carries headings, labels, body and data. One family, as product UI should.
-- **IBM Plex Mono** (SIL Open Font License) only for identifiers and audit material (run IDs, versions, later formulas). Never as a "technical" costume.
-- Both self-hosted by `next/font/google` at build time; the browser never calls Google.
-- Fixed rem scale, ratio 1.2: 0.75 / 0.875 / 1 / 1.2 / 1.44 / 1.728 / 2.074 rem.
-- Figures use `.num`: tabular, lining numerals, so values keep their width when they change.
-
-## Numbers
-
-- AED amounts: whole dirhams, grouped (`1,718,891`), right-aligned. The currency is named once at the scope that owns it (`Amounts in AED`); inputs show it in their unit well.
-- Rates: one decimal (`8.0%`). Probabilities: whole percent (`36%`), because they are simulation estimates.
-- Formatting only (`lib/format.ts`). The frontend never calculates a financial figure.
-- Numbers never count up, slide or animate. They are replaced in place.
-
-## Space and layout
-
-- 4px base: 4 / 8 / 12 / 16 / 24 / 32 / 48 / 64 px (`--space-1` to `--space-8`).
-- Page max width 72rem. Radius 2px everywhere: crisp, not soft.
-- Laptop (64rem and up): inputs left, preview pinned right. Phone: one column in reading order.
-- More space above a heading than below it. No eyebrows or kickers above headings.
-
-## Motion
-
-The register is a weighted mechanical one: taut arrival, crisp settle, no bounce, no idle movement, no scroll-jacking.
-
-- Curve: `--ease-out` `cubic-bezier(0.23, 1, 0.32, 1)`; durations 150ms (controls) and 200ms (state).
-- Only `opacity` and `transform` animate. Out-of-date figures fade to 55% opacity in place; they never move.
-- Button press: `scale(0.98)` for 100ms. Hover effects only on devices with a fine pointer.
-- Loading uses static placeholders in the exact slots the figures will fill. No shimmer.
-- `prefers-reduced-motion: reduce`: no movement; opacity changes stay because they carry state.
+- Setup arrival: one opacity and 6px rise over `motion-standard` (240ms, emphasis curve). Removed under reduced motion.
+- Validation: control edges change colour over `motion-fast` (160ms); the error text and focus move immediately.
+- Out-of-date figures fade to 50% opacity in place over 240ms. They never move, and numbers never count.
+- Button press: `scale(0.98)` over `motion-instant`; removed under reduced motion.
+- No loops, no pulsing skeletons, no scroll effects.
 
 ## Brand mark
 
-No official Nexora mark exists yet. The header shows the name in text, and the favicon is intentionally empty. The launch ident waits for brand assets or an approved concept.
+Spec section 9 describes an original N monogram, but no approved mark file exists yet. The shell shows the wordmark as text and the favicon is intentionally empty.

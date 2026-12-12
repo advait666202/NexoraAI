@@ -1,66 +1,81 @@
 /*
- * Nexora AI design tokens. Rationale and usage rules: apps/web/DESIGN.md.
- * Light-first warm paper, crisp hairlines, semantic colour carried by text labels too.
+ * Nexora AI design tokens, from design.md (sections 3, 4, 5 and 8).
+ * Keep every colour, size and timing here; components reference tokens only.
+ * Implementation notes and the few deliberate deviations: apps/web/DESIGN.md.
  */
 
 :root {
-  /* Surfaces: paper, a lifted panel, a sunk well. Small value steps, no shadows. */
-  --paper: #f5f2eb;
-  --surface: #fbfaf6;
-  --surface-sunk: #ede9e0;
+  /* 3.1 Colour */
+  --canvas: #f5f4ef;
+  --surface: #ffffff;
+  --surface-subtle: #efeee8;
+  --surface-raised: #faf9f5;
+  --ink-primary: #17211f;
+  --ink-secondary: #58635f;
+  --ink-muted: #7d8782;
+  --rule: #d8dcd5;
+  --rule-strong: #b9c1b8;
+  --accent: #285c50;
+  --accent-soft: #e7efeb;
+  --alert: #a9473d;
+  --alert-soft: #f5eae7;
+  --focus-ring: #285c50;
 
-  /* Hairlines */
-  --rule: #d8d2c5;
-  --rule-strong: #8a8170;
+  /*
+   * Control boundary. WCAG 1.4.11 needs 3:1 for input edges; rule-strong is 1.8:1 on
+   * surface, so form controls use ink-muted (3.7:1 on surface). See DESIGN.md.
+   */
+  --control-edge: var(--ink-muted);
 
-  /* Ink */
-  --ink: #1b1a17;
-  --ink-2: #47433b;
-  --ink-3: #635d51;
+  /* 4.1 Type */
+  --font-sans: var(--font-geist-sans), "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, Consolas, monospace;
 
-  /* Semantic: each pairs a text colour with a quiet tint. Never colour alone: always a label. */
-  --fact: #1d5a45;
-  --fact-tint: #e2ece6;
-  --assumption: #7a4c08;
-  --assumption-tint: #f3e8d4;
-  --estimate: #23457a;
-  --estimate-tint: #e1e7f0;
-  --provisional: #5b574f;
-  --stale: #8a3c10;
-  --stale-tint: #f4e3d6;
-  --error: #962828;
-  --error-tint: #f5e0dc;
+  /* 4.2 Type scale (desktop) */
+  --type-display: 2.5rem; /* 40px / 500 / 1.08 */
+  --type-h1: 2rem; /* 32px / 550 / 1.15 */
+  --type-h2: 1.5rem; /* 24px / 550 / 1.2 */
+  --type-h3: 1.125rem; /* 18px / 600 / 1.3 */
+  --type-body-lg: 1rem; /* 16px / 400 / 1.55 */
+  --type-body: 0.875rem; /* 14px / 400 / 1.5 */
+  --type-label: 0.75rem; /* 12px / 550 / 1.35 */
+  --type-micro: 0.6875rem; /* 11px / 500 / 1.35 */
+  --type-num-display: 2rem; /* 32-40px / 500 / 1.1 */
+  --type-num-body: 0.875rem; /* 14px / 500 / 1.4 */
 
-  --focus: #23457a;
+  /* 5.1 Space and grid */
+  --space-2xs: 0.25rem; /* 4 */
+  --space-xs: 0.5rem; /* 8 */
+  --space-sm: 0.75rem; /* 12 */
+  --space-md: 1rem; /* 16 */
+  --space-lg: 1.5rem; /* 24: standard content gap and column gap */
+  --space-xl: 2.5rem; /* 40: section separation, low end */
+  --space-2xl: 3.5rem; /* 56: section separation, high end */
+  --space-3xl: 4rem; /* 64: chapter transition, low end */
+  --content-max: 85rem; /* 1360px */
+  --page-margin: clamp(1rem, 3.2vw, 4rem); /* 40-64px on desktop */
+  --gutter: 1.5rem;
+  --radius-control: 4px;
 
-  /* Type */
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", Consolas, monospace;
-  --text-xs: 0.75rem;
-  --text-sm: 0.875rem;
-  --text-md: 1rem;
-  --text-lg: 1.2rem;
-  --text-xl: 1.44rem;
-  --text-2xl: 1.728rem;
-  --text-3xl: 2.074rem;
+  /* 8.2 Motion */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-emphasis: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-chapter: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-instant: 100ms;
+  --motion-fast: 160ms;
+  --motion-standard: 240ms;
+  --motion-emphasis: 360ms;
+  --motion-chapter: 520ms;
+}
 
-  /* Space: 4px base */
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.5rem;
-  --space-6: 2rem;
-  --space-7: 3rem;
-  --space-8: 4rem;
-
-  --radius: 2px;
-  --page-max: 72rem;
-
-  /* Motion: weighted, mechanical. Strong ease-out, short, no overshoot. */
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --duration-fast: 150ms;
-  --duration-base: 200ms;
+@media (max-width: 47.9375rem) {
+  :root {
+    /* 4.2: on phones, display sizes step down once. */
+    --type-display: 2rem;
+    --type-h1: 1.5rem;
+    --type-h2: 1.25rem;
+    --type-num-display: 1.75rem;
+  }
 }
 
 *,
@@ -77,20 +92,18 @@ html {
 body {
   margin: 0;
   min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--canvas);
+  color: var(--ink-primary);
   font-family: var(--font-sans);
-  font-size: var(--text-md);
+  font-size: var(--type-body);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
-  caret-color: var(--estimate);
+  caret-color: var(--accent);
 }
 
 ::selection {
-  background: var(--estimate-tint);
-  color: var(--ink);
+  background: var(--accent-soft);
+  color: var(--ink-primary);
 }
 
 h1,
@@ -99,21 +112,41 @@ h3,
 p,
 dl,
 dd,
+ol,
+ul,
 figure {
   margin: 0;
 }
 
-h1,
-h2,
-h3 {
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.015em;
+ol,
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+h1 {
+  font-size: var(--type-h1);
+  font-weight: 550;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
+h2 {
+  font-size: var(--type-h2);
+  font-weight: 550;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+h3 {
+  font-size: var(--type-h3);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
 a {
-  color: var(--estimate);
+  color: var(--accent);
   text-underline-offset: 0.2em;
   text-decoration-thickness: 1px;
 }
@@ -127,11 +160,11 @@ textarea {
 }
 
 :focus-visible {
-  outline: 2px solid var(--focus);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
-/* Figures: tabular, lining, stable width so values never shift while they update. */
+/* 4.3: tabular figures for every financial value, in a stable slot. */
 .num {
   font-variant-numeric: tabular-nums lining-nums;
   font-feature-settings: "tnum", "lnum";
@@ -156,13 +189,13 @@ textarea {
 
 .skip-link {
   position: absolute;
-  left: var(--space-4);
-  top: var(--space-2);
-  z-index: 10;
-  padding: var(--space-2) var(--space-3);
-  background: var(--ink);
+  left: var(--space-md);
+  top: var(--space-xs);
+  z-index: 20;
+  padding: var(--space-xs) var(--space-sm);
+  background: var(--ink-primary);
   color: var(--surface);
-  border-radius: var(--radius);
+  border-radius: var(--radius-control);
   transform: translateY(-200%);
 }
 

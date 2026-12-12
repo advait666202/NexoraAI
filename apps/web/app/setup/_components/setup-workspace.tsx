@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api, isAbort } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/errors";
-import type { PlanPreview as PlanPreviewData } from "@/lib/api/provisional";
+import type { PlanPreview } from "@/lib/api/provisional";
 import {
   EMPTY_GOAL_FORM,
   type GoalErrors,
@@ -12,7 +12,7 @@ import {
   validateGoal,
 } from "@/lib/goal-form";
 import { GoalForm } from "./goal-form";
-import { PlanPreview, type PreviewStatus } from "./plan-preview";
+import { ScenarioSummary, type PreviewStatus } from "./scenario-summary";
 import { StartAnalysis, type RunRequest } from "./start-analysis";
 import styles from "../setup.module.css";
 
@@ -42,7 +42,7 @@ export function SetupWorkspace() {
   const [submitAttempted, setSubmitAttempted] = useState(false);
   const [serverErrors, setServerErrors] = useState<GoalErrors>({});
 
-  const [preview, setPreview] = useState<PlanPreviewData | null>(null);
+  const [preview, setPreview] = useState<PlanPreview | null>(null);
   const [previewStatus, setPreviewStatus] = useState<PreviewStatus>("idle");
   const [previewError, setPreviewError] = useState<ApiError | null>(null);
   const [retryCount, setRetryCount] = useState(0);
@@ -118,7 +118,12 @@ export function SetupWorkspace() {
     setRun({ state: "submitting" });
     try {
       const result = await api.startRun(goal);
-      setRun({ state: "started", runId: result.run_id });
+      // design.md 7.1: show the state the API returns, never an assumed one.
+      const stage = await api
+        .getRun(result.run_id)
+        .then((state) => state.stage)
+        .catch(() => null);
+      setRun({ state: "started", runId: result.run_id, stage });
     } catch (error) {
       const apiError = error instanceof ApiError ? error : new ApiError("bad_response", null);
       setServerErrors((current) => ({ ...current, ...toServerErrors(apiError) }));
@@ -128,22 +133,21 @@ export function SetupWorkspace() {
 
   return (
     <div className={styles.workspace}>
-      <section className={styles.formArea} aria-labelledby="goal-heading">
-        <h2 id="goal-heading" className={styles.sectionTitle}>
-          Your goal
-        </h2>
+      <div className={styles.formArea}>
         <GoalForm
           ref={formRef}
           values={values}
           errors={visibleErrors}
+          assumptions={preview?.assumptions ?? null}
           onChange={update}
           onBlur={(field) => setTouched((current) => ({ ...current, [field]: true }))}
           onSubmit={startAnalysis}
         />
-      </section>
+      </div>
 
-      <aside className={styles.previewArea} aria-labelledby="preview-heading">
-        <PlanPreview
+      <aside className={styles.summaryArea} aria-labelledby="summary-heading">
+        <ScenarioSummary
+          values={values}
           preview={preview}
           status={previewStatus}
           error={previewError}
