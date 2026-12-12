@@ -2,6 +2,68 @@
 
 Only Advait writes here, and a change needs agreement from all three of us,
 because the frontend types, the agents and the engine all depend on these
-models. The models are added by the shared-schemas pull request; every model is
-then imported from this package, for example `from nexora.schemas import RunState`.
+models. Import everything from this package: `from nexora.schemas import RunState`.
+
+Units: money in AED, rates and weights as decimals (0.08 = 8%), probabilities
+from 0 to 1, years as whole years, timestamps in UTC. Details in common.py.
 """
+
+from nexora.schemas.common import (
+    AgentName,
+    Currency,
+    Evidence,
+    NexoraModel,
+    RiskLevel,
+)
+from nexora.schemas.goal import Goal, InvestorProfile
+from nexora.schemas.quant import (
+    MonteCarloResult,
+    RiskMetrics,
+    SavingOption,
+    StrategyCandidates,
+    StrategyOption,
+    ValidationIssue,
+    ValidationReport,
+    YearPercentiles,
+)
+from nexora.schemas.research import (
+    DataQualityReport,
+    Financials,
+    FundamentalAnalysis,
+    IssuerFacts,
+    MarketResearch,
+    PriceSeries,
+    SentimentEvidence,
+    SentimentItem,
+)
+from nexora.schemas.run import MAX_REVISIONS, Approval, RunState, Stage
+
+__all__ = [
+    "MAX_REVISIONS",
+    "AgentName",
+    "Approval",
+    "Currency",
+    "DataQualityReport",
+    "Evidence",
+    "Financials",
+    "FundamentalAnalysis",
+    "Goal",
+    "InvestorProfile",
+    "IssuerFacts",
+    "MarketResearch",
+    "MonteCarloResult",
+    "NexoraModel",
+    "PriceSeries",
+    "RiskLevel",
+    "RiskMetrics",
+    "RunState",
+    "SavingOption",
+    "SentimentEvidence",
+    "SentimentItem",
+    "Stage",
+    "StrategyCandidates",
+    "StrategyOption",
+    "ValidationIssue",
+    "ValidationReport",
+    "YearPercentiles",
+]
