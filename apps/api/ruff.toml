@@ -1,0 +1,6 @@
+# Ruff settings for apps/api, shared by every lane.
+target-version = "py312"
+line-length = 100
+
+[lint]
+select = ["E", "F", "I"]
