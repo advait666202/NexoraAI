@@ -61,6 +61,7 @@ def test_repr_never_shows_secrets():
             "BAYANAT_API_KEY": "secret-bayanat",
             "HF_API_TOKEN": "secret-hf",
             "DATABASE_URL": "postgresql://user:secret-db@host/db",
+            "GOAL_ENCRYPTION_KEY": "secret-goal-key",
             "UPSTASH_REDIS_REST_TOKEN": "secret-redis",
         }
     )
