@@ -4,7 +4,7 @@ What the frontend (Part B) needs from the API that `docs/Nexora_AI_Tech_Stack.md
 
 The frontend builds on stand-in types for these (`apps/web/lib/api/provisional.ts`) and on mock data (`NEXT_PUBLIC_USE_MOCKS=1`). When a contract is published, only `lib/api/` changes; the screens do not.
 
-Last updated with: `b/ui-setup` (Setup screen).
+Last updated with: `b/ui-setup` (Setup screen, revised to the design specification).
 
 ---
 
@@ -77,6 +77,15 @@ Last updated with: `b/ui-setup` (Setup screen).
 - **Needed:** a per-evidence `stale` flag (or the freshness limit used by the quality gate), so a figure can be marked stale next to its source.
 - **Acceptance criteria:** documented field; the critic and the screen agree on what is stale.
 - **Part C dependency:** the critic's `stale_data` issue type uses the same rule.
+
+## A9. `[for A] Let the goal carry planning assumptions`
+
+- **Why:** The design specification (`apps/web/docs/design-spec.md`, section 7.1) lists expected return, inflation and volatility as Setup inputs, clearly labelled as assumptions. `Goal` has no fields for them, so the Setup screen can only display them as values supplied by Nexora (see A1). If they are meant to be user-editable, the contract needs to accept them.
+- **Screen:** Setup, Planning assumptions section.
+- **Needed:** optional fields on `Goal` (for example `annual_rate`, `inflation`, `volatility`, as decimals) that `/plan/preview` and `/runs` use when present. The response should say which assumptions came from the user and which were defaults.
+- **Expected behaviour:** values left out fall back to the platform's defaults; out-of-range values return a 422 naming the field.
+- **Acceptance criteria:** schema change agreed by all three (it touches `nexora/schemas/`), plus examples in `docs/api-examples.md`.
+- **Part C dependency:** yes. The engine and the profiling defaults would read them.
 
 ## Note for Vercel previews
 

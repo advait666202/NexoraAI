@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { api, isAbort } from "@/lib/api/client";
-import styles from "./site-chrome.module.css";
+import styles from "./shell.module.css";
 
 type Status = { state: "checking" } | { state: "ok"; version: string } | { state: "down" };
 

@@ -1,37 +1,42 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Mono, Inter } from "next/font/google";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
+import localFont from "next/font/local";
+import { AppShell } from "@/components/shell/app-shell";
 import "./globals.css";
 
-// Self-hosted at build time by next/font: the browser never calls Google.
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const plexMono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-plex-mono",
+/*
+ * design.md 4.1: Geist Sans and Geist Mono, loaded locally with no new dependency and no
+ * remote fetch. These are the Geist files that ship inside the installed `next` package
+ * (SIL Open Font License 1.1). If a Next.js upgrade moves them, the build fails loudly here.
+ */
+const geistSans = localFont({
+  src: "../node_modules/next/dist/next-devtools/server/font/geist-latin.woff2",
+  weight: "400 600",
+  variable: "--font-geist-sans",
+  display: "swap",
+});
+
+const geistMono = localFont({
+  src: "../node_modules/next/dist/next-devtools/server/font/geist-mono-latin.woff2",
+  weight: "400 600",
+  variable: "--font-geist-mono",
   display: "swap",
 });
 
 export const metadata: Metadata = {
   title: { default: "Nexora AI", template: "%s · Nexora AI" },
   description: "Multi-agent investment intelligence. Decision support only.",
-  // No brand mark exists yet. An empty icon stops the browser requesting /favicon.ico.
+  // No approved brand mark yet. An empty icon stops the browser requesting /favicon.ico.
   icons: { icon: "data:," },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${plexMono.variable}`}>
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
       <body>
         <a className="skip-link" href="#main">
           Skip to content
         </a>
-        <SiteHeader />
-        <main id="main" tabIndex={-1}>
-          {children}
-        </main>
-        <SiteFooter />
+        <AppShell>{children}</AppShell>
       </body>
     </html>
   );
