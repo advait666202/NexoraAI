@@ -43,7 +43,7 @@ Last updated with: `b/ui-dashboard` (Dashboard).
 ## A4. `[for A] Per-step statuses in GET /api/v1/runs/{run_id}`
 
 - **Why:** Section 7 says the route returns "current stage, step statuses, and the filled parts of RunState". `RunState` has `stage` but no step statuses, and `Stage` has 12 values while the brief describes a seven-step progress screen.
-- **Screen:** Analysis progress (not built yet).
+- **Screen:** Analysis (`/analysis`, now built). Until this lands, the screen maps each `Stage` to one of the nine workflow steps itself (`lib/workflow.ts`) and shows only the current stage the API returns.
 - **Needed:** the list of steps the progress screen should show, each with a status (for example `pending` / `running` / `done` / `failed` / `skipped`) and optionally start and finish times.
 - **Acceptance criteria:** documented in section 6 or `api-examples.md`, with which `Stage` values map to which step.
 - **Part C dependency:** no.
@@ -94,6 +94,10 @@ Last updated with: `b/ui-dashboard` (Dashboard).
 - **Needed:** a documented way to list or fetch a person's latest run with its `goal` (for example `GET /api/v1/runs?latest=1`), or confirmation that runs are only reachable by `run_id` and the URL should carry it.
 - **Acceptance criteria:** documented in `api-examples.md`; the Dashboard can rebuild its view from the API alone.
 - **Part C dependency:** no.
+
+## Open question: which data providers the agents use
+
+The agent workflow file (`Nexora_AI_Agent_Workflow.html`) names Alpha Vantage, FRED and SEC filings as data sources; the technical document names Bayanat. The frontend shows whatever source each evidence record carries, so it needs no change either way, but the Home page and FAQ describe sources in words. Until Advait confirms, they follow the technical document.
 
 ## Note for Vercel previews
 

@@ -1,0 +1,530 @@
+/* Analysis progress: interactive direction on design-spec 7.3. Tokens from globals.css. */
+
+.page {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-3xl) var(--page-margin) var(--space-4xl);
+  display: grid;
+  gap: var(--space-2xl);
+}
+
+.header {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: var(--space-xl);
+  align-items: center;
+}
+
+.headerText {
+  display: grid;
+  gap: var(--space-md);
+  align-content: start;
+}
+
+.title {
+  font-size: var(--type-section);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  color: var(--ink-primary);
+}
+
+/* Statement: grey sentence, the step name in near-black. */
+.statement {
+  font-size: var(--type-statement);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--ink-secondary);
+}
+
+.statement strong {
+  font-weight: 500;
+  color: var(--ink-primary);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-xl);
+}
+
+.meta > div {
+  display: grid;
+  gap: 2px;
+}
+
+.meta dt {
+  font-size: var(--type-label);
+  color: var(--ink-secondary);
+}
+
+.meta dd {
+  font-size: var(--type-body);
+  font-weight: 550;
+  color: var(--ink-primary);
+  overflow-wrap: anywhere;
+}
+
+.note {
+  color: var(--ink-secondary);
+  font-size: var(--type-body);
+  line-height: 1.6;
+}
+
+.muted {
+  color: var(--ink-secondary);
+  font-size: var(--type-body);
+  line-height: 1.6;
+  max-width: 64ch;
+}
+
+.headerVisual {
+  height: 16rem;
+  background: var(--surface-2);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-panel);
+  padding: var(--space-md);
+  box-shadow: inset 0 1px 0 var(--rim);
+}
+
+.empty {
+  display: grid;
+  gap: var(--space-sm);
+  justify-items: start;
+  max-width: 40rem;
+}
+
+.emptyLead {
+  font-size: var(--type-statement);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
+}
+
+.primary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 2.75rem;
+  padding: 0 var(--space-md);
+  border-radius: var(--radius-control);
+  background: var(--action-bg);
+  color: var(--action-ink);
+  border: 1px solid var(--action-edge);
+  font-size: var(--type-body);
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background-color var(--motion-fast) var(--ease-standard),
+    transform var(--motion-instant) var(--ease-standard);
+}
+
+.primary:active {
+  transform: scale(0.98);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .primary:hover {
+    background: var(--action-hover-bg);
+  }
+}
+
+.failed {
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-lg);
+  background: var(--alert-soft);
+  border: 1px solid var(--alert);
+  border-radius: var(--radius-panel);
+  color: var(--ink-primary);
+}
+
+.section {
+  display: grid;
+  gap: var(--space-lg);
+  padding-top: var(--space-xl);
+  border-top: 1px solid var(--rule-section);
+}
+
+.sectionTitle {
+  font-size: var(--type-h2);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--ink-primary);
+}
+
+/* The nine steps: a bar per step. Finished: solid ink. Running: a cyan trace travels while
+   the API reports the step as active, then stops. Waiting for you: violet. */
+.track {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.trackStep {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2xs);
+  min-width: 0;
+}
+
+.trackBar {
+  position: relative;
+  display: block;
+  height: 4px;
+  margin-bottom: var(--space-xs);
+  background: var(--rule);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.trackBar span {
+  position: absolute;
+  inset: 0;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform var(--motion-emphasis) var(--ease-emphasis);
+}
+
+.trackStep[data-state="finished"] .trackBar span {
+  transform: scaleX(1);
+  background: var(--ink-primary);
+}
+
+.trackStep[data-state="waiting"] .trackBar span {
+  transform: scaleX(1);
+  background: var(--accent);
+}
+
+.trackStep[data-state="running"] .trackBar span {
+  width: 40%;
+  background: var(--neon-cyan);
+  transform: translateX(-100%);
+  animation: trace 1.4s var(--ease-standard) infinite;
+}
+
+/* Transform only, so the trace stays on the compositor. */
+@keyframes trace {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+.trackNumber {
+  font-size: var(--type-label);
+  color: var(--ink-secondary);
+}
+
+.trackTitle {
+  font-size: var(--type-body);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink-primary);
+}
+
+.trackState {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  font-size: var(--type-label);
+  font-weight: 550;
+  color: var(--ink-secondary);
+}
+
+/* Marker shape carries state with the word: ring = not started, half = running,
+   filled = finished, outlined violet = waiting for you. */
+.trackMarker {
+  width: 0.55rem;
+  height: 0.55rem;
+  flex: none;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink-muted);
+}
+
+[data-state="finished"] .trackMarker {
+  background: var(--ink-primary);
+  border-color: var(--ink-primary);
+}
+
+[data-state="running"] .trackMarker {
+  border-color: var(--neon-cyan);
+  background: linear-gradient(90deg, var(--neon-cyan) 50%, transparent 50%);
+}
+
+[data-state="running"] .trackState {
+  color: var(--ink-primary);
+}
+
+[data-state="waiting"] .trackMarker {
+  border-color: var(--accent);
+  box-shadow: var(--halo-violet);
+}
+
+[data-state="waiting"] .trackState {
+  color: var(--ink-primary);
+}
+
+/* Agent board */
+
+.board {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: var(--gutter);
+  align-items: start;
+}
+
+.orchestrator {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-lg);
+  background: var(--map-engine);
+  color: var(--map-engine-ink);
+  border-radius: var(--radius-panel);
+}
+
+.orchestrator .cardGroup,
+.orchestrator .cardLine,
+.orchestrator dt {
+  color: var(--map-engine-ink);
+  opacity: 0.8;
+}
+
+.orchestrator .cardTitle {
+  color: var(--map-engine-ink);
+}
+
+.checks {
+  display: grid;
+  gap: var(--space-xs);
+  margin-top: var(--space-xs);
+  padding-top: var(--space-sm);
+  border-top: 1px solid rgb(255 255 255 / 0.16);
+}
+
+.checks > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.checks dt {
+  font-size: var(--type-label);
+  font-weight: 550;
+}
+
+.agentGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-sm);
+}
+
+.agent {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  align-content: start;
+  gap: var(--space-xs);
+  padding: var(--space-md);
+  background: var(--surface-2);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-panel);
+  box-shadow: inset 0 1px 0 var(--rim);
+  transition: border-color var(--motion-standard) var(--ease-emphasis);
+}
+
+/* Live agent activity is cyan (design-spec 3.2). Several agents can run at once, so this is
+   a plain edge, never the violet rim that marks the single selected plane. */
+.agent[data-state="running"] {
+  border-color: var(--neon-cyan);
+  box-shadow: inset 0 0 0 1px var(--neon-cyan);
+}
+
+/* A cyan trace runs along the top of an agent while it works. */
+.agent[data-state="running"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 40%;
+  height: 2px;
+  background: var(--neon-cyan);
+  animation: trace 1.6s var(--ease-standard) infinite;
+}
+
+/* State changes are visible as they happen: a finished marker pops in, a running marker
+   turns, a step waiting for you breathes, and a newly filled part of the state flashes. */
+[data-state="finished"] .trackMarker {
+  animation: pop 480ms var(--ease-emphasis);
+}
+
+[data-state="running"] .trackMarker {
+  animation: turn 1.1s linear infinite;
+}
+
+[data-state="waiting"] .trackMarker {
+  animation: breathe 1.8s ease-in-out infinite;
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.3);
+  }
+  60% {
+    transform: scale(1.35);
+  }
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes breathe {
+  50% {
+    transform: scale(1.3);
+  }
+}
+
+.statementSwap {
+  display: inline-block;
+  animation: swapIn 640ms var(--ease-chapter) both;
+}
+
+@keyframes swapIn {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em);
+    filter: blur(6px);
+  }
+}
+
+.cardGroup {
+  font-size: var(--type-label);
+  color: var(--ink-secondary);
+}
+
+.cardTitle {
+  font-size: var(--type-body-lg);
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.cardLine {
+  font-size: var(--type-body);
+  line-height: 1.55;
+}
+
+.output {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--type-label);
+  color: var(--ink-secondary);
+}
+
+.output code {
+  color: var(--ink-primary);
+}
+
+.stateList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 0 var(--gutter);
+  border-top: 1px solid var(--rule);
+}
+
+.stateList li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-xs) 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: var(--type-body);
+  color: var(--ink-secondary);
+}
+
+.stateList li[data-filled] {
+  color: var(--ink-primary);
+  animation: filled 1.2s var(--ease-emphasis);
+}
+
+@keyframes filled {
+  from {
+    background-color: var(--accent-soft);
+  }
+}
+
+.stateList li[data-filled] span {
+  font-weight: 550;
+}
+
+.nextAction {
+  display: grid;
+  gap: var(--space-md);
+  justify-items: start;
+  padding: var(--space-xl);
+  background: var(--surface-2);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-panel);
+}
+
+@media (max-width: 74.9375rem) {
+  .track {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: var(--space-lg);
+  }
+
+  .board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 47.9375rem) {
+  .header {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .headerVisual {
+    height: 11rem;
+  }
+
+  .track {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Reduced motion: no travelling trace; the running bar holds still at half. */
+@media (prefers-reduced-motion: reduce) {
+  .trackStep[data-state="running"] .trackBar span {
+    animation: none;
+    transform: none;
+    width: 50%;
+  }
+
+  .trackBar span,
+  .agent {
+    transition: none;
+  }
+
+  .agent[data-state="running"]::before {
+    animation: none;
+    width: 100%;
+  }
+
+  .trackMarker,
+  .statementSwap,
+  .stateList li[data-filled] {
+    animation: none;
+  }
+
+  .primary:active {
+    transform: none;
+  }
+}

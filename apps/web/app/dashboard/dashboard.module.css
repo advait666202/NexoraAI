@@ -6,6 +6,13 @@
   padding: var(--space-xl) var(--page-margin) var(--space-3xl);
 }
 
+.pageHeader h1 {
+  font-size: var(--type-section);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
 .pageHeader {
   display: grid;
   gap: var(--space-sm);
@@ -249,13 +256,13 @@
 
 .figuresBlock[data-stale] .rowValue,
 .figuresBlock[data-stale] .keyValue,
-.figuresBlock[data-stale] .bar {
+.figuresBlock[data-stale] .track {
   opacity: 0.5;
 }
 
 .rowValue,
 .keyValue,
-.bar {
+.track {
   transition: opacity var(--motion-standard) var(--ease-emphasis);
 }
 
@@ -303,8 +310,7 @@
 
 .track {
   position: relative;
-  height: 2.25rem;
-  background: var(--surface-subtle);
+  height: 2.75rem;
 }
 
 .bar {
@@ -747,7 +753,7 @@
   .chapterMarker,
   .rowValue,
   .keyValue,
-  .bar,
+  .track,
   .mapNode {
     transition: none;
   }

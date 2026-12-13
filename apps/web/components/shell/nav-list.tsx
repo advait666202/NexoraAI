@@ -6,8 +6,8 @@ import { DESTINATIONS } from "./destinations";
 import styles from "./shell.module.css";
 
 /**
- * The six destinations. The current one is marked by a filled square and weight as well as
- * colour (design.md 6.1). Areas not built yet are listed but are not links.
+ * The six product areas. The current one sits on a filled pill (shape, not colour alone);
+ * areas not built yet are listed with "Soon" and are not links.
  */
 export function NavList() {
   const pathname = usePathname();
@@ -20,10 +20,9 @@ export function NavList() {
           return (
             <li key={destination.href}>
               <span className={styles.navItem} data-state="unavailable">
-                <span className={styles.navMarker} aria-hidden="true" />
-                <span>{destination.label}</span>
+                {destination.label}
                 <span className={styles.navNote}>
-                  Not yet<span className="visually-hidden"> available</span>
+                  Soon<span className="visually-hidden">: not available yet</span>
                 </span>
               </span>
             </li>
@@ -37,8 +36,7 @@ export function NavList() {
               data-state={current ? "current" : "available"}
               aria-current={current ? "page" : undefined}
             >
-              <span className={styles.navMarker} aria-hidden="true" />
-              <span>{destination.label}</span>
+              {destination.label}
             </Link>
           </li>
         );
