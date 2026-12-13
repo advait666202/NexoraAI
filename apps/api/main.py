@@ -13,8 +13,27 @@ from fastapi.responses import Response, StreamingResponse
 
 from nexora import __version__
 from nexora.assistant import SlidingWindowLimiter, answer, client_key, route
+from nexora.orchestrator import (
+    DecisionRejectedError,
+    ReportNotReadyError,
+    RunNotFoundError,
+    decide,
+    get_report,
+    get_run,
+    list_evidence,
+    start_run,
+)
 from nexora.plan import preview_plan
-from nexora.schemas import AssistantReply, AssistantRequest, Goal, PlanPreview
+from nexora.schemas import (
+    Approval,
+    AssistantReply,
+    AssistantRequest,
+    Evidence,
+    Goal,
+    NexoraModel,
+    PlanPreview,
+    RunState,
+)
 from nexora.store import get_store
 
 API_PREFIX = "/api/v1"
@@ -97,6 +116,81 @@ def assistant_messages(body: AssistantRequest, request: Request) -> Response | A
             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
         )
     return answer(body, store=get_store() if body.run_id else None)
+
+
+# --- Agent runs (section 7): POST runs the graph until it waits for a person. ------------
+
+NOT_FOUND = {404: {"description": "No run with this id."}}
+
+
+class RunCreated(NexoraModel):
+    """Body of the POST /api/v1/runs response."""
+
+    run_id: str
+
+
+def _not_found(run_id: str) -> HTTPException:
+    return HTTPException(status_code=404, detail=f"No run with id '{run_id}'.")
+
+
+@router.post("/runs", response_model=RunCreated, status_code=201)
+def create_run(goal: Goal) -> RunCreated:
+    """Starts a full agent run for a goal and runs it until it waits for human review.
+
+    Returns the run's id. Read its state with GET /runs/{run_id}: 'awaiting_approval' when it
+    is ready for a decision, or 'failed' with the reason in 'error'. Nothing is ever traded.
+    """
+    return RunCreated(run_id=start_run(goal).run_id)
+
+
+@router.get("/runs/{run_id}", response_model=RunState, responses=NOT_FOUND)
+def read_run(run_id: str) -> RunState:
+    """The run's stage and every part of RunState filled so far."""
+    try:
+        return get_run(run_id)
+    except RunNotFoundError:
+        raise _not_found(run_id) from None
+
+
+@router.post(
+    "/runs/{run_id}/decision",
+    response_model=RunState,
+    responses={**NOT_FOUND, 409: {"description": "The run cannot take this decision now."}},
+)
+def decide_run(run_id: str, body: Approval) -> RunState:
+    """The person's decision at human review: 'approve' finishes the report; 'changes' runs
+    risk, portfolio and the critic again, once. 409 when the run is not awaiting approval,
+    its validation did not pass, or the one revision is used. decided_at is set by the server.
+    """
+    try:
+        return decide(run_id, body.decision, body.note)
+    except RunNotFoundError:
+        raise _not_found(run_id) from None
+    except DecisionRejectedError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from None
+
+
+@router.get(
+    "/runs/{run_id}/report",
+    responses={**NOT_FOUND, 409: {"description": "The run has not been approved yet."}},
+)
+def read_report(run_id: str) -> dict:
+    """The approved plan with every figure's evidence. 409 until the run is completed."""
+    try:
+        return get_report(run_id)
+    except RunNotFoundError:
+        raise _not_found(run_id) from None
+    except ReportNotReadyError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from None
+
+
+@router.get("/runs/{run_id}/evidence", response_model=list[Evidence], responses=NOT_FOUND)
+def read_evidence(run_id: str) -> list[Evidence]:
+    """Every evidence record of the run, each source once, in the order the agents ran."""
+    try:
+        return list_evidence(run_id)
+    except RunNotFoundError:
+        raise _not_found(run_id) from None
 
 
 app.include_router(router)

@@ -287,3 +287,77 @@ data: {"text":"To reach your retirement goal of ...","topic":"tvm", ...}
 event: done
 data: {}
 ```
+
+## Agent runs: `/api/v1/runs`
+
+A run takes a goal through every agent: profiling, then market, fundamental and news research in parallel, the quality gate, risk, portfolio and the critic (which may ask for one revision), and then it **stops for human review**. `POST /runs` runs the graph until that stop, as section 7 says, so the response comes back when the run is waiting for a person or has failed. `POST /runs/{id}/decision` resumes it.
+
+- **Figures come only from `nexora.engine`** through the agents; no node writes a number of its own. `monte_carlo_result` is the plan's own simulation at the planning assumptions, the same figures as `/plan/preview`.
+- **`USE_STUBS=1`** replaces the agents that are not built yet with the stand-ins in `nexora/agents/stubs.py`. They never pass for real data: the market stand-in serves one synthetic series (`STUB-SYNTHETIC`, fixed seed), and its evidence, coverage gaps and licence notes say it is synthetic. Fundamental and news report nothing and say why. Portfolio figures come from the engine, and its `fallback_note` says the optimiser is not built yet. The critic passes the plan and records that it is a stand-in. Risk is always the real agent (GARCH on the series).
+- **Without `USE_STUBS`**, an agent that is still a placeholder fails the run: `stage: "failed"`, `error: "Investor Profiling: the Investor Profiling agent is not built yet. Set USE_STUBS=1 ..."`.
+- **Checkpoints:** in memory, or in Postgres when `DATABASE_URL` is set. In memory, runs last as long as the process, so a serverless deployment needs `DATABASE_URL`.
+- **Errors:** every 404 and 409 body is FastAPI's `{"detail": "<plain sentence>"}`; 422 is FastAPI's validation body.
+
+### POST /api/v1/runs
+
+Body: a `Goal`, the same as `/plan/preview`. Response `201`:
+
+```json
+{ "run_id": "53841a1e-6a08-45d5-8af1-10585d1338d9" }
+```
+
+`422` for an invalid goal (for example `"years": 0`). A run that fails inside the graph is still created (`201`): read why with `GET /runs/{id}`.
+
+### GET /api/v1/runs/{run_id}
+
+`200` with the `RunState`: every agent's model once it has run, `null` before. Shape (agent models shortened; the figures are from a stubbed run of 1,500,000 AED over 25 years, 80,000 today, 3,000 a month):
+
+```json
+{
+  "run_id": "53841a1e-6a08-45d5-8af1-10585d1338d9",
+  "stage": "awaiting_approval",
+  "revision_count": 0,
+  "approval": null,
+  "error": null,
+  "goal": { "goal_type": "retirement", "target_amount": 1500000.0, "years": 25, "...": "..." },
+  "investor_profile": { "risk_band": "balanced", "volatility_assumption": 0.15, "...": "..." },
+  "market_research": { "benchmarks": [{ "symbol": "STUB-SYNTHETIC", "...": "..." }], "coverage_gaps": ["Development stub (USE_STUBS=1): ..."], "evidence": [{ "source_id": "stub:market:synthetic-series", "...": "..." }] },
+  "fundamental_analysis": { "issuers": [], "coverage_gaps": ["..."], "evidence": [] },
+  "sentiment_evidence": { "status": "unavailable", "items": [], "evidence": [] },
+  "data_quality_report": { "passed": true, "licence_notes": ["STUB-SYNTHETIC is synthetic development data, ..."], "...": "..." },
+  "risk_metrics": { "volatility_used": 0.1565, "p_goal_real": 0.4413, "volatility_model": { "model": "GARCH(1,1) with Student-t errors", "...": "..." }, "...": "..." },
+  "monte_carlo_result": { "p_goal_real": 0.4488, "p_goal_nominal": 0.8952, "mean_real": 1661865.0, "median_real": 1391981.0, "percentiles_by_year": ["..."] },
+  "strategy_candidates": { "options": ["..."], "saving_options": ["..."], "benchmark": {}, "fallback_note": "Development stub: ..." },
+  "validation_report": { "passed": true, "issues": [{ "type": "other", "detail": "Development stub: ...", "agent_to_rerun": null }], "revision_requested": false }
+}
+```
+
+Stages, in order: `profiling`, `research`, `quality_gate` (not kept: the gate moves straight to `risk` or `failed`), `risk`, `portfolio`, `critic`, `awaiting_approval`, then `report` and `completed`; `changes_requested` while a revision runs; `failed` with `error`. Because `POST` runs to the review stop, a client normally sees `awaiting_approval`, `completed` or `failed`. `404` for an unknown id.
+
+### POST /api/v1/runs/{run_id}/decision
+
+Body: `{"decision": "approve" | "changes", "note": ""}`. `decided_at` is set by the server; one sent in the body is ignored.
+
+- `approve`: writes the report. `200` with the `RunState` at `stage: "completed"`.
+- `changes`: runs risk, portfolio and the critic again and stops for review again. `200` with `revision_count: 1` and `stage: "awaiting_approval"`.
+- `409` with a plain `detail` when the run is not at `awaiting_approval` (`"The run is not waiting for a decision (stage 'completed')."`), when its validation did not pass, or when `changes` comes after the one revision was used (`"The run already used its 1 revision. Approve it or start a new run."`). `404` for an unknown id, `422` for another decision.
+
+### GET /api/v1/runs/{run_id}/report
+
+`200` once the run is `completed`; `409` before. The approved plan, every part as the agents returned it, plus all evidence. No figure is added:
+
+```json
+{
+  "run_id": "...",
+  "generated_at": "2026-12-13T10:47:00.910Z",
+  "goal": {},
+  "approval": { "decision": "approve", "note": "", "decided_at": "..." },
+  "investor_profile": {}, "risk_metrics": {}, "monte_carlo_result": {},
+  "strategy_candidates": {}, "validation_report": {}, "data_quality_report": {},
+  "evidence": [{ "source_id": "stub:market:synthetic-series", "...": "..." }]
+}
+```
+
+### GET /api/v1/runs/{run_id}/evidence
+
+`200` with every `Evidence` record of the run, each `source_id` once, in the order the agents ran (`RunState.all_evidence()`). `404` for an unknown id.
