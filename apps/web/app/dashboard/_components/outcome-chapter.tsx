@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { EvidenceReference } from "@/components/evidence-reference";
+import { EngineWorkings } from "./engine-workings";
 import { Tag } from "@/components/tag";
 import type { ApiError } from "@/lib/api/errors";
 import type { Goal, PlanPreview } from "@/lib/api/types";
@@ -115,12 +116,15 @@ export function OutcomeChapter({ id, goal, preview, onRetry }: OutcomeChapterPro
       </div>
 
       {data ? (
-        <OutcomeFigures
-          goal={goal}
-          data={data}
-          figuresFor={preview.figuresFor}
-          stale={preview.stale || preview.loading}
-        />
+        <>
+          <OutcomeFigures
+            goal={goal}
+            data={data}
+            figuresFor={preview.figuresFor}
+            stale={preview.stale || preview.loading}
+          />
+          <EngineWorkings data={data} />
+        </>
       ) : preview.error ? (
         <div className={styles.stateBlock} role="alert">
           <p>

@@ -6,6 +6,28 @@ Viewports: laptop 1440 × 900 and phone 390 × 844, plus spot checks at 320, 768
 
 ---
 
+## Step 11: Live Python engine, formulas on screen, control sidebar (`b/ui-live-engine`), 2026-12-13
+
+What changed: after PRs #14 to #18 merged, the Dashboard still showed the example goal's figures locally because the app ran on mock data, which has figures for one example goal only. `next.config.ts` now forwards `/api/*` to a local FastAPI when `NEXORA_API_ORIGIN` is set (docs/local-api.md). The outcome chapter gains "How the Python engine computed these figures" (the engine's TVM and Monte Carlo formulas with its inputs and results). A control sidebar (header button or Ctrl + \) holds the plan, navigation, theme and motion switches, Ask Nexora and the data source. Probabilities that round to 0% or 100% now read "Less than 1%" or "More than 99%". Start analysis explains a missing runs route.
+
+Run as: `npm run lint` and `npx tsc --noEmit` clean; API `pytest`: 337 passed, 14 skipped; FastAPI on 127.0.0.1:8000 (Python 3.12 virtualenv, pinned requirements plus uvicorn); live-mode build (`NEXT_PUBLIC_USE_MOCKS=0`, `NEXORA_API_ORIGIN` set) on port 3000; playwright-cli.
+
+| Check | Result |
+|---|---|
+| Proxy | Pass: `POST localhost:3000/api/v1/plan/preview` answered by FastAPI |
+| Goal shown in the outcome | Pass: Setup with 500,000 AED, 10 years, 20,000 today, 1,000 a month, Investments; Dashboard reads "An investment goal of 500,000 AED in 10 years" with engine figures 227,339 / 169,161 / 3,430 a month, goal mark 500,000, horizon 10 years |
+| Formula panel | Pass: inputs PV, PMT, G, n, r, i, σ; FV, real value, required saving and Monte Carlo formulas with the engine's inputs; results equal the API response; computed_at shown |
+| Setup in live mode | Pass: goal type step, then five questions; review shows the engine's figures for the entered goal |
+| Start analysis, live | Expected failure: `POST /api/v1/runs` is not in the API (404), and the screen now says so (handoff A2) |
+| Sidebar | Pass: opens from the header (`aria-expanded`), focus moves to its heading, Escape closes and returns focus, Ctrl + \ toggles, Dark theme switch works, Ask Nexora opens the advisor |
+| Console | One expected 404 from `POST /runs`; no other errors |
+
+Not tested: the frontend on Vercel with the API service, Firefox and Safari, screen readers.
+
+Screenshots: not added for this step.
+
+---
+
 ## Step 10: GARCH volatility with Monte Carlo (`b/engine-garch`), 2026-12-13
 
 What changed:

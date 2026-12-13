@@ -34,6 +34,10 @@ export function formatRate(decimal: number): string {
 }
 
 export function formatProbability(decimal: number): string {
+  // Whole percentages would show a 0.05% chance as "0%" and a 99.7% chance as "100%". Values
+  // that round to either end say so instead; the value itself is never changed.
+  if (decimal > 0 && decimal < 0.005) return "Less than 1%";
+  if (decimal < 1 && decimal >= 0.995) return "More than 99%";
   return probability.format(decimal);
 }
 

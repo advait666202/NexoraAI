@@ -57,6 +57,14 @@ Still open for the chat:
 
 `Goal` now has a required `goal_type` (`retirement`, `education`, `investments`, `business_expansion`, `emergency_fund`, `equipment_purchase`; `GoalType` in `schemas/common.py`). Setup asks it first. A missing or unknown type is a 422 on `goal_type`. It is stored with the goal in `RunState.goal` and the consent store, and the engine figures do not depend on it. The profiling and later agents may read it for context. Shared-schema change: needs the agreement of all three.
 
+## A11. `[for C, through A] Return the full Monte Carlo result in the preview`
+
+- **Why:** Zedan wants every engine output on screen. `engine.simulate()` already computes `mean_real`, `median_real` and `percentiles_by_year` (10th to 90th, each year, today's AED), but `POST /api/v1/plan/preview` returns only `p_goal_real` and `p_goal_nominal`.
+- **Screen:** Dashboard, "How the Python engine computed these figures" (`app/dashboard/_components/engine-workings.tsx`) and the outcome chapter: a percentile fan by year.
+- **Needed:** add `monte_carlo: MonteCarloResult` (the existing schema in `schemas/quant.py`) to `PlanPreview`, with evidence records for the new figures.
+- **Also open (A2):** `POST /api/v1/runs` and the run routes are not in `main.py` yet. With mocks off, Start analysis gets a 404 and says the analysis is not available on this server.
+- **Part C dependency:** yes, the simulation output.
+
 ## A1. `[for A] Document the POST /api/v1/plan/preview response`
 
 **Status: done in `b/dashboard-goal-mismatch`.** The route is in `apps/api/main.py`, the response model is `PlanPreview` in `nexora/schemas/plan.py`, and the example is in `docs/api-examples.md`. It returns every field below plus `p_goal_nominal`, `computed_at` and one evidence record per figure. The frontend type moved from `lib/api/provisional.ts` to `lib/api/types.ts`. The original request is kept below for the record.

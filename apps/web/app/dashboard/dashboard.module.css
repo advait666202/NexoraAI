@@ -880,3 +880,130 @@
     transform: none;
   }
 }
+
+
+/* How the Python engine computed the figures: formulas with the engine's inputs and results. */
+.workings {
+  display: grid;
+  gap: var(--space-md);
+  margin-top: var(--space-xl);
+  padding: var(--space-lg);
+  background: var(--surface-2);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-panel);
+}
+
+.workingsHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.workingsHead h3 {
+  font-size: var(--type-h3);
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.workingsLead {
+  max-width: 62ch;
+  font-size: var(--type-body);
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+
+.workingsLead code {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.9em;
+  color: var(--ink-primary);
+}
+
+.workingsInputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+  gap: var(--space-xs) var(--space-md);
+  padding: var(--space-sm) 0;
+  border-block: 1px solid var(--rule);
+}
+
+.workingsInputs dt {
+  font-size: var(--type-label);
+  color: var(--ink-secondary);
+}
+
+.workingsInputs dd {
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.formulas {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.formula {
+  display: grid;
+  gap: var(--space-2xs);
+  padding: var(--space-md);
+  background: var(--surface-1);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-control);
+}
+
+.formulaName {
+  font-size: var(--type-body);
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.formulaMath,
+.formulaWith {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.875rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.formulaMath {
+  color: var(--ink-primary);
+}
+
+.formulaWith {
+  color: var(--ink-secondary);
+}
+
+.formulaMath sup,
+.formulaWith sup,
+.formulaMath sub,
+.formulaWith sub {
+  font-size: 0.72em;
+}
+
+.formulaResults {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-lg);
+}
+
+.formulaResult {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-xs);
+  font-size: var(--type-label);
+  color: var(--ink-secondary);
+}
+
+.formulaResult strong {
+  font-size: var(--type-body-lg);
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.formulaNote {
+  font-size: var(--type-label);
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}

@@ -3,6 +3,7 @@ import { USE_MOCKS } from "@/lib/api/mode";
 import { PlanProvider } from "@/lib/plan-context";
 import { Advisor } from "@/components/advisor/advisor";
 import { ApiStatus } from "./api-status";
+import { ControlSidebar } from "./control-sidebar";
 import { MotionToggle } from "./motion-toggle";
 import { NavList } from "./nav-list";
 import { ThemeToggle } from "./theme-toggle";
@@ -49,6 +50,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </p>
               ) : null}
               <ThemeToggle />
+              <ControlSidebar />
               <details className={styles.menu}>
                 <summary className={styles.menuButton}>Menu</summary>
                 <nav className={styles.menuPanel} aria-label="Product areas">

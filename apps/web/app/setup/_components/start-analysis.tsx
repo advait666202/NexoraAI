@@ -65,7 +65,9 @@ export function StartAnalysis({
         )}
         {run.state === "error" && (
           <p className={styles.error} role="alert">
-            {run.error.message}
+            {run.error.kind === "not_found"
+              ? "The agent analysis is not available on this server yet, so no run was started. The preview figures above come from the Python engine."
+              : run.error.message}
           </p>
         )}
       </div>
