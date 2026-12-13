@@ -10,10 +10,11 @@ import { EvidenceReference } from "@/components/evidence-reference";
 import { Reveal } from "@/components/motion/reveal";
 import { SplitWords } from "@/components/motion/split-words";
 import { Tag } from "@/components/tag";
-import type { AgentName, Evidence, RunState, ValidationIssue } from "@/lib/api/types";
+import type { AgentName, Evidence, RunState } from "@/lib/api/types";
 import { formatAmount, formatProbability, formatRate, formatUtc } from "@/lib/format";
 import { goalTypeCopy } from "@/lib/goal-types";
 import { usePlan } from "@/lib/plan-context";
+import { ISSUE_LABEL, RISK_LABEL } from "@/lib/run-labels";
 import { STAGE_LABEL } from "@/lib/stages";
 import { WORKFLOW } from "@/lib/workflow";
 import { DecisionPanel } from "./decision-panel";
@@ -27,21 +28,6 @@ const AGENT_LABEL: Record<AgentName, string> = {
   risk: "Quantitative Risk",
   portfolio: "Portfolio Strategy",
   critic: "Validation and Critic",
-};
-
-const RISK_LABEL: Record<RunState["goal"]["risk_comfort"], string> = {
-  cautious: "Cautious",
-  balanced: "Balanced",
-  bold: "Bold",
-};
-
-const ISSUE_LABEL: Record<ValidationIssue["type"], string> = {
-  missing_evidence: "Missing evidence",
-  maths_mismatch: "Figures do not match",
-  stale_data: "Out-of-date data",
-  constraint_breach: "Constraint breached",
-  critique: "Critique",
-  other: "Note",
 };
 
 /** Every evidence record in the run, each source once (the order of RunState.all_evidence). */

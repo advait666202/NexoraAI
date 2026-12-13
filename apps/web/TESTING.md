@@ -6,6 +6,42 @@ Viewports: laptop 1440 × 900 and phone 390 × 844, plus spot checks at 320, 768
 
 ---
 
+## Step 16: Analysis states and step detail (`b/ui-analysis-steps`), 2026-12-13
+
+What changed (design-spec 7.3 and 10):
+- **Step detail.** Each of the nine steps is a button. Selecting one opens a panel under the sequence, showing:
+  - the stages it covers;
+  - which `RunState` outputs it returned;
+  - what those outputs hold: the goal, the profile, research counts and coverage gaps per agent, the quality gate's lists, the volatility model, the number of plan options, the critic's issues, or the decision;
+  - how many evidence records they carry, with a link to Evidence.
+
+  The panel follows the current step until you pick one. Figures stay on the Dashboard and Review, where their evidence is.
+- **Failed run.** Every step used to say "Not started". Now each step says what the run holds: "Output returned", "Some outputs returned" or "No output". The panel adds that the API does not say which step failed (A4).
+- **Unreadable run.** If the first read fails, the page now says "The run could not be read." It no longer says "the last known state stays on screen", because there is none. Steps, agents and shared state read "Not read yet" instead of "Not started" or "Empty". This was left over from step 15.
+- Review's labels for risk comfort and validation issues moved to `lib/run-labels.ts`, so both pages use the same words.
+
+Run as:
+- `npm run lint` and `npx tsc --noEmit` clean; `npm run build` with and without `NEXT_PUBLIC_USE_MOCKS=1`.
+- Live-mode build served by `next start`, behind the proxy (`NEXORA_API_ORIGIN`), against FastAPI on 127.0.0.1:8000 with no `DATABASE_URL` (in-memory store): with `USE_STUBS=1` for a run that reaches review, without it for a run that fails.
+- Headless Chromium 1255 driven by a playwright-core script.
+
+| Check | Result |
+|---|---|
+| Run at review | Pass: steps 1 to 7 "Finished", 8 "Waiting for you" (selected, `aria-pressed`), 9 "Not started" |
+| Step detail | Pass for every step. Research: 3 outputs returned, counts, coverage gaps per agent, 1 evidence record. Quality gate: Passed, the licence note. Risk: GARCH(1,1) with Student-t errors, 5 evidence records. Portfolio: 1 allocation and 1 saving option with the stub's note. Critic: Validation passed and its note. Intake: the goal, tagged User-provided. Report: says it is written after approval |
+| Keyboard | Pass: Tab moves from Quality gate to Risk analysis; Enter selects it (`aria-pressed` follows); the violet ring sits on the whole step |
+| Failed run (no stubs) | Pass: "The analysis stopped." with the API's reason; Goal intake "Output returned", every other step and agent "No output" / "Not returned"; the panel opens on Investor profiling and says the API does not report which step failed |
+| Unreadable run (forced 500 on `GET /runs/{id}`) | Pass: "The run could not be read."; "Not read" alert with the reason; all steps and shared state "Not read yet" |
+| 390 wide, reduced motion | Pass: no horizontal overflow; the panel does not animate |
+| Dark theme | Pass: lavender underline on the selected step, mint "Validation passed" |
+| Console | No errors besides the forced 500s |
+
+Not tested: mock mode in the browser, `aria-current` with a screen reader, Firefox and Safari, the Vercel preview.
+
+Screenshots: `an-steps-1440.png`, `an-failed-1440.png`, `an-unread-1440.png`, `an-detail-390.png`, `an-dark-1440.png`.
+
+---
+
 ## Step 15: Quality sweep, accessibility and data states (`b/ui-quality-sweep`), 2026-12-13
 
 What was checked: every page, live and in mock mode. In each case: structure, text contrast, focus visibility, and what happens when the API is slow, fails, is offline, rejects an input, or stops in the middle of a session.
