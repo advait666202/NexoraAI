@@ -29,14 +29,32 @@ export class ApiError extends Error {
   readonly kind: ApiErrorKind;
   readonly status: number | null;
   readonly fieldProblems: FieldProblem[];
+  /**
+   * The API's own plain sentence, when it sent one (FastAPI {"detail": "..."}, e.g. a 409
+   * from the decision route). Shown as is; never invented.
+   */
+  readonly serverDetail: string | null;
 
-  constructor(kind: ApiErrorKind, status: number | null, fieldProblems: FieldProblem[] = []) {
+  constructor(
+    kind: ApiErrorKind,
+    status: number | null,
+    fieldProblems: FieldProblem[] = [],
+    serverDetail: string | null = null,
+  ) {
     super(MESSAGES[kind]);
     this.name = "ApiError";
     this.kind = kind;
     this.status = status;
     this.fieldProblems = fieldProblems;
+    this.serverDetail = serverDetail;
   }
+}
+
+/** The plain-text detail of a FastAPI error body ({"detail": "..."}), if there is one. */
+export function readDetailText(body: unknown): string | null {
+  if (typeof body !== "object" || body === null || !("detail" in body)) return null;
+  const detail = (body as { detail: unknown }).detail;
+  return typeof detail === "string" && detail.trim() ? detail : null;
 }
 
 /** Plain-language messages. They name the problem and the recovery, never internals. */

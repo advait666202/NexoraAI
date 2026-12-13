@@ -346,12 +346,10 @@ export function AnalysisView() {
           </h2>
           <p className={styles.muted}>
             The run has paused for a person. Nothing is approved until you
-            approve it, and nothing is ever traded. The Review screen is not
-            part of this build yet; the plan and its evidence are on the
-            Dashboard.
+            approve it, and nothing is ever traded.
           </p>
-          <Link href="/dashboard" className={styles.primary}>
-            Open the plan <span aria-hidden="true">→</span>
+          <Link href="/review" className={styles.primary}>
+            Open your review <span aria-hidden="true">→</span>
           </Link>
         </section>
       ) : null}

@@ -99,7 +99,7 @@ export function OptionsChapter({ id, runId, run, onRetry }: OptionsChapterProps)
   );
 }
 
-function OptionTable({ options, benchmark }: { options: StrategyOption[]; benchmark: StrategyOption }) {
+export function OptionTable({ options, benchmark }: { options: StrategyOption[]; benchmark: StrategyOption }) {
   const rows = [...options.map((option) => ({ option, benchmark: false })), { option: benchmark, benchmark: true }];
   return (
     <table className={styles.table}>
