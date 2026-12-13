@@ -1,34 +1,26 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import { DotField } from "@/components/dots/dot-field";
 import { stageIcons } from "@/components/dots/shapes";
-import { MOTION_QUERIES } from "@/lib/gsap";
+import { useMotionPaused, useReducedMotion } from "@/lib/motion-pref";
 import { WORKFLOW } from "@/lib/workflow";
 import styles from "./home.module.css";
 
 const STEP_MS = 3200;
 
-function subscribeReduced(onChange: () => void) {
-  const query = window.matchMedia(MOTION_QUERIES.reduced);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-}
-
 /**
- * "How Nexora works": the nine steps of the agent workflow. On the home page the highlight
- * walks through the steps (a progress bar fills on the active one); every step's text is
- * always visible. There is a pause control, and reduced motion turns the walk off.
+ * "How Nexora works": the nine steps of the agent workflow. Every step's icon plays its own
+ * loop; the highlight walks through the steps while a bar fills on the active one. Every
+ * step's text is always visible. The walkthrough has its own pause, follows the site-wide
+ * pause, and is off under reduced motion.
  */
 export function StepSequence() {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
-  const reduced = useSyncExternalStore(
-    subscribeReduced,
-    () => window.matchMedia(MOTION_QUERIES.reduced).matches,
-    () => false,
-  );
-  const running = !paused && !reduced;
+  const globalPaused = useMotionPaused();
+  const reduced = useReducedMotion();
+  const running = !paused && !globalPaused && !reduced;
 
   useEffect(() => {
     if (!running) return;
@@ -50,11 +42,11 @@ export function StepSequence() {
           </button>
         ) : null}
       </div>
-      <ol className={styles.stepGrid}>
+      <ol className={styles.stepGrid} data-reveal="items">
         {WORKFLOW.map((step, index) => {
           const current = running && index === active;
           return (
-            <li key={step.title} className={styles.step} data-active={current ? "" : undefined}>
+            <li key={step.title} className={styles.step} data-active={current ? "" : undefined} data-item="">
               <span className={styles.stepBar} aria-hidden="true">
                 <span key={current ? `run-${active}` : "idle"} style={{ animationDuration: `${STEP_MS}ms` }} />
               </span>
@@ -63,7 +55,7 @@ export function StepSequence() {
               </h3>
               <p className={styles.stepLine}>{step.line}</p>
               <div className={styles.stepIcon}>
-                <DotField shape={stageIcons[step.icon]} shapeKey={step.icon} cell={7} />
+                <DotField shape={stageIcons[step.icon]} shapeKey={step.icon} cell={7} intro="rise" introDuration={1} />
               </div>
             </li>
           );

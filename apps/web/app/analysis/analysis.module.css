@@ -324,6 +324,8 @@
 }
 
 .agent {
+  position: relative;
+  overflow: hidden;
   display: grid;
   align-content: start;
   gap: var(--space-xs);
@@ -340,6 +342,66 @@
 .agent[data-state="running"] {
   border-color: var(--neon-cyan);
   box-shadow: inset 0 0 0 1px var(--neon-cyan);
+}
+
+/* A cyan trace runs along the top of an agent while it works. */
+.agent[data-state="running"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 40%;
+  height: 2px;
+  background: var(--neon-cyan);
+  animation: trace 1.6s var(--ease-standard) infinite;
+}
+
+/* State changes are visible as they happen: a finished marker pops in, a running marker
+   turns, a step waiting for you breathes, and a newly filled part of the state flashes. */
+[data-state="finished"] .trackMarker {
+  animation: pop 480ms var(--ease-emphasis);
+}
+
+[data-state="running"] .trackMarker {
+  animation: turn 1.1s linear infinite;
+}
+
+[data-state="waiting"] .trackMarker {
+  animation: breathe 1.8s ease-in-out infinite;
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.3);
+  }
+  60% {
+    transform: scale(1.35);
+  }
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes breathe {
+  50% {
+    transform: scale(1.3);
+  }
+}
+
+.statementSwap {
+  display: inline-block;
+  animation: swapIn 640ms var(--ease-chapter) both;
+}
+
+@keyframes swapIn {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em);
+    filter: blur(6px);
+  }
 }
 
 .cardGroup {
@@ -390,6 +452,13 @@
 
 .stateList li[data-filled] {
   color: var(--ink-primary);
+  animation: filled 1.2s var(--ease-emphasis);
+}
+
+@keyframes filled {
+  from {
+    background-color: var(--accent-soft);
+  }
 }
 
 .stateList li[data-filled] span {
@@ -442,6 +511,17 @@
   .trackBar span,
   .agent {
     transition: none;
+  }
+
+  .agent[data-state="running"]::before {
+    animation: none;
+    width: 100%;
+  }
+
+  .trackMarker,
+  .statementSwap,
+  .stateList li[data-filled] {
+    animation: none;
   }
 
   .primary:active {

@@ -56,6 +56,8 @@ function toServerErrors(error: unknown): GoalErrors {
  */
 export function SetupWorkspace() {
   const [step, setStep] = useState(0);
+  /** Forward slides new content in from the right; Back from the left (choreograph skill). */
+  const [direction, setDirection] = useState<"forward" | "back">("forward");
   const [values, setValues] = useState<GoalFormValues>(EMPTY_GOAL_FORM);
   const [touched, setTouched] = useState<Partial<Record<GoalField, boolean>>>({});
   const [serverErrors, setServerErrors] = useState<GoalErrors>({});
@@ -148,6 +150,7 @@ export function SetupWorkspace() {
     const fields = STEPS[step].fields;
     setTouched((current) => ({ ...current, ...Object.fromEntries(fields.map((f) => [f, true])) }));
     if (focusFirstError(fields)) return;
+    setDirection("forward");
     setStep((current) => Math.min(REVIEW, current + 1));
   }
 
@@ -155,7 +158,10 @@ export function SetupWorkspace() {
     setTouched(Object.fromEntries(FIELD_ORDER.map((f) => [f, true])));
     if (!goal) {
       const first = STEPS.findIndex((s, i) => i < REVIEW && s.fields.some((f) => errors[f]));
-      if (first >= 0) setStep(first);
+      if (first >= 0) {
+        setDirection("back");
+        setStep(first);
+      }
       return;
     }
     setRun({ state: "submitting" });
@@ -192,7 +198,10 @@ export function SetupWorkspace() {
         <button
           type="button"
           className={styles.textButton}
-          onClick={() => setStep((current) => Math.max(0, current - 1))}
+          onClick={() => {
+            setDirection("back");
+            setStep((current) => Math.max(0, current - 1));
+          }}
           disabled={step === 0}
         >
           <span aria-hidden="true">←</span> Back
@@ -224,10 +233,10 @@ export function SetupWorkspace() {
           else void startAnalysis();
         }}
       >
-        <div key={step} className={styles.stepBody}>
-          <div className={styles.stepVisual}>
-            <DotField shape={shapes[step]} shapeKey={shapeKeys[step]} cell={8} />
-          </div>
+        <div className={styles.stepVisual}>
+          <DotField shape={shapes[step]} shapeKey={shapeKeys[step]} cell={8} intro="converge" interactive />
+        </div>
+        <div key={step} className={styles.stepBody} data-dir={direction}>
           <p className={styles.stepLabel}>
             Set up your goal <span className="num">{step + 1}/{STEPS.length}</span>
           </p>
@@ -255,7 +264,10 @@ export function SetupWorkspace() {
                 error={previewError}
                 currentGoal={goal}
                 onRetry={retryPreview}
-                onEdit={(field) => setStep(STEPS.findIndex((s, i) => i < REVIEW && s.fields.includes(field)))}
+                onEdit={(field) => {
+                  setDirection("back");
+                  setStep(STEPS.findIndex((s, i) => i < REVIEW && s.fields.includes(field)));
+                }}
               />
               <Assumptions assumptions={preview?.assumptions ?? null} />
               <StartAnalysis formId="goal-form" run={run} canStart={goal !== null} />

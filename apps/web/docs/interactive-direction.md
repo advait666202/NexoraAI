@@ -85,7 +85,15 @@ The Dashboard's dot bars are drawn to scale from the figures the API or the labe
 
 ### 2.4 Motion
 
-GSAP and canvas only, no new packages. Durations follow 2.0, section 8.2, except home-page ambient drift, which is slow (8s), at most 6px, pauses off-screen and stops under reduced motion. Step sequences advance automatically on Home only, have a visible pause button and stop under reduced motion. App screens animate only on state changes.
+Revised after the step 6 motion pass, at Zedan's request for more and richer motion. What DataVendor does, measured on their site: each dot field is a halftone rendering of a moving 3D film (blocks, cubes, a coin), the hero plays an intro film into a full-bleed field and its text fades in after it, a dot grid has a lens that tours labelled points, a statement's numbers roll, a hand-drawn line underlines a word, and step sequences fill progress bars.
+
+Nexora's version, all original scenes drawn in code (no video files, no third-party imagery):
+
+- **Dot engine:** scenes are painted every frame onto the dot grid with a small 3D toolkit (perspective, rotation, shaded faces). Intros: converge (dots fly in from scatter), rise, and sweep. A picture change is a particle morph: dots jump and settle into the new shape. A fine pointer opens a lens that swells and parts the dots.
+- **Home intro:** the field converges and the scene pulls in from depth (1.5 to 2.2s) while the headline rises word by word out of blur, then the lead, then the actions. The header stays still.
+- **Scroll:** headings rise word by word, blocks rise and sharpen, card groups arrive in batches with shrinking gaps, the statement lights with scroll (scrubbed, never ahead of the reader), and product facts roll on counter wheels. No pinning or scroll-jacking.
+- **App screens:** Setup questions arrive in a direction-aware wave and the picture morphs between steps; Analysis swaps the stage line, pops, turns and breathes its markers, and traces running agents; Dashboard bars sweep in.
+- **Limits that stay:** figures from the engine never animate; everything is readable without waiting; one site-wide pause stops every loop (WCAG 2.2.2); loops stop off-screen and in hidden tabs; reduced motion shows still, complete frames and no intros.
 
 ### 2.5 The agent workflow (from `Nexora_AI_Agent_Workflow.html`)
 

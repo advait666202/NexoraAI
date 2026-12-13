@@ -6,6 +6,8 @@
  */
 
 :root {
+  /* Lets details and other auto-sized blocks animate their height. */
+  interpolate-size: allow-keywords;
   color-scheme: light;
 
   /* Ground and planes */

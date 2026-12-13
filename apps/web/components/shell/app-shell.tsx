@@ -2,6 +2,7 @@ import Link from "next/link";
 import { USE_MOCKS } from "@/lib/api/mode";
 import { PlanProvider } from "@/lib/plan-context";
 import { ApiStatus } from "./api-status";
+import { MotionToggle } from "./motion-toggle";
 import { NavList } from "./nav-list";
 import { ThemeToggle } from "./theme-toggle";
 import styles from "./shell.module.css";
@@ -67,7 +68,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             ))}
           </ul>
           <p className={styles.disclaimer}>{DISCLAIMER}</p>
-          <ApiStatus />
+          <div className={styles.footerMeta}>
+            <ApiStatus />
+            <MotionToggle />
+          </div>
         </div>
       </footer>
     </div>

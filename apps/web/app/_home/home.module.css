@@ -6,13 +6,34 @@
   padding: 0 var(--page-margin);
 }
 
-/* Hero: centred 72px statement, one sentence, two actions, the dot stage below. */
+/* Hero: a full-bleed live dot field behind a centred 72px statement. The field is masked
+   clear around the text and fades out at the bottom, so the words always sit on clean ground. */
 .hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  min-height: min(58rem, calc(100svh - 4rem));
+  margin-inline: calc(50% - 50vw);
+  padding: clamp(4.5rem, 11vh, 8rem) var(--page-margin) var(--space-3xl);
+  text-align: center;
+}
+
+.heroField {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  mask-image:
+    radial-gradient(ellipse 40% 37% at 50% 33%, transparent 66%, #000 100%),
+    linear-gradient(to bottom, #000 80%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.heroInner {
   display: grid;
   justify-items: center;
-  text-align: center;
   gap: var(--space-lg);
-  padding-top: var(--space-3xl);
 }
 
 .heroTitle {
@@ -22,6 +43,8 @@
   line-height: 1;
   letter-spacing: -0.05em;
   color: var(--ink-primary);
+  overflow-wrap: break-word;
+  min-width: 0;
 }
 
 .heroLead {
@@ -57,7 +80,8 @@
   transition:
     background-color var(--motion-fast) var(--ease-standard),
     border-color var(--motion-fast) var(--ease-standard),
-    transform var(--motion-instant) var(--ease-standard);
+    box-shadow var(--motion-standard) var(--ease-standard),
+    transform var(--motion-fast) var(--ease-emphasis);
 }
 
 .primary {
@@ -72,26 +96,42 @@
   border: 1px solid var(--control-edge);
 }
 
+.arrow,
+.arrowDown {
+  display: inline-block;
+  transition: transform var(--motion-standard) var(--ease-emphasis);
+}
+
 .primary:active,
 .secondary:active {
-  transform: scale(0.98);
+  transform: scale(0.97);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .primary:hover {
     background: var(--action-hover-bg);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-float);
   }
 
   .secondary:hover {
     border-color: var(--ink-primary);
+    transform: translateY(-1px);
   }
-}
 
-.heroVisual {
-  position: relative;
-  width: 100%;
-  height: clamp(18rem, 42vw, 32rem);
-  margin-top: var(--space-lg);
+  .primary:hover .arrow,
+  .secondary:hover .arrow {
+    transform: translateX(4px);
+  }
+
+  .secondary:hover .arrowDown {
+    transform: translateY(3px);
+  }
+
+  .primary:active,
+  .secondary:active {
+    transform: scale(0.97);
+  }
 }
 
 .pause {
@@ -108,30 +148,159 @@
   cursor: pointer;
 }
 
-.heroVisual .pause {
+.heroPause {
   position: absolute;
-  right: 0;
-  bottom: 0;
+  right: var(--page-margin);
+  bottom: var(--space-lg);
 }
 
-/* Statement: grey sentence, key words in near-black. */
+/* Statement: words light as the reader scrolls; "guesses" gets a drawn violet line. */
 .statementSection {
-  padding: var(--space-4xl) 0 var(--space-2xl);
+  display: grid;
+  gap: var(--space-2xl);
+  padding: var(--space-3xl) 0 var(--space-2xl);
   border-bottom: 1px solid var(--rule-section);
 }
 
 .statement {
-  max-width: 22ch;
+  max-width: 24ch;
   font-size: var(--type-section);
   font-weight: 500;
   line-height: 1.12;
   letter-spacing: -0.03em;
-  color: var(--ink-secondary);
+  color: var(--ink-primary);
 }
 
 .statement strong {
-  font-weight: 500;
+  font-weight: 600;
+}
+
+.marked {
+  position: relative;
+  display: inline-block;
+}
+
+.squiggle {
+  position: absolute;
+  left: 0;
+  bottom: -0.16em;
+  width: 100%;
+  height: 0.3em;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.squiggle path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Evidence lens band */
+.lensBlock {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.lensBand {
+  position: relative;
+  height: clamp(15rem, 26vw, 22rem);
+}
+
+.lensLabels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.lensLabel {
+  position: absolute;
+  translate: -50% -50%;
+  padding: 0.2rem 0.6rem;
+  font-size: var(--type-label);
+  font-weight: 550;
+  white-space: nowrap;
+  color: var(--ink-secondary);
+  background: var(--surface-1);
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  transition:
+    background-color var(--motion-standard) var(--ease-standard),
+    color var(--motion-standard) var(--ease-standard),
+    border-color var(--motion-standard) var(--ease-standard),
+    scale var(--motion-emphasis) var(--ease-emphasis);
+}
+
+.lensLabel[data-active] {
+  color: var(--action-ink);
+  background: var(--action-bg);
+  border-color: var(--action-bg);
+  scale: 1.08;
+}
+
+.lensCaption {
+  font-size: var(--type-body);
+  color: var(--ink-secondary);
+}
+
+/* Facts: digits roll into place on counter wheels. */
+.factsSection {
+  padding: var(--space-2xl) 0;
+  border-bottom: 1px solid var(--rule-section);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gutter);
+}
+
+.fact {
+  display: grid;
+  align-content: start;
+  gap: var(--space-xs);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--rule-strong);
+}
+
+.factValue {
+  font-size: clamp(3.5rem, 7vw, 5.5rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.05em;
   color: var(--ink-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.digitWindow {
+  display: inline-block;
+  height: 1em;
+  overflow: clip;
+  vertical-align: top;
+}
+
+.digitStrip {
+  display: flex;
+  flex-direction: column;
+}
+
+.digitStrip span {
+  display: block;
+  height: 1em;
+}
+
+.factLabel {
+  max-width: 22ch;
+  font-size: var(--type-body);
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.networkBand {
+  height: clamp(16rem, 30vw, 26rem);
 }
 
 .section {
@@ -254,6 +423,16 @@
   border: 1px solid var(--rule);
   border-radius: var(--radius-panel);
   box-shadow: inset 0 1px 0 var(--rim);
+  transition:
+    border-color var(--motion-fast) var(--ease-standard),
+    transform var(--motion-standard) var(--ease-emphasis);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .agentCard:hover {
+    border-color: var(--rule-strong);
+    transform: translateY(-2px);
+  }
 }
 
 .agentGroup {
@@ -321,9 +500,19 @@
   padding: var(--space-md) var(--space-lg);
 }
 
+.choiceText {
+  display: grid;
+  gap: 2px;
+}
+
 .choiceTitle {
   font-size: var(--type-h3);
   font-weight: 600;
+}
+
+.choiceLine {
+  font-size: var(--type-body);
+  color: var(--ink-secondary);
 }
 
 .choiceArrow {
@@ -388,6 +577,25 @@
   transform: translateY(2px) rotate(-135deg);
 }
 
+/* The answer opens smoothly where the browser can size to auto; elsewhere it opens at once. */
+.faqItem::details-content {
+  block-size: 0;
+  overflow: clip;
+  transition:
+    block-size var(--motion-emphasis) var(--ease-emphasis),
+    content-visibility var(--motion-emphasis) allow-discrete;
+}
+
+.faqItem[open]::details-content {
+  block-size: auto;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .faqItem summary:hover {
+    background: var(--surface-inset);
+  }
+}
+
 .faqItem p {
   padding: 0 var(--space-lg) var(--space-lg);
   max-width: 70ch;
@@ -402,8 +610,15 @@
   display: grid;
   justify-items: center;
   gap: var(--space-lg);
-  padding: var(--space-4xl) 0;
+  padding: var(--space-4xl) 0 0;
   text-align: center;
+}
+
+.terrainBand {
+  justify-self: stretch;
+  margin-inline: calc(50% - 50vw);
+  height: clamp(14rem, 26vw, 22rem);
+  margin-top: calc(var(--space-xl) * -1);
 }
 
 .closingTitle {
@@ -416,7 +631,8 @@
 }
 
 @media (max-width: 63.9375rem) {
-  .stepGrid {
+  .stepGrid,
+  .facts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -431,6 +647,16 @@
   .section {
     padding-top: var(--space-3xl);
   }
+
+  .heroField {
+    mask-image:
+      radial-gradient(ellipse 70% 34% at 50% 34%, transparent 64%, #000 100%),
+      linear-gradient(to bottom, #000 80%, transparent 100%);
+  }
+
+  .lensLabel:not([data-active]) {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -440,13 +666,23 @@
 
   .choice,
   .choiceArrow,
-  .faqItem summary::after {
+  .arrow,
+  .arrowDown,
+  .agentCard,
+  .lensLabel,
+  .primary,
+  .secondary,
+  .faqItem summary::after,
+  .faqItem::details-content {
     transition: none;
   }
 
   .primary:active,
   .secondary:active,
-  .choice:hover {
+  .primary:hover,
+  .secondary:hover,
+  .choice:hover,
+  .agentCard:hover {
     transform: none;
   }
 }

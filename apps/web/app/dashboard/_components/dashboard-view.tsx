@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { Reveal } from "@/components/motion/reveal";
+import { SplitWords } from "@/components/motion/split-words";
 import { Tag } from "@/components/tag";
 import { formatAmount } from "@/lib/format";
 import { AssumptionsChapter } from "./assumptions-chapter";
@@ -48,14 +50,17 @@ export function DashboardView() {
 
   return (
     <div className={styles.page}>
+      <Reveal>
       <header className={styles.pageHeader}>
-        <h1>Your plan</h1>
-        <p className={styles.goalStatement}>
+        <h1 data-reveal="words">
+          <SplitWords text="Your plan" />
+        </h1>
+        <p className={styles.goalStatement} data-reveal="up" data-delay="0.12">
           A goal of <span className="num">{formatAmount(goal.target_amount)}</span>{" "}
           <span className={styles.unitWord}>AED</span> in <span className="num">{goal.years}</span>{" "}
           years
         </p>
-        <p className={styles.purpose}>
+        <p className={styles.purpose} data-reveal="up" data-delay="0.22">
           Starting with <span className="num">{formatAmount(goal.current_savings)}</span> and adding{" "}
           <span className="num">{formatAmount(goal.monthly_saving)}</span> a month. These are
           estimates for decision support, not a promise of any outcome.
@@ -67,6 +72,7 @@ export function DashboardView() {
           </p>
         ) : null}
       </header>
+      </Reveal>
 
       <div className={styles.layout}>
         <div className={styles.chapters}>

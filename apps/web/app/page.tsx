@@ -1,9 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChoiceCard } from "./_home/choice-card";
-import { HeroDots } from "./_home/hero-dots";
-import { StepSequence } from "./_home/step-sequence";
+import { Scene } from "@/components/dots/scene";
+import { Reveal } from "@/components/motion/reveal";
+import { SplitWords } from "@/components/motion/split-words";
 import { AGENTS } from "@/lib/workflow";
+import { ChoiceCard } from "./_home/choice-card";
+import { EvidenceLens } from "./_home/evidence-lens";
+import { Facts } from "./_home/facts";
+import { Hero } from "./_home/hero";
+import { Statement } from "./_home/statement";
+import { StepSequence } from "./_home/step-sequence";
 import styles from "./_home/home.module.css";
 
 export const metadata: Metadata = {
@@ -43,106 +49,109 @@ const FAQ = [
 export default function HomePage() {
   return (
     <div className={styles.page}>
-      <section className={styles.hero} aria-labelledby="hero-title">
-        <h1 id="hero-title" className={styles.heroTitle}>
-          Decide with the evidence in view
-        </h1>
-        <p className={styles.heroLead}>
-          Nexora&apos;s agents gather <strong>evidence</strong>, test your <strong>savings plan</strong> and
-          challenge the result. <strong>You make the final decision.</strong>
-        </p>
-        <div className={styles.actions}>
-          <Link href="/setup" className={styles.primary}>
-            Set up your goal <span aria-hidden="true">→</span>
-          </Link>
-          <a href="#how" className={styles.secondary}>
-            See how it works <span aria-hidden="true">↓</span>
-          </a>
-        </div>
-        <HeroDots />
-      </section>
+      <Hero />
 
-      <section className={styles.statementSection} aria-label="What Nexora shows you">
-        <p className={styles.statement}>
-          Most savings plans rest on guesses. Nexora shows what it <strong>knows</strong>, what it{" "}
-          <strong>assumes</strong>, and what <strong>you are deciding</strong>.
-        </p>
-      </section>
+      <Reveal>
+        <section className={styles.statementSection} aria-label="What Nexora shows you">
+          <Statement />
+          <EvidenceLens />
+        </section>
 
-      <section id="how" className={styles.section} aria-labelledby="how-title">
-        <div className={styles.sectionHead}>
-          <h2 id="how-title" className={styles.sectionTitle}>
-            How Nexora works
+        <section className={styles.factsSection} aria-label="How Nexora is built">
+          <Facts />
+        </section>
+
+        <section id="how" className={styles.section} aria-labelledby="how-title">
+          <div className={styles.sectionHead}>
+            <h2 id="how-title" className={styles.sectionTitle} data-reveal="words">
+              <SplitWords text="How Nexora works" />
+            </h2>
+            <p className={styles.sectionLead} data-reveal="up" data-delay="0.15">
+              Nine steps from your goal to a plan you can check, each one visible while it runs.
+            </p>
+          </div>
+          <StepSequence />
+        </section>
+
+        <section className={styles.section} aria-labelledby="agents-title">
+          <div className={styles.sectionHead}>
+            <h2 id="agents-title" className={styles.sectionTitle} data-reveal="words">
+              <SplitWords text="Seven agents, one shared state" />
+            </h2>
+            <p className={styles.sectionLead} data-reveal="up" data-delay="0.15">
+              An orchestrator runs each agent, merges its output into one typed state, and allows at
+              most one revision.
+            </p>
+          </div>
+          <div className={styles.networkBand}>
+            <Scene name="agentNetwork" cell={9} intro="converge" introDuration={1.6} interactive />
+          </div>
+          <ul className={styles.agentGrid} data-reveal="items">
+            {AGENTS.map((agent) => (
+              <li key={agent.name} className={styles.agentCard} data-item="">
+                <p className={styles.agentGroup}>{agent.group}</p>
+                <h3 className={styles.agentName}>{agent.name}</h3>
+                <p className={styles.agentRole}>{agent.role}</p>
+                <p className={styles.agentOutput}>
+                  Returns <code className="mono">{agent.output}</code>
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className={styles.section} aria-labelledby="start-title">
+          <div className={styles.sectionHead}>
+            <h2 id="start-title" className={styles.sectionTitle} data-reveal="words">
+              <SplitWords text="Where do you want to start?" />
+            </h2>
+          </div>
+          <div className={styles.choiceGrid} data-reveal="items">
+            <ChoiceCard
+              href="/setup"
+              title="Set up a savings goal"
+              line="Five questions, then a quick preview from the engine."
+              shape="goal"
+            />
+            <ChoiceCard
+              href="/dashboard"
+              title="Open your plan"
+              line="The estimate, how it is built, and its assumptions."
+              shape="plan"
+            />
+          </div>
+        </section>
+
+        <section className={styles.section} aria-labelledby="faq-title">
+          <div className={styles.sectionHead}>
+            <h2 id="faq-title" className={styles.sectionTitle} data-reveal="words">
+              <SplitWords text="Questions about Nexora" />
+            </h2>
+          </div>
+          <div className={styles.faq} data-reveal="items">
+            {FAQ.map((item) => (
+              <details key={item.q} className={styles.faqItem} data-item="">
+                <summary>{item.q}</summary>
+                <p>{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        <section className={styles.closing} aria-labelledby="closing-title">
+          <h2 id="closing-title" className={styles.closingTitle} data-reveal="words">
+            <SplitWords text="See the plan, then decide." />
           </h2>
-          <p className={styles.sectionLead}>
-            Nine steps from your goal to a plan you can check, each one visible while it runs.
-          </p>
-        </div>
-        <StepSequence />
-      </section>
-
-      <section className={styles.section} aria-labelledby="agents-title">
-        <div className={styles.sectionHead}>
-          <h2 id="agents-title" className={styles.sectionTitle}>
-            Seven agents, one shared state
-          </h2>
-          <p className={styles.sectionLead}>
-            An orchestrator runs each agent, merges its output into one typed state, and allows at
-            most one revision.
-          </p>
-        </div>
-        <ul className={styles.agentGrid}>
-          {AGENTS.map((agent) => (
-            <li key={agent.name} className={styles.agentCard}>
-              <p className={styles.agentGroup}>{agent.group}</p>
-              <h3 className={styles.agentName}>{agent.name}</h3>
-              <p className={styles.agentRole}>{agent.role}</p>
-              <p className={styles.agentOutput}>
-                Returns <code className="mono">{agent.output}</code>
-              </p>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className={styles.section} aria-labelledby="start-title">
-        <div className={styles.sectionHead}>
-          <h2 id="start-title" className={styles.sectionTitle}>
-            Where do you want to start?
-          </h2>
-        </div>
-        <div className={styles.choiceGrid}>
-          <ChoiceCard href="/setup" title="Set up a savings goal" shape="goal" />
-          <ChoiceCard href="/dashboard" title="Open your plan" shape="plan" />
-        </div>
-      </section>
-
-      <section className={styles.section} aria-labelledby="faq-title">
-        <div className={styles.sectionHead}>
-          <h2 id="faq-title" className={styles.sectionTitle}>
-            Questions about Nexora
-          </h2>
-        </div>
-        <div className={styles.faq}>
-          {FAQ.map((item) => (
-            <details key={item.q} className={styles.faqItem}>
-              <summary>{item.q}</summary>
-              <p>{item.a}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-
-      <section className={styles.closing} aria-labelledby="closing-title">
-        <h2 id="closing-title" className={styles.closingTitle}>
-          See the plan, then decide.
-        </h2>
-        <div className={styles.actions}>
-          <Link href="/setup" className={styles.primary}>
-            Set up your goal <span aria-hidden="true">→</span>
-          </Link>
-        </div>
-      </section>
+          <div className={styles.actions} data-reveal="up" data-delay="0.25">
+            <Link href="/setup" className={styles.primary}>
+              Set up your goal <span aria-hidden="true" className={styles.arrow}>→</span>
+            </Link>
+          </div>
+          <div className={styles.terrainBand}>
+            <Scene name="decisionTerrain" cell={9} intro="rise" introDuration={1.4} interactive />
+          </div>
+        </section>
+      </Reveal>
     </div>
   );
 }

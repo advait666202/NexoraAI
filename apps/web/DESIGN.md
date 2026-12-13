@@ -14,6 +14,7 @@ Zedan asked for the whole site to work like datavendor.ai, with Nexora's own con
 - **Analysis (`/analysis`):** the nine workflow steps (`lib/workflow.ts`), the orchestrator and seven agent cards with their output contracts, and which parts of the shared state are filled. Status comes only from `GET /runs/{run_id}`; the step a stage belongs to is the frontend's mapping until A4 lands.
 - **Dashboard:** the outcome bars are drawn as dots, to scale on the same axis, beside the exact figures in text. The other chapters keep their structure on the new tokens.
 - **Not copied** from the reference: its colours, yellow mark, illustrations, copy or code.
+- **Motion pass (step 6):** the dot engine renders moving scenes every frame (`components/dots/shapes.ts`, `three.ts`), with converge, rise and sweep intros, particle morphs and a pointer lens. Text enters through `components/motion/` (split words, scroll reveal). One site-wide pause (`lib/motion-pref.ts`) stops every loop, from the hero or the footer. Figures from the engine never animate; only product facts (7 agents, 9 steps, 1 revision, 0 trades) roll on counter wheels.
 
 ## Design 2.0 (previous): dark spatial instrument, neon as state
 

@@ -417,7 +417,18 @@
 
 .primaryButton:active:not(:disabled),
 .secondaryButton:active {
-  transform: scale(0.98);
+  transform: scale(0.97);
+}
+
+.primaryButton [aria-hidden] {
+  display: inline-block;
+  transition: transform var(--motion-standard) var(--ease-emphasis);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .primaryButton:hover:not(:disabled) [aria-hidden] {
+    transform: translateX(4px);
+  }
 }
 
 /* Disabled while a request is in flight: a different fill and a "progress" cursor, not opacity alone (3.2). */
@@ -750,18 +761,53 @@
   height: 100%;
   background: var(--ink-primary);
   transform-origin: 0 50%;
-  transition: transform var(--motion-standard) var(--ease-emphasis);
+  transition: transform 600ms var(--ease-chapter);
 }
 
 .wizardForm {
   display: grid;
+  gap: var(--space-lg);
 }
 
-/* 8.4 Setup: one quiet arrival per step, 240ms. */
+/* Each step arrives as one wave: label, question, fields, action, with shrinking gaps, from
+   the side the person is moving toward. The dots above morph on their own; the container
+   itself does not move (one entrance per container, choreograph skill). */
 .stepBody {
+  --from-x: 36px;
   display: grid;
   gap: var(--space-lg);
-  animation: arrive var(--motion-standard) var(--ease-emphasis) both;
+}
+
+.stepBody[data-dir="back"] {
+  --from-x: -36px;
+}
+
+.stepBody > * {
+  animation: stepIn 620ms var(--ease-chapter) both;
+}
+
+.stepBody > :nth-child(2) {
+  animation-delay: 50ms;
+}
+
+.stepBody > :nth-child(3) {
+  animation-delay: 95ms;
+}
+
+.stepBody > :nth-child(4) {
+  animation-delay: 130ms;
+}
+
+.stepBody > :nth-child(n + 5) {
+  animation-delay: 155ms;
+}
+
+@keyframes stepIn {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from-x));
+    filter: blur(4px);
+  }
 }
 
 .stepVisual {
@@ -948,8 +994,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stepBody {
+  .stepBody > * {
     animation: none;
+  }
+
+  .primaryButton [aria-hidden] {
+    transition: none;
   }
 
   .progress span,

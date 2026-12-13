@@ -1,0 +1,32 @@
+/* Shared text motion: words rise out of their own line mask (interactive direction 2.4). */
+
+.word {
+  display: inline-block;
+  overflow: clip;
+  /* Room for descenders and the slight rotation, without changing line height. */
+  padding: 0.04em 0.02em 0.12em;
+  margin: -0.04em -0.02em -0.12em;
+  vertical-align: top;
+}
+
+.wordInner {
+  display: inline-block;
+  transform-origin: 0 100%;
+}
+
+/* Before the intro runs, full-motion visitors see nothing of what is about to arrive. A
+   failsafe shows it after four seconds whatever happens to the script. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-motion="full"]) [data-intro],
+  :global(html[data-motion="full"]) [data-intro-words] .wordInner {
+    opacity: 0;
+    animation: failsafe 1ms 4s forwards;
+  }
+}
+
+/* Opacity only, so hover and press transforms keep working after it fires. */
+@keyframes failsafe {
+  to {
+    opacity: 1;
+  }
+}

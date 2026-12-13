@@ -173,7 +173,14 @@ function OutcomeFigures({ goal, data, stale }: { goal: Goal; data: PlanPreview; 
                 <span className={styles.rowNote}>{bar.note}</span>
               </div>
               <div className={styles.track} aria-hidden="true">
-                <DotField shape={barShape(bar.value, max, bar.tone)} shapeKey={`${bar.key}-${bar.value}-${max}`} cell={6} />
+                <DotField
+                  shape={barShape(bar.value, max, bar.tone)}
+                  shapeKey={`${bar.key}-${bar.value}-${max}`}
+                  cell={6}
+                  intro="sweep"
+                  introDuration={1.2}
+                  interactive
+                />
               </div>
               <p className={`${styles.rowValue} num`}>{formatAmount(bar.value)}</p>
               <div className={styles.rowEvidence}>

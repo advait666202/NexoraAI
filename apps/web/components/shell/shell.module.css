@@ -260,6 +260,26 @@
   color: var(--ink-primary);
 }
 
+.footerMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.motionToggle {
+  min-height: 2.25rem;
+  padding: 0 var(--space-sm);
+  font-size: var(--type-label);
+  font-weight: 550;
+  color: var(--ink-secondary);
+  background: var(--secondary-bg);
+  border: 1px solid var(--control-edge);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
 .apiStatus {
   font-size: var(--type-label);
   color: var(--ink-secondary);
