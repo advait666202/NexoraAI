@@ -1,9 +1,9 @@
 """The Postgres connection pool for DATABASE_URL (Neon). Part A: Advait.
 
-One pool per process, shared by the stores and, from the orchestrator step on,
-by the LangGraph checkpointer. The connection settings are the ones
-langgraph-checkpoint-postgres requires: autocommit, dict rows and
-prepare_threshold=0.
+One pool per process, shared by the stores and by the LangGraph checkpointer
+(nexora/orchestrator/runs.py passes the store's pool to it). The connection
+settings are the ones langgraph-checkpoint-postgres requires: autocommit, dict
+rows and prepare_threshold=0.
 """
 
 from __future__ import annotations

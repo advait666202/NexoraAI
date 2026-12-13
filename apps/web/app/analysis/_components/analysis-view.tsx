@@ -5,12 +5,14 @@ import { DotField } from "@/components/dots/dot-field";
 import { stageIcons } from "@/components/dots/shapes";
 import { Reveal } from "@/components/motion/reveal";
 import { SplitWords } from "@/components/motion/split-words";
-import { Tag } from "@/components/tag";
+import { Tag, type TagKind } from "@/components/tag";
 import { USE_MOCKS } from "@/lib/api/mode";
-import type { RunState, Stage } from "@/lib/api/types";
+import type { RunState, Stage, ValidationIssue } from "@/lib/api/types";
+import { formatUtc } from "@/lib/format";
 import { usePlan } from "@/lib/plan-context";
 import { STAGE_LABEL } from "@/lib/stages";
 import { AGENTS, WORKFLOW } from "@/lib/workflow";
+import { ReviewDecision } from "./review-decision";
 import { useRunPolling } from "./use-run-polling";
 import styles from "../analysis.module.css";
 
@@ -68,6 +70,16 @@ const AGENT_OUTPUT: Record<string, { stage: Stage; field: keyof RunState }> = {
   ValidationReport: { stage: "critic", field: "validation_report" },
 };
 
+/** The critic's issue types (ValidationIssue.type), in words, with their provenance tag. */
+const ISSUE_TAG: Record<ValidationIssue["type"], { kind: TagKind; label: string }> = {
+  missing_evidence: { kind: "provisional", label: "Missing evidence" },
+  stale_data: { kind: "stale", label: "Stale data" },
+  maths_mismatch: { kind: "alert", label: "Maths mismatch" },
+  constraint_breach: { kind: "alert", label: "Constraint breach" },
+  critique: { kind: "model", label: "Critique" },
+  other: { kind: "model", label: "Other" },
+};
+
 const STATE_FIELDS: { field: keyof RunState; label: string }[] = [
   { field: "goal", label: "Goal" },
   { field: "investor_profile", label: "InvestorProfile" },
@@ -89,7 +101,7 @@ const STATE_FIELDS: { field: keyof RunState; label: string }[] = [
  */
 export function AnalysisView() {
   const { runId } = usePlan();
-  const { run, error, loading } = useRunPolling(runId);
+  const { run, error, loading, replace } = useRunPolling(runId);
 
   if (!runId) {
     return (
@@ -310,6 +322,34 @@ export function AnalysisView() {
         </div>
       </section>
 
+      {run?.validation_report ? (
+        <section id="checks" className={styles.section} aria-labelledby="checks-title">
+          <h2 id="checks-title" className={styles.sectionTitle}>
+            What the checks found
+          </h2>
+          {run.validation_report.issues.length > 0 ? (
+            <>
+              <p className={styles.muted}>
+                The critic&apos;s findings, as the API returned them. Missing evidence means a
+                figure or a data source this plan does not have yet; nothing was filled in for it.
+              </p>
+              <ul className={styles.issues}>
+                {run.validation_report.issues.map((issue, index) => (
+                  <li key={`${issue.type}-${index}`}>
+                    <span>
+                      <Tag kind={ISSUE_TAG[issue.type].kind}>{ISSUE_TAG[issue.type].label}</Tag>
+                    </span>
+                    <span>{issue.detail}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <p className={styles.muted}>The critic found no issues.</p>
+          )}
+        </section>
+      ) : null}
+
       <section className={styles.section} aria-labelledby="state-title">
         <h2 id="state-title" className={styles.sectionTitle}>
           Shared state
@@ -335,20 +375,43 @@ export function AnalysisView() {
         </ul>
       </section>
 
-      {run &&
-      (run.stage === "awaiting_approval" ||
-        run.stage === "changes_requested") ? (
+      {run?.stage === "awaiting_approval" ? (
         <section className={styles.nextAction} aria-labelledby="next-title">
           <h2 id="next-title" className={styles.sectionTitle}>
-            {run.stage === "awaiting_approval"
-              ? "Your review is next"
-              : "Changes requested"}
+            Your review is next
           </h2>
           <p className={styles.muted}>
-            The run has paused for a person. Nothing is approved until you
-            approve it, and nothing is ever traded. The Review screen is not
-            part of this build yet; the plan and its evidence are on the
-            Dashboard.
+            The run has paused for you. Read the plan and its evidence on the{" "}
+            <Link href="/dashboard">Dashboard</Link> and the checks above, then approve it or
+            ask for changes. Approving records your decision: nothing is invested or traded.
+          </p>
+          <ReviewDecision run={run} onDecided={replace} />
+        </section>
+      ) : run?.stage === "changes_requested" ? (
+        <section className={styles.nextAction} aria-labelledby="next-title">
+          <h2 id="next-title" className={styles.sectionTitle}>
+            Changes requested
+          </h2>
+          <p className={styles.muted}>
+            {run.approval?.decided_at
+              ? `You asked for changes on ${formatUtc(run.approval.decided_at)}. `
+              : "You asked for changes. "}
+            This run ends here. Edit your goal in Setup and start a new analysis.
+          </p>
+          <Link href="/setup" className={styles.primary}>
+            Edit your goal <span aria-hidden="true">→</span>
+          </Link>
+        </section>
+      ) : run?.stage === "completed" ? (
+        <section className={styles.nextAction} aria-labelledby="next-title">
+          <h2 id="next-title" className={styles.sectionTitle}>
+            Plan approved
+          </h2>
+          <p className={styles.muted}>
+            {run.approval?.decided_at
+              ? `You approved the plan on ${formatUtc(run.approval.decided_at)}. `
+              : "You approved the plan. "}
+            Nothing was invested or traded. The plan and its evidence stay on the Dashboard.
           </p>
           <Link href="/dashboard" className={styles.primary}>
             Open the plan <span aria-hidden="true">→</span>

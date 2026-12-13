@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api, isAbort } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/errors";
 import type { RunState, Stage } from "@/lib/api/types";
@@ -14,6 +14,8 @@ export interface RunPoll {
   error: ApiError | null;
   /** True until the first answer arrives. */
   loading: boolean;
+  /** Show a state the API returned elsewhere, e.g. the answer to POST /runs/{id}/decision. */
+  replace: (run: RunState) => void;
 }
 
 /**
@@ -41,8 +43,9 @@ export function useRunPolling(runId: string | null): RunPoll {
           if (stopped || isAbort(error)) return;
           const apiError = error instanceof ApiError ? error : new ApiError("bad_response", null);
           setResult((previous) => ({ id: runId, run: previous?.id === runId ? previous.run : null, error: apiError }));
-          // Keep trying while the run may still be moving; the last good state stays on screen.
-          timer = window.setTimeout(tick, POLL_MS * 2);
+          // An unknown run will not come back, so stop. Otherwise keep trying while the run
+          // may still be moving; the last good state stays on screen.
+          if (apiError.kind !== "not_found") timer = window.setTimeout(tick, POLL_MS * 2);
         });
     };
     tick();
@@ -55,5 +58,11 @@ export function useRunPolling(runId: string | null): RunPoll {
   }, [runId]);
 
   const current = result && result.id === runId ? result : null;
-  return { run: current?.run ?? null, error: current?.error ?? null, loading: Boolean(runId) && !current };
+  const replace = useCallback((run: RunState) => setResult({ id: run.run_id, run, error: null }), []);
+  return {
+    run: current?.run ?? null,
+    error: current?.error ?? null,
+    loading: Boolean(runId) && !current,
+    replace,
+  };
 }

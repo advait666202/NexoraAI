@@ -3,10 +3,13 @@
 import Link from "next/link";
 import { Tag } from "@/components/tag";
 import type { ApiError } from "@/lib/api/errors";
-import type { RunState, StrategyOption } from "@/lib/api/types";
+import type { RunState, Stage, StrategyOption } from "@/lib/api/types";
 import { formatAmount, formatProbability, formatRate } from "@/lib/format";
 import { STAGE_LABEL } from "@/lib/stages";
 import styles from "../dashboard.module.css";
+
+/** Stages after which the portfolio step will not run again for this run. */
+const FINISHED: Stage[] = ["awaiting_approval", "completed", "changes_requested", "failed"];
 
 interface OptionsChapterProps {
   id: string;
@@ -52,6 +55,21 @@ export function OptionsChapter({ id, runId, run, onRetry }: OptionsChapterProps)
         <p className={styles.muted} role="status">
           Reading the analysis…
         </p>
+      ) : !candidates && run.data && FINISHED.includes(run.data.stage) ? (
+        <div className={styles.stateBlock}>
+          <p>
+            {run.data.stage === "failed"
+              ? "The analysis stopped before any plan options were built."
+              : "This analysis returned no plan options."}{" "}
+            The analysis is at: <strong>{STAGE_LABEL[run.data.stage]}</strong>.
+          </p>
+          <Link href="/analysis#checks" className={styles.secondaryLink}>
+            See what the checks found
+          </Link>
+          <p className={styles.muted}>
+            Run ID <span className="mono">{runId}</span>
+          </p>
+        </div>
       ) : !candidates ? (
         <div className={styles.stateBlock}>
           <p>

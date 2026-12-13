@@ -2,8 +2,8 @@
 
 Every statement is CREATE ... IF NOT EXISTS, so creating the tables twice is
 safe. Run `python -m nexora.store.create_tables` to create them in the
-DATABASE_URL database. The LangGraph checkpoint tables are added to that script
-in the orchestrator step.
+DATABASE_URL database; that script also creates the LangGraph checkpoint
+tables (nexora/orchestrator/checkpoint.py).
 """
 
 from __future__ import annotations

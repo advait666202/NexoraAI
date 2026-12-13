@@ -1,16 +1,16 @@
-"""News & Sentiment agent: FinBERT through Hugging Face. Part A: Advait.
+"""News & Sentiment agent: FinBERT on announcements. Part A: Advait (data session).
 
-Placeholder: only the signature from docs/Nexora_AI_Tech_Stack.md, section 6.1.
-Built in the data session (Advait); the orchestrator calls the stub in
-agents/stubs.py until then.
+Signature from docs/Nexora_AI_Tech_Stack.md, section 6.1. No text source is connected yet,
+so the agent returns status 'unavailable', as section 3A.3 says it must when there is no
+text to score. The critic notes the gap.
 """
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    from nexora.schemas import RunState, SentimentEvidence
+from nexora.schemas import RunState, SentimentEvidence
 
 
-def run_news(state: RunState) -> SentimentEvidence: ...
+def run_news(state: RunState) -> SentimentEvidence:
+    """Sentiment of announcements about the candidate issuers. Today: unavailable."""
+    del state
+    return SentimentEvidence(status="unavailable")

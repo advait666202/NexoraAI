@@ -1,4 +1,4 @@
-"""Create the app tables in Postgres. Part A: Advait.
+"""Create the app tables and the LangGraph checkpoint tables in Postgres. Part A: Advait.
 
 From apps/api, with DATABASE_URL in your environment or in apps/api/.env.local:
 
@@ -14,6 +14,7 @@ import sys
 import psycopg
 
 from nexora.config import get_settings
+from nexora.orchestrator.checkpoint import setup_checkpoint_tables
 from nexora.store.tables import TABLES, create_tables
 
 
@@ -29,7 +30,10 @@ def main() -> int:
         return 1
     with psycopg.connect(settings.database_url, autocommit=True) as conn:
         create_tables(conn)
-    print(f"Tables ready: {', '.join(TABLES)}.")  # never print DATABASE_URL: it holds a password
+        setup_checkpoint_tables(conn)
+    print(
+        f"Tables ready: {', '.join(TABLES)}, and the LangGraph checkpoint tables."
+    )  # never print DATABASE_URL: it holds a password
     return 0
 
 

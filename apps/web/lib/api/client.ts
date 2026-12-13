@@ -40,7 +40,8 @@ export interface NexoraApi {
   previewPlan(goal: Goal, signal?: AbortSignal): Promise<PlanPreview>;
   startRun(goal: Goal, signal?: AbortSignal): Promise<StartRunResponse>;
   getRun(runId: string, signal?: AbortSignal): Promise<RunState>;
-  postDecision(runId: string, body: DecisionRequest, signal?: AbortSignal): Promise<unknown>;
+  /** Records the person's decision and returns the run as it stands after it. */
+  postDecision(runId: string, body: DecisionRequest, signal?: AbortSignal): Promise<RunState>;
   /** The report has no documented shape yet (PART_A_HANDOFF.md, request A5). */
   getReport(runId: string, signal?: AbortSignal): Promise<unknown>;
   getEvidence(runId: string, signal?: AbortSignal): Promise<Evidence[]>;
@@ -190,7 +191,7 @@ const httpApi: NexoraApi = {
   startRun: (goal, signal) => request<StartRunResponse>("POST", "/runs", { body: goal, signal }),
   getRun: (runId, signal) => request<RunState>("GET", `/runs/${encode(runId)}`, { signal }),
   postDecision: (runId, body, signal) =>
-    request<unknown>("POST", `/runs/${encode(runId)}/decision`, { body, signal }),
+    request<RunState>("POST", `/runs/${encode(runId)}/decision`, { body, signal }),
   getReport: (runId, signal) => request<unknown>("GET", `/runs/${encode(runId)}/report`, { signal }),
   getEvidence: (runId, signal) =>
     request<Evidence[]>("GET", `/runs/${encode(runId)}/evidence`, { signal }),

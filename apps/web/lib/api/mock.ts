@@ -100,6 +100,8 @@ async function respond<T>(make: () => T, opts: { signal?: AbortSignal; post?: bo
 /** Runs started in this browser tab. Kept in memory only; nothing is written to storage. */
 const runs = new Map<string, RunState>();
 const startedAt = new Map<string, number>();
+/** MOCK ONLY: the stage a mock run moved to after the person's decision. */
+const decidedStage = new Map<string, RunState["stage"]>();
 
 /**
  * MOCK ONLY: the stage a mock run reports, by seconds since it started. It walks the
@@ -236,17 +238,34 @@ export const mockApi: NexoraApi = {
       () => {
         const run = runs.get(runId);
         if (!run) throw new ApiError("not_found", 404);
-        return { ...run, stage: mockStage(runId) };
+        return { ...run, stage: decidedStage.get(runId) ?? mockStage(runId) };
       },
       { signal },
     ),
 
-  // Not mocked yet: these belong to later screens and have no documented response.
-  postDecision: (_runId: string, _body: DecisionRequest, signal) =>
-    respond<never>(() => {
-      throw new ApiError("not_found", 404);
-    }, { signal, post: true }),
+  // Records the decision only, like the API: approve completes the run, changes ends it.
+  postDecision: (runId: string, body: DecisionRequest, signal) =>
+    respond<RunState>(
+      () => {
+        const run = runs.get(runId);
+        if (!run) throw new ApiError("not_found", 404);
+        if ((decidedStage.get(runId) ?? mockStage(runId)) !== "awaiting_approval") {
+          throw new ApiError("conflict", 409);
+        }
+        const stage: RunState["stage"] = body.decision === "approve" ? "completed" : "changes_requested";
+        const decided: RunState = {
+          ...run,
+          stage,
+          approval: { decision: body.decision, note: body.note, decided_at: new Date().toISOString() },
+        };
+        runs.set(runId, decided);
+        decidedStage.set(runId, stage);
+        return decided;
+      },
+      { signal, post: true },
+    ),
 
+  // Not mocked yet: these belong to later screens.
   getReport: (_runId, signal) =>
     respond<never>(() => {
       throw new ApiError("not_found", 404);

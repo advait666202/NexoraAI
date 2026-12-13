@@ -8,7 +8,7 @@ export type ApiErrorKind =
   | "network"
   /** The server rejected the input (HTTP 422, FastAPI validation). */
   | "validation"
-  /** The route does not exist yet, or the resource was not found (HTTP 404). */
+  /** The resource was not found (HTTP 404): every route exists, so this means an unknown run. */
   | "not_found"
   /** The request is not allowed in the current state (HTTP 409). */
   | "conflict"
@@ -43,7 +43,8 @@ export class ApiError extends Error {
 const MESSAGES: Record<ApiErrorKind, string> = {
   network: "Nexora could not reach the server. Check your connection and try again.",
   validation: "The server could not accept these inputs. Check the highlighted fields.",
-  not_found: "This part of the service is not available yet.",
+  not_found:
+    "Nexora could not find this analysis. It may have ended when the server restarted. Start a new analysis from Setup.",
   conflict: "This action is not available at the current stage of the analysis.",
   rate_limited: "That was a lot of questions in a short time. Wait a minute, then try again.",
   server: "The server ran into a problem. Try again in a moment.",

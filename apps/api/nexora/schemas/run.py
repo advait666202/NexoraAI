@@ -50,6 +50,21 @@ class Approval(NexoraModel):
     )
 
 
+class DecisionRequest(NexoraModel):
+    """Body of POST /api/v1/runs/{run_id}/decision. The server adds decided_at."""
+
+    decision: Literal["approve", "changes"] = Field(
+        description="'approve' to finish the report, 'changes' to ask for changes."
+    )
+    note: str = Field(default="", max_length=2000, description="Optional comment from the person.")
+
+
+class StartRunResponse(NexoraModel):
+    """Response of POST /api/v1/runs. Read the run itself with GET /api/v1/runs/{run_id}."""
+
+    run_id: str = Field(min_length=1, description="Id of the new run (a UUID).")
+
+
 class RunState(NexoraModel):
     """The shared state of one run. Each agent reads it and returns only its own model;
     the orchestrator writes that model into the matching field below."""

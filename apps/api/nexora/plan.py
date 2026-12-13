@@ -31,6 +31,25 @@ def planning_assumptions(goal: Goal) -> PlanAssumptions:
     return DEFAULT_ASSUMPTIONS.model_copy()
 
 
+def simulation_inputs(goal: Goal, volatility: float | None = None) -> dict[str, float | int]:
+    """Keyword arguments for engine.simulate for this goal and the planning assumptions.
+
+    ``volatility`` replaces the assumption's volatility when given (e.g. the investor
+    profile's). The preview, the run's own simulation and the critic's re-check all use this,
+    so they always simulate the same plan.
+    """
+    assumptions = planning_assumptions(goal)
+    return {
+        "pv": goal.current_savings,
+        "monthly": goal.monthly_saving,
+        "annual_rate": assumptions.annual_rate,
+        "inflation": assumptions.inflation,
+        "years": goal.years,
+        "volatility": assumptions.volatility if volatility is None else volatility,
+        "goal": goal.target_amount,
+    }
+
+
 def _aed(value: float) -> str:
     return f"AED {value:,.0f}"
 
@@ -66,15 +85,7 @@ def preview_plan(goal: Goal, *, now: datetime | None = None) -> PlanPreview:
     required = required_monthly_saving(
         goal.target_amount, goal.current_savings, rate, inflation, goal.years
     )
-    simulation = simulate(
-        pv=goal.current_savings,
-        monthly=goal.monthly_saving,
-        annual_rate=rate,
-        inflation=inflation,
-        years=goal.years,
-        volatility=assumptions.volatility,
-        goal=goal.target_amount,
-    )
+    simulation = simulate(**simulation_inputs(goal))
 
     years = f"{goal.years} year{'s' if goal.years != 1 else ''}"
     evidence = [

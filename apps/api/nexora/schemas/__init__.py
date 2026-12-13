@@ -50,7 +50,14 @@ from nexora.schemas.research import (
     SentimentEvidence,
     SentimentItem,
 )
-from nexora.schemas.run import MAX_REVISIONS, Approval, RunState, Stage
+from nexora.schemas.run import (
+    MAX_REVISIONS,
+    Approval,
+    DecisionRequest,
+    RunState,
+    Stage,
+    StartRunResponse,
+)
 
 __all__ = [
     "MAX_REVISIONS",
@@ -66,6 +73,7 @@ __all__ = [
     "AssistantTopic",
     "Currency",
     "DataQualityReport",
+    "DecisionRequest",
     "Evidence",
     "Financials",
     "FundamentalAnalysis",
@@ -86,6 +94,7 @@ __all__ = [
     "SentimentEvidence",
     "SentimentItem",
     "Stage",
+    "StartRunResponse",
     "StrategyCandidates",
     "StrategyOption",
     "TimingOptionKey",

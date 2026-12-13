@@ -53,6 +53,11 @@ class PostgresStore:
         self._pool = pool
         self._cipher = cipher
 
+    @property
+    def pool(self) -> ConnectionPool:
+        """The connection pool, shared with the LangGraph checkpointer."""
+        return self._pool
+
     def save_goal(self, run_id: str, goal: Goal) -> None:
         token = self._cipher.encrypt(goal, run_id)
         with self._pool.connection() as conn:

@@ -6,18 +6,31 @@ responses for every route are in docs/api-examples.md.
 """
 
 import json
+import logging
 from collections.abc import Iterator
+from typing import Annotated
 
-from fastapi import APIRouter, FastAPI, HTTPException, Request
+from fastapi import APIRouter, FastAPI, HTTPException, Path, Request
 from fastapi.responses import Response, StreamingResponse
 
 from nexora import __version__
 from nexora.assistant import SlidingWindowLimiter, answer, client_key, route
+from nexora.orchestrator import RunConflictError, RunNotFoundError, RunReport, Runs, get_runs
 from nexora.plan import preview_plan
-from nexora.schemas import AssistantReply, AssistantRequest, Goal, PlanPreview
-from nexora.store import get_store
+from nexora.schemas import (
+    AssistantReply,
+    AssistantRequest,
+    DecisionRequest,
+    Goal,
+    PlanPreview,
+    RunState,
+    StartRunResponse,
+)
+from nexora.store import EvidenceRecord, get_store
 
 API_PREFIX = "/api/v1"
+
+logger = logging.getLogger("nexora.api")
 
 app = FastAPI(
     title="Nexora AI API",
@@ -97,6 +110,100 @@ def assistant_messages(body: AssistantRequest, request: Request) -> Response | A
             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
         )
     return answer(body, store=get_store() if body.run_id else None)
+
+
+RunId = Annotated[str, Path(min_length=1, max_length=100, description="Id of the run.")]
+
+NOT_FOUND = "No analysis run has this id. Start a new analysis from Setup."
+UNAVAILABLE = "The analysis service is not available right now. Try again in a moment."
+
+
+def _runs() -> Runs:
+    try:
+        return get_runs()
+    except Exception:  # e.g. a missing GOAL_ENCRYPTION_KEY or an unreachable database
+        logger.exception("The run service could not start")
+        raise HTTPException(status_code=503, detail=UNAVAILABLE) from None
+
+
+@router.post(
+    "/runs",
+    response_model=StartRunResponse,
+    status_code=201,
+    responses={503: {"description": "The run service is not available."}},
+)
+def start_run(goal: Goal) -> StartRunResponse:
+    """Starts a full agent run for the goal and runs it to the human review.
+
+    It answers when the run is waiting for review (or has failed, with a reason in
+    GET /runs/{run_id}). Nothing is invested or traded; a person approves every plan.
+    """
+    runs = _runs()
+    try:
+        state = runs.start(goal)
+    except Exception:
+        logger.exception("A run could not be started")
+        raise HTTPException(status_code=503, detail=UNAVAILABLE) from None
+    return StartRunResponse(run_id=state.run_id)
+
+
+@router.get("/runs/{run_id}", response_model=RunState, responses={404: {"description": NOT_FOUND}})
+def get_run(run_id: RunId) -> RunState:
+    """The run's stage, revision count, approval and every part of RunState filled so far."""
+    try:
+        return _runs().get(run_id)
+    except RunNotFoundError:
+        raise HTTPException(status_code=404, detail=NOT_FOUND) from None
+
+
+@router.post(
+    "/runs/{run_id}/decision",
+    response_model=RunState,
+    responses={404: {"description": NOT_FOUND}, 409: {"description": "Not awaiting approval."}},
+)
+def post_decision(run_id: RunId, body: DecisionRequest) -> RunState:
+    """Records the person's decision and resumes the run: 'approve' finishes the report,
+    'changes' ends it with stage 'changes_requested'."""
+    runs = _runs()
+    try:
+        return runs.decide(run_id, body)
+    except RunNotFoundError:
+        raise HTTPException(status_code=404, detail=NOT_FOUND) from None
+    except RunConflictError:
+        raise HTTPException(
+            status_code=409, detail="This run is not waiting for a decision."
+        ) from None
+
+
+@router.get(
+    "/runs/{run_id}/report",
+    response_model=RunReport,
+    responses={404: {"description": NOT_FOUND}, 409: {"description": "Not approved yet."}},
+)
+def get_report(run_id: RunId) -> RunReport:
+    """The approved plan with every figure's evidence and the disclaimer."""
+    runs = _runs()
+    try:
+        return runs.report(run_id)
+    except RunNotFoundError:
+        raise HTTPException(status_code=404, detail=NOT_FOUND) from None
+    except RunConflictError:
+        raise HTTPException(
+            status_code=409, detail="The report is ready once the plan has been approved."
+        ) from None
+
+
+@router.get(
+    "/runs/{run_id}/evidence",
+    response_model=list[EvidenceRecord],
+    responses={404: {"description": NOT_FOUND}},
+)
+def get_evidence(run_id: RunId) -> list[EvidenceRecord]:
+    """Every evidence record of the run, in the order first saved."""
+    try:
+        return _runs().evidence(run_id)
+    except RunNotFoundError:
+        raise HTTPException(status_code=404, detail=NOT_FOUND) from None
 
 
 app.include_router(router)
