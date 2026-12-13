@@ -6,6 +6,35 @@ Viewports: laptop 1440 × 900 and phone 390 × 844, plus spot checks at 320, 768
 
 ---
 
+## Step 8: Goal types (`b/setup-goal-types`), 2026-12-13
+
+What changed: `Goal` has a required `goal_type` (`retirement`, `education`, `investments`, `business_expansion`, `emergency_fund`, `equipment_purchase`) in the API schema and in `lib/api/types.ts`. A missing or unknown type is a 422 on `goal_type`. It is kept in `RunState.goal` and the consent store, and it does not change any figure. Setup starts with "What are you planning for?": six radio cards in the risk step's pattern, each with its own dot icon (`goalTypeIcons` in `components/dots/shapes.ts`). Only the chosen card and the one under the pointer or focus animate. The amount, horizon and position questions and their help use the type's wording (`lib/goal-types.ts`). No amounts or horizons are suggested: the horizon quick picks are unchanged and the same for every type. The type shows in the review step ("Planning for", with its own Edit), in the Dashboard statement ("A retirement goal of …") and in the goal-mismatch panel.
+
+Run as: `npm run lint` and `npx tsc --noEmit` clean; `npm run build` with and without `NEXT_PUBLIC_USE_MOCKS=1`; the real-API runs used the same proxy setup as step 7. Playwright MCP in headless Chromium at 1440 × 900 and 390 × 844. API: `pytest` 186 passed (14 Postgres tests skipped), `ruff check` clean.
+
+| Check | Result |
+|---|---|
+| First step | Pass: "What are you planning for?", "Step 1 of 6", six cards with titles and one line each |
+| Empty choice | Pass: Continue shows "Choose what you are planning for." and focus lands on the radio group |
+| Keyboard | Pass: arrow keys move the choice between cards (Education to Investments) |
+| Wording, Education | Pass: "How much do you want to have for the studies?", "How many years until the money is needed?", "What have you put aside for the studies so far?", each with matching help; the risk question is unchanged |
+| Wording, Business expansion | Pass: "How much do you want to have for the expansion?" |
+| Review | Pass: "Planning for: Education" with "Edit planning for", which returns to step 1 with Education still chosen |
+| Dashboard | Pass: "A retirement goal of 2,000,000 AED in 25 years"; the mismatch panel lists "Planning for: Retirement" |
+| Icons | Pass: the chosen card's icon changes between frames; an unchosen, unhovered card does not; "Pause motion" stops the chosen one too |
+| Reduced motion | Pass: every icon is drawn as a still frame and two samples 700ms apart are identical |
+| Phone 390 | Pass: the cards stack in one column; no horizontal overflow |
+| Real API | Pass: the preview request carries `"goal_type":"business_expansion"`; the API answers with that goal's figures (794,177 / 665,111 / 27% / 7,101); a body without `goal_type` returns 422 with `loc` `["body","goal_type"]` |
+| Console | No errors (known warnings only) |
+
+Seen, not changed: the dot engine has no listener for a change in the reduced-motion setting, so a loop held still under reduced motion only resumes after the next wake (pointer, choice or reload). This was already the case for every dot field.
+
+Not tested: Firefox and Safari, screen readers, the Vercel preview.
+
+Screenshots: `g2-setup-goal-type-1440.png`, `g2-setup-goal-type-chosen-1440.png`, `g2-setup-goal-type-cards.png`, `g2-setup-goal-type-visual-education.png`, `g2-setup-review-type-1440.png`, `g2-setup-goal-type-390-reduced.png`, `g2-dashboard-type-1440.png`, `g2-dashboard-api-type-1440.png`.
+
+---
+
 ## Step 7: Outcome mismatch fix (`b/dashboard-goal-mismatch`), 2026-12-13
 
 What changed: the mock preview always answers for the example goal (the base case, 1,000,000 AED over 20 years) and echoes it, so for any other Setup goal the Dashboard header showed the person's goal while the outcome, provenance and assumptions chapters showed the example goal's figures under labels such as "against your goal" and "Your input". Now `use-dashboard-data.ts` reports `figuresFor` (`your-goal`, `example-goal` in mock mode, `other-goal` for an earlier answer kept while reloading). When it is not `your-goal`, a panel above the chapters names both goals side by side with "Edit your goal" (and "Ask again" with the real API), and every figure label names the goal it belongs to. Setup's quick preview does the same, with an "Example goal" tag instead of "Out of date" in mock mode. The API now has `POST /api/v1/plan/preview`, so with the real API the figures match any goal; its per-figure evidence records give the evidence date. "Edit your goal" reopens Setup on the review step with the goal's inputs.

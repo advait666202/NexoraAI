@@ -41,6 +41,7 @@ Response `200 OK`:
 
 Instant engine figures for a goal, for the Setup preview and the Dashboard. The body is a `Goal` (section 6). The figures come from `nexora.engine`: `future_value`, `real_value` and `required_monthly_saving` (TVM, monthly compounding) and `simulate` (10,000 lognormal paths, seed 42). No agents, no LLM and no market data, so the same goal always gives the same figures.
 
+- The body needs `goal_type`, one of `retirement`, `education`, `investments`, `business_expansion`, `emergency_fund` or `equipment_purchase`. It frames the wording on screen and the agents' context; the figures do not depend on it. A missing or unknown type is a `422` on `goal_type`.
 - `goal` is the request's goal echoed back unchanged. A screen compares it with the inputs it shows, so it can tell whether the figures belong to them.
 - `assumptions` are the planning assumptions the engine used, as decimals. They are the platform defaults from section 6.1 for every goal for now (8% return, 3% inflation, 15% volatility); they are supplied by Nexora, not by the person.
 - Amounts are AED and are not rounded; rounding to the dirham is the screen's job. `required_monthly_saving` is `0` when current savings alone reach the goal.
@@ -53,6 +54,7 @@ POST /api/v1/plan/preview
 Content-Type: application/json
 
 {
+  "goal_type": "retirement",
   "target_amount": 1000000,
   "years": 20,
   "current_savings": 50000,
@@ -67,6 +69,7 @@ Response `200 OK` (the last three evidence records are cut here; they follow the
 ```json
 {
   "goal": {
+    "goal_type": "retirement",
     "target_amount": 1000000.0,
     "years": 20,
     "current_savings": 50000.0,

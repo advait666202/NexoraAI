@@ -4,9 +4,13 @@ What the frontend (Part B) needs from the API that `docs/Nexora_AI_Tech_Stack.md
 
 The frontend builds on stand-in types for these (`apps/web/lib/api/provisional.ts`) and on mock data (`NEXT_PUBLIC_USE_MOCKS=1`). When a contract is published, only `lib/api/` changes; the screens do not.
 
-Last updated with: `b/dashboard-goal-mismatch` (A1 done; A3 done for the preview).
+Last updated with: `b/setup-goal-types` (`Goal.goal_type` added; A1 done; A3 done for the preview).
 
 ---
+
+## Done: `Goal.goal_type` (`b/setup-goal-types`)
+
+`Goal` now has a required `goal_type` (`retirement`, `education`, `investments`, `business_expansion`, `emergency_fund`, `equipment_purchase`; `GoalType` in `schemas/common.py`). Setup asks it first. A missing or unknown type is a 422 on `goal_type`. It is stored with the goal in `RunState.goal` and the consent store, and the engine figures do not depend on it. The profiling and later agents may read it for context. Shared-schema change: needs the agreement of all three.
 
 ## A1. `[for A] Document the POST /api/v1/plan/preview response`
 

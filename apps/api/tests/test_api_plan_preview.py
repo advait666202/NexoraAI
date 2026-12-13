@@ -15,6 +15,7 @@ from nexora.schemas import Goal
 client = TestClient(app)
 
 BASE_CASE = {
+    "goal_type": "retirement",
     "target_amount": 1_000_000,
     "years": 20,
     "current_savings": 50_000,
@@ -86,6 +87,26 @@ def test_savings_already_enough_needs_no_monthly_saving():
     assert body["p_goal_real"] > 0.9
 
 
+def test_goal_type_is_echoed_and_does_not_change_the_figures():
+    retirement = client.post("/api/v1/plan/preview", json=BASE_CASE).json()
+    fund = client.post(
+        "/api/v1/plan/preview", json={**BASE_CASE, "goal_type": "emergency_fund"}
+    ).json()
+
+    assert fund["goal"]["goal_type"] == "emergency_fund"
+    for field in ("future_value", "real_value", "required_monthly_saving", "p_goal_real"):
+        assert fund[field] == retirement[field]
+
+
+def test_missing_goal_type_is_a_422():
+    goal = {key: value for key, value in BASE_CASE.items() if key != "goal_type"}
+
+    response = client.post("/api/v1/plan/preview", json=goal)
+
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"] == ["body", "goal_type"]
+
+
 def test_assumptions_are_the_platform_defaults():
     body = client.post("/api/v1/plan/preview", json={**BASE_CASE, "risk_comfort": "bold"}).json()
 
@@ -100,6 +121,7 @@ def test_assumptions_are_the_platform_defaults():
         ({"years": 51}, "years"),
         ({"current_savings": -1}, "current_savings"),
         ({"risk_comfort": "reckless"}, "risk_comfort"),
+        ({"goal_type": "holiday"}, "goal_type"),
         ({"unknown_field": 1}, "unknown_field"),
     ],
 )

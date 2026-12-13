@@ -6,6 +6,7 @@ import type { ApiError } from "@/lib/api/errors";
 import type { Goal } from "@/lib/api/types";
 import { formatAmount } from "@/lib/format";
 import type { FiguresFor } from "@/lib/figures-for";
+import { GOAL_TYPES } from "@/lib/goal-types";
 import styles from "../dashboard.module.css";
 
 const RISK_LABEL: Record<Goal["risk_comfort"], string> = {
@@ -28,6 +29,7 @@ interface GoalMismatchProps {
 type Row = { key: keyof Goal; label: string; show: (goal: Goal) => React.ReactNode };
 
 const ROWS: Row[] = [
+  { key: "goal_type", label: "Planning for", show: (g) => GOAL_TYPES[g.goal_type].label },
   { key: "target_amount", label: "Savings goal", show: (g) => <span className="num">{formatAmount(g.target_amount)} AED</span> },
   { key: "years", label: "Time horizon", show: (g) => <span className="num">{g.years} years</span> },
   { key: "current_savings", label: "Current savings", show: (g) => <span className="num">{formatAmount(g.current_savings)} AED</span> },

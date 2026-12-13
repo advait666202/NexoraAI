@@ -64,6 +64,7 @@ One canvas engine (`components/dots/`) draws every illustration as a halftone of
 | Subject | Where |
 |---|---|
 | Seven signals converging into one structure (the analysis) | Home hero |
+| Six goal types: a sun on the horizon (retirement), an open book turning a page (education), a rising path (investments), a block growing a second block (business expansion), a canopy in the rain (emergency fund), two meshed gears (equipment purchase) | Setup, first step: one icon per option card, and the chosen one large above the question |
 | A target with concentric rings (the savings goal) | Setup, goal step |
 | Rising stacked planes (time horizon) | Setup, horizon step |
 | Two columns, today and monthly (your position) | Setup, position step |

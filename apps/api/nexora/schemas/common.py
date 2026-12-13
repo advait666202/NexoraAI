@@ -22,6 +22,14 @@ class NexoraModel(BaseModel):
 
 Currency = Literal["AED"]
 RiskLevel = Literal["cautious", "balanced", "bold"]
+GoalType = Literal[
+    "retirement",
+    "education",
+    "investments",
+    "business_expansion",
+    "emergency_fund",
+    "equipment_purchase",
+]
 AgentName = Literal["profiling", "market", "fundamental", "news", "risk", "portfolio", "critic"]
 
 # Reusable number types. Each field adds its own description with the exact meaning.

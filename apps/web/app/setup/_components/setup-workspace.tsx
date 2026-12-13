@@ -3,7 +3,14 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DotField } from "@/components/dots/dot-field";
-import { goalTarget, horizonSteps, positionBlocks, riskBands, stageIcons } from "@/components/dots/shapes";
+import {
+  goalTarget,
+  goalTypeIcons,
+  horizonSteps,
+  positionBlocks,
+  riskBands,
+  stageIcons,
+} from "@/components/dots/shapes";
 import { api, isAbort } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/errors";
 import type { PlanPreview } from "@/lib/api/types";
@@ -15,16 +22,18 @@ import {
   goalToForm,
   validateGoal,
 } from "@/lib/goal-form";
+import { goalTypeCopy } from "@/lib/goal-types";
 import { usePlan } from "@/lib/plan-context";
 import { ScenarioSummary, type PreviewStatus } from "./scenario-summary";
 import { StartAnalysis, type RunRequest } from "./start-analysis";
-import { Assumptions, GoalStep, HorizonStep, PositionStep, RiskStep } from "./wizard-steps";
+import { Assumptions, GoalStep, GoalTypeStep, HorizonStep, PositionStep, RiskStep } from "./wizard-steps";
 import styles from "../setup.module.css";
 
 /** Wait this long after the last change before asking for a new preview. */
 const PREVIEW_DEBOUNCE_MS = 450;
 
 const FIELD_ORDER: GoalField[] = [
+  "goal_type",
   "target_amount",
   "years",
   "current_savings",
@@ -33,13 +42,19 @@ const FIELD_ORDER: GoalField[] = [
   "exclusions",
 ];
 
-/** One question per step (the estimator pattern), then a review step. */
-const STEPS: { question: string; fields: GoalField[] }[] = [
-  { question: "What is your savings goal?", fields: ["target_amount"] },
-  { question: "How many years can you invest?", fields: ["years"] },
-  { question: "Where are you today?", fields: ["current_savings", "monthly_saving"] },
-  { question: "How much rise and fall can you accept?", fields: ["risk_comfort", "exclusions"] },
-  { question: "Review your plan", fields: FIELD_ORDER },
+type Copy = ReturnType<typeof goalTypeCopy>;
+
+/**
+ * One question per step (the estimator pattern), then a review step. The goal type comes
+ * first, and the later questions use its wording.
+ */
+const STEPS: { question: (copy: Copy) => string; fields: GoalField[] }[] = [
+  { question: () => "What are you planning for?", fields: ["goal_type"] },
+  { question: (copy) => copy.amountQuestion, fields: ["target_amount"] },
+  { question: (copy) => copy.horizonQuestion, fields: ["years"] },
+  { question: (copy) => copy.positionQuestion, fields: ["current_savings", "monthly_saving"] },
+  { question: () => "How much rise and fall can you accept?", fields: ["risk_comfort", "exclusions"] },
+  { question: () => "Review your plan", fields: FIELD_ORDER },
 ];
 const REVIEW = STEPS.length - 1;
 
@@ -195,8 +210,23 @@ export function SetupWorkspace() {
     onBlur: (field: GoalField) => setTouched((current) => ({ ...current, [field]: true })),
   };
 
-  const shapes = [goalTarget, horizonSteps, positionBlocks, riskBands(values.risk_comfort), stageIcons.portfolio];
-  const shapeKeys = ["goal", "horizon", "position", `risk-${values.risk_comfort || "none"}`, "review"];
+  const copy = goalTypeCopy(values.goal_type);
+  const shapes = [
+    values.goal_type ? goalTypeIcons[values.goal_type] : goalTarget,
+    goalTarget,
+    horizonSteps,
+    positionBlocks,
+    riskBands(values.risk_comfort),
+    stageIcons.portfolio,
+  ];
+  const shapeKeys = [
+    `type-${values.goal_type || "none"}`,
+    "goal",
+    "horizon",
+    "position",
+    `risk-${values.risk_comfort || "none"}`,
+    "review",
+  ];
 
   return (
     <div className={styles.wizard}>
@@ -247,13 +277,14 @@ export function SetupWorkspace() {
             Set up your goal <span className="num">{step + 1}/{STEPS.length}</span>
           </p>
           <h1 ref={questionRef} tabIndex={-1} className={styles.question}>
-            {STEPS[step].question}
+            {STEPS[step].question(copy)}
           </h1>
 
-          {step === 0 ? <GoalStep {...fieldProps} /> : null}
-          {step === 1 ? <HorizonStep {...fieldProps} /> : null}
-          {step === 2 ? <PositionStep {...fieldProps} /> : null}
-          {step === 3 ? <RiskStep {...fieldProps} /> : null}
+          {step === 0 ? <GoalTypeStep {...fieldProps} /> : null}
+          {step === 1 ? <GoalStep {...fieldProps} /> : null}
+          {step === 2 ? <HorizonStep {...fieldProps} /> : null}
+          {step === 3 ? <PositionStep {...fieldProps} /> : null}
+          {step === 4 ? <RiskStep {...fieldProps} /> : null}
 
           {step < REVIEW ? (
             <div className={styles.stepActions}>

@@ -15,6 +15,14 @@
 
 export type Currency = "AED";
 export type RiskLevel = "cautious" | "balanced" | "bold";
+/** What the money is for (schemas/common.py GoalType). Frames wording only; figures ignore it. */
+export type GoalType =
+  | "retirement"
+  | "education"
+  | "investments"
+  | "business_expansion"
+  | "emergency_fund"
+  | "equipment_purchase";
 export type AgentName =
   | "profiling"
   | "market"
@@ -42,6 +50,7 @@ export interface Evidence {
 
 /** Body of POST /api/v1/runs and POST /api/v1/plan/preview. */
 export interface Goal {
+  goal_type: GoalType;
   target_amount: number;
   years: number;
   current_savings: number;

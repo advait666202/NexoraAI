@@ -279,7 +279,7 @@ Everything connects through these Pydantic models in `nexora/schemas/`. Advait c
 
 | Schema | Produced by | Main fields |
 |---|---|---|
-| `Goal` | Frontend (Zedan) | `target_amount`, `years`, `current_savings`, `monthly_saving`, `risk_comfort` (`cautious` / `balanced` / `bold`), `exclusions` |
+| `Goal` | Frontend (Zedan) | `goal_type` (`retirement` / `education` / `investments` / `business_expansion` / `emergency_fund` / `equipment_purchase`), `target_amount`, `years`, `current_savings`, `monthly_saving`, `risk_comfort` (`cautious` / `balanced` / `bold`), `exclusions` |
 | `InvestorProfile` | Profiling (A) | `goal`, `risk_band`, `volatility_assumption`, `currency="AED"`, `missing_fields` |
 | `Evidence` | Every agent | `source_id`, `claim`, `source_name`, `publisher`, `resource_id` (Bayanat GUID, when applicable), `url`, `retrieved_at`, `data_date` |
 | `MarketResearch` | Market (A) | `assets[]` with `symbol`, `last_price`, `data_date`, `daily_returns` (up to the last 500 trading days); `benchmarks`, `inflation_rate`, `risk_free_rate`, `coverage_gaps`, `evidence[]` |

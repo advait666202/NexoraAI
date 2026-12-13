@@ -12,6 +12,7 @@ from nexora.schemas.common import (
     AgentName,
     Currency,
     Evidence,
+    GoalType,
     NexoraModel,
     RiskLevel,
 )
@@ -49,6 +50,7 @@ __all__ = [
     "Financials",
     "FundamentalAnalysis",
     "Goal",
+    "GoalType",
     "InvestorProfile",
     "IssuerFacts",
     "MarketResearch",

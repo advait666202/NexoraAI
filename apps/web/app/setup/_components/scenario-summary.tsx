@@ -6,6 +6,7 @@ import type { ApiError } from "@/lib/api/errors";
 import type { Goal, PlanPreview } from "@/lib/api/types";
 import { figuresFor as whoseFigures, GOAL_NOUN } from "@/lib/figures-for";
 import { formatAmount, formatProbability } from "@/lib/format";
+import { GOAL_TYPES } from "@/lib/goal-types";
 import type { GoalField, GoalFormValues } from "@/lib/goal-form";
 import { previewEvidence } from "@/lib/preview-evidence";
 import styles from "../setup.module.css";
@@ -54,6 +55,13 @@ export function ScenarioSummary({ values, preview, status, error, currentGoal, o
           <Tag kind="input">User-provided</Tag>
         </div>
         <dl className={styles.inputList}>
+          <InputRow
+            label="Planning for"
+            value={values.goal_type ? GOAL_TYPES[values.goal_type].label : ""}
+            plain
+            field="goal_type"
+            onEdit={onEdit}
+          />
           <InputRow label="Savings goal" value={values.target_amount} field="target_amount" onEdit={onEdit} />
           <InputRow label="Time horizon" value={values.years} suffix="years" field="years" onEdit={onEdit} />
           <InputRow

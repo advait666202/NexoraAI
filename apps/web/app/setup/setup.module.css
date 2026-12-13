@@ -922,6 +922,32 @@
   color: var(--ink-secondary);
 }
 
+/* Goal types: six cards in two columns, each with its own dot icon. */
+.typeOptions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-xs);
+}
+
+.typeOption {
+  grid-template-columns: 4rem minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: 5rem;
+  padding: var(--space-xs) var(--space-md) var(--space-xs) var(--space-xs);
+}
+
+.typeIcon {
+  width: 4rem;
+  height: 4rem;
+  pointer-events: none;
+}
+
+@media (max-width: 47.9375rem) {
+  .typeOptions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* Selected: a 2px edge and a filled radio, so selection never relies on colour alone. */
 .option:has(input:checked) {
   border-color: var(--select-edge);
