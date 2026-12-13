@@ -163,10 +163,55 @@
 }
 
 .trackStep {
+  position: relative;
   display: grid;
   align-content: start;
   gap: var(--space-2xs);
   min-width: 0;
+  border-radius: 4px;
+}
+
+/* The title is a button; its ::after covers the whole step, so the step is the target. The
+   focus ring goes on the step, not on the title text. */
+.trackButton {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  font-weight: inherit;
+  cursor: pointer;
+  text-decoration: underline 2px transparent;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color var(--motion-fast) var(--ease-standard);
+}
+
+.trackButton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.trackButton:focus-visible {
+  outline: none;
+}
+
+.trackStep:has(.trackButton:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 6px;
+}
+
+/* The selected step: violet marks selection (design-spec 3.2), carried by an underline and
+   by aria-pressed, never by colour alone. */
+.trackStep[data-selected] .trackButton {
+  text-decoration-color: var(--accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .trackStep:not([data-selected]) .trackButton:hover {
+    text-decoration-color: var(--rule-strong);
+  }
 }
 
 .trackBar {
@@ -187,8 +232,15 @@
   transition: transform var(--motion-emphasis) var(--ease-emphasis);
 }
 
-.trackStep[data-state="finished"] .trackBar span {
+.trackStep[data-state="finished"] .trackBar span,
+.trackStep[data-state="returned"] .trackBar span {
   transform: scaleX(1);
+  background: var(--ink-primary);
+}
+
+/* A failed run where a step holds some of its outputs: half the bar, still. */
+.trackStep[data-state="partial"] .trackBar span {
+  transform: scaleX(0.5);
   background: var(--ink-primary);
 }
 
@@ -235,8 +287,9 @@
   color: var(--ink-secondary);
 }
 
-/* Marker shape carries state with the word: ring = not started, half = running,
-   filled = finished, outlined violet = waiting for you. */
+/* Marker shape carries state with the word: ring = not started or no output, half = running
+   or some outputs, filled = finished or output returned, outlined violet = waiting for you,
+   dashed = not read yet. */
 .trackMarker {
   width: 0.55rem;
   height: 0.55rem;
@@ -245,9 +298,24 @@
   border: 1.5px solid var(--ink-muted);
 }
 
-[data-state="finished"] .trackMarker {
+[data-state="finished"] .trackMarker,
+[data-state="returned"] .trackMarker {
   background: var(--ink-primary);
   border-color: var(--ink-primary);
+}
+
+[data-state="partial"] .trackMarker {
+  border-color: var(--ink-primary);
+  background: linear-gradient(90deg, var(--ink-primary) 50%, transparent 50%);
+}
+
+[data-state="unknown"] .trackMarker {
+  border-style: dashed;
+}
+
+[data-state="returned"] .trackState,
+[data-state="partial"] .trackState {
+  color: var(--ink-primary);
 }
 
 [data-state="running"] .trackMarker {
@@ -266,6 +334,121 @@
 
 [data-state="waiting"] .trackState {
   color: var(--ink-primary);
+}
+
+/* Step detail (design-spec 7.3): what the selected step returned, under the sequence. */
+
+.detail {
+  display: grid;
+  gap: var(--space-lg);
+  padding: var(--space-lg) var(--space-xl);
+  background: var(--surface-2);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-panel);
+  box-shadow: inset 0 1px 0 var(--rim);
+  animation: detailIn var(--motion-standard) var(--ease-emphasis);
+}
+
+/* One restrained transition when the selection changes; nothing moves after it. */
+@keyframes detailIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.detailHead {
+  display: grid;
+  gap: var(--space-2xs);
+}
+
+.detailTitle {
+  font-size: var(--type-h3);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink-primary);
+}
+
+.detailFacts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-sm) var(--gutter);
+}
+
+.detailFacts > div {
+  display: grid;
+  gap: 2px;
+  align-content: start;
+}
+
+.detailFacts dt {
+  font-size: var(--type-label);
+  color: var(--ink-secondary);
+}
+
+.detailFacts dd {
+  font-size: var(--type-body);
+  font-weight: 550;
+  color: var(--ink-primary);
+  overflow-wrap: anywhere;
+}
+
+.detailBlock {
+  display: grid;
+  gap: var(--space-sm);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--rule);
+}
+
+.detailLabel {
+  font-size: var(--type-body);
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.detailSubLabel {
+  font-size: var(--type-label);
+  font-weight: 550;
+  color: var(--ink-secondary);
+}
+
+.detailOutputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-lg);
+}
+
+.detailOutputs li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--type-label);
+}
+
+.detailOutputs code {
+  color: var(--ink-primary);
+}
+
+.detailListing {
+  display: grid;
+  gap: var(--space-2xs);
+}
+
+.detailList {
+  display: grid;
+  gap: var(--space-2xs);
+  padding-left: 1.1em;
+  list-style: disc;
+  font-size: var(--type-body);
+  line-height: 1.55;
+  color: var(--ink-primary);
+  overflow-wrap: anywhere;
+}
+
+.detailTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
 }
 
 /* Agent board */
@@ -498,6 +681,10 @@
   .track {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .detail {
+    padding: var(--space-md);
+  }
 }
 
 /* Reduced motion: no travelling trace; the running bar holds still at half. */
@@ -520,8 +707,13 @@
 
   .trackMarker,
   .statementSwap,
-  .stateList li[data-filled] {
+  .stateList li[data-filled],
+  .detail {
     animation: none;
+  }
+
+  .trackButton {
+    transition: none;
   }
 
   .primary:active {
