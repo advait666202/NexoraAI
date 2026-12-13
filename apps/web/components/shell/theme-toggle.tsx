@@ -10,16 +10,17 @@ import styles from "./shell.module.css";
  */
 export function ThemeToggle() {
   const theme = useTheme();
-  const dark = theme === "dark";
+  const light = theme === "light";
+  // Dark is the default (design.md 2.0); this switch turns the light theme on and off.
   return (
     <button
       type="button"
       className={styles.themeToggle}
-      aria-pressed={dark}
-      onClick={() => setTheme(dark ? "light" : "dark")}
+      aria-pressed={light}
+      onClick={() => setTheme(light ? "dark" : "light")}
     >
       <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" className={styles.themeIcon}>
-        {dark ? (
+        {!light ? (
           // Crescent: currently dark.
           <path d="M13.5 9.8A5.6 5.6 0 0 1 6.2 2.5a5.6 5.6 0 1 0 7.3 7.3Z" fill="currentColor" />
         ) : (
@@ -30,7 +31,7 @@ export function ThemeToggle() {
           </g>
         )}
       </svg>
-      <span>Dark theme</span>
+      <span>Light theme</span>
     </button>
   );
 }

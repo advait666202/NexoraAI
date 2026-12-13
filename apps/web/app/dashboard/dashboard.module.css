@@ -98,13 +98,15 @@
   transition: background-color var(--motion-fast) var(--ease-standard);
 }
 
+/* 6.1: the label stays off-white; a violet marker carries the current state. */
 .chapterLink[aria-current="location"] {
-  color: var(--accent);
+  color: var(--nav-current-ink);
   font-weight: 600;
 }
 
 .chapterLink[aria-current="location"] .chapterMarker {
-  background: currentColor;
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -115,7 +117,7 @@
 
 .chapter {
   padding: var(--space-xl) 0 var(--space-2xl);
-  border-top: 1px solid var(--ink-primary);
+  border-top: 1px solid var(--rule-section);
   scroll-margin-top: var(--space-lg);
   display: grid;
   gap: var(--space-lg);
@@ -158,6 +160,7 @@
   background: var(--surface-raised);
   border: 1px solid var(--rule);
   max-width: 48rem;
+  box-shadow: inset 0 1px 0 var(--rim);
 }
 
 .emptyState {
@@ -166,7 +169,7 @@
   justify-items: start;
   max-width: 40rem;
   padding-top: var(--space-xl);
-  border-top: 1px solid var(--ink-primary);
+  border-top: 1px solid var(--rule-section);
 }
 
 .emptyLead {
@@ -188,13 +191,17 @@
   transition:
     background-color var(--motion-fast) var(--ease-standard),
     border-color var(--motion-fast) var(--ease-standard),
+    box-shadow var(--motion-fast) var(--ease-standard),
     transform var(--motion-instant) var(--ease-standard);
 }
 
+/* 6.8: a restrained violet edge on the primary action, never a neon fill or a pulse. */
 .primaryLink {
   padding: 0 var(--space-lg);
-  background: var(--accent);
-  color: var(--surface);
+  background: var(--action-bg);
+  color: var(--action-ink);
+  border: 1px solid var(--action-edge);
+  box-shadow: inset 0 1px 0 var(--rim);
 }
 
 .secondaryLink,
@@ -210,7 +217,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--accent);
+  color: var(--link);
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
@@ -223,7 +230,8 @@
 
 @media (hover: hover) and (pointer: fine) {
   .primaryLink:hover {
-    background: var(--ink-primary);
+    background: var(--action-hover-bg);
+    box-shadow: var(--halo-violet);
   }
 
   .secondaryLink:hover,
@@ -257,6 +265,7 @@
   padding: var(--space-lg);
   background: var(--surface);
   border: 1px solid var(--rule);
+  box-shadow: inset 0 1px 0 var(--rim);
 }
 
 .instrumentTitle {
@@ -389,7 +398,7 @@
   bottom: 0;
   width: 2px;
   margin-left: -1px;
-  background: var(--accent);
+  background: var(--goal-mark);
 }
 
 .goalLabel {
@@ -398,7 +407,7 @@
   left: var(--space-xs);
   font-size: var(--type-label);
   font-weight: 600;
-  color: var(--accent);
+  color: var(--goal-mark);
   white-space: nowrap;
 }
 
@@ -464,6 +473,7 @@
   background: var(--surface-raised);
   border: 1px solid var(--rule);
   overflow: hidden;
+  box-shadow: inset 0 1px 0 var(--rim);
 }
 
 .mapCanvas {
@@ -521,16 +531,17 @@
 }
 
 .map:not([data-webgl]) .mapNode[data-column="engine"] button {
-  background: var(--ink-primary);
+  background: var(--map-engine);
 }
 
 .mapNode[data-column="engine"] button {
-  color: var(--surface);
+  color: var(--map-engine-ink);
 }
 
+/* The one selected plane: a violet rim with a tight halo (3.2), never a glow behind the card. */
 .mapNode button[aria-pressed="true"] {
   border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
+  box-shadow: var(--halo-violet);
 }
 
 .mapNode button:focus-visible {
@@ -560,7 +571,7 @@
   min-height: 2.75rem;
   cursor: pointer;
   font-weight: 550;
-  color: var(--accent);
+  color: var(--link);
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
@@ -604,7 +615,7 @@
   font-size: var(--type-label);
   font-weight: 600;
   color: var(--ink-secondary);
-  border-bottom-color: var(--ink-primary);
+  border-bottom-color: var(--rule-section);
 }
 
 .table tbody th {

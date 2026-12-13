@@ -100,7 +100,7 @@ export function AssumptionsChapter({ id, preview, run }: AssumptionsChapterProps
             <dd>
               {quality ? (
                 quality.passed ? (
-                  <Tag kind="evidence">Quality gate passed</Tag>
+                  <Tag kind="confirmed">Quality gate passed</Tag>
                 ) : (
                   <Tag kind="alert">Quality gate failed</Tag>
                 )

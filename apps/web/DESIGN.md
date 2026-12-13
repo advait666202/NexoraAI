@@ -2,6 +2,29 @@
 
 The design source of truth is Zedan's specification, kept in this folder as [`docs/design-spec.md`](docs/design-spec.md). This file only records how the specification is implemented and where the implementation has to deviate. When the two disagree, the specification wins; raise the conflict with Zedan.
 
+## Design 2.0 (current): dark spatial instrument, neon as state
+
+`docs/design-spec.md` is now revision 2.0. What changed in the code:
+
+- **Dark is the default.** The tokens in `app/globals.css` follow 2.0 section 3.1: an obsidian canvas `#080B12`, planes `surface-1` to `surface-3` plus `surface-inset`, and off-white ink `#F1F4F8` for every figure. The top-bar toggle now turns on an opt-in **light** theme (the 1.0 warm-paper palette), stored under the same `nexora-theme` key.
+- **Neon is a state language** (3.2):
+  - violet marks selection, focus, the current destination and the primary action's edge;
+  - cyan marks a path while it draws or is being traced, then stops;
+  - mint is reserved for backend-confirmed checks (the `confirmed` tag);
+  - amber marks provisional, incomplete or out-of-date states;
+  - crimson is used for alerts only.
+  Neon never touches a figure, an axis or body text, and no state relies on colour alone.
+- **Role tokens** keep components theme-agnostic: `--action-*`, `--select-*`, `--nav-current-ink`, `--link`, `--goal-mark`, `--map-*`, `--rule-section`, `--rim` and `--halo-violet`.
+- **Planes** get a fine top rim (`--rim`). The only glow is `--halo-violet`: a 1px edge plus a tight, low-opacity halo on the one active control. Nothing glows behind a card.
+- **3D provenance map:**
+  - the engine is smoked graphite and the other plates are matte;
+  - paths draw in cyan when the chapter scrolls in (520ms, motion-spatial) and settle to neutral;
+  - selecting an item traces its paths in cyan over 240ms, with a violet rim on the selection;
+  - any pointer or key input finishes the draw at once, and reduced motion shows the finished state with no sweep.
+- **Not used in the product:** the violet atmospheric field. 2.0 allows it only behind a hero or launch stage, and it must never sit behind figures or evidence text; the map carries both.
+
+Skills for this round: design-taste-frontend (filter), premium-website-workflow (structure, then motion, then polish). threlte-3d and theatre-js-animation were loaded but not applied: both are Svelte-only, so they would mean rewriting the app in SvelteKit. Their React equivalents already in the project do the same jobs (`@react-three/fiber` for 3D, GSAP timelines for sequenced motion). `/learn-taste` can only be run by Zedan.
+
 ## Where things live
 
 | Spec section | Implementation |

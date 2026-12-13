@@ -6,6 +6,30 @@ Viewports: laptop 1440 × 900 and phone 390 × 844, plus spot checks at 320, 768
 
 ---
 
+## Step 4: Design 2.0, dark spatial with neon state signals (`b/ui-dark-spatial`), 2026-12-13
+
+What changed: dark-first tokens from design-spec 2.0, the neon state language, role tokens, top rims, the 3D map's cyan draw and trace, and the theme toggle inverted (dark default, light opt-in). Run as: `npm run lint` clean; mock-mode production build on port 3000; playwright-cli.
+
+| Check | Result |
+|---|---|
+| Default theme | Pass: dark, canvas `rgb(8, 11, 18)`; toggle reads "Light theme", `aria-pressed="false"` |
+| Figures stay off-white | Pass: all five dashboard figures computed `rgb(241, 244, 248)` |
+| Nav current state | Pass: label off-white, marker violet `rgb(185, 162, 255)` |
+| Primary action and risk selection | Pass: `surface-3` fill, off-white text, violet 1px edge; no neon fill |
+| Map scroll draw | Pass: frame at 200ms shows cyan paths; at 1.1s they are settled neutral |
+| Map trace | Pass: selecting Probability traces its paths in cyan (frame at 120ms mid-trace) with a violet rim on the selection |
+| Reduced motion | Pass: map paths complete and neutral at once; no cyan sweep |
+| Light theme | Pass: switching gives canvas `rgb(245, 244, 239)`, stored `light`, kept after reload, switches back to dark |
+| Overflow | Pass: none at 1200, 768 and 390 |
+| Console | No errors (the known `THREE.Clock` warning from `@react-three/fiber` only) |
+| Contrast | Every 2.0 text token passes AA on the main plane; `ink-muted` is 4.36:1 on `surface-3`, so it is kept off essential text there |
+
+Not tested: Firefox and Safari, screen readers, frame rate on real hardware, the Vercel preview.
+
+Screenshots: `v2-dashboard-1440.png`, `v2-dashboard-map-drawing.png`, `v2-dashboard-map.png`, `v2-dashboard-map-tracing.png`, `v2-dashboard-map-traced.png`, `v2-dashboard-map-reduced.png`, `v2-dashboard-390.png`, `v2-setup-1440.png`, `v2-setup-light-1440.png`.
+
+---
+
 ## Step 3: Light and dark theme toggle (`b/ui-theme-toggle`), 2026-12-13
 
 What was built: a "Dark theme" toggle button in the top bar on every page (`aria-pressed`, drawn sun and moon icons). The dark tokens come from `docs/dark-spatial-direction.md` section 2; light stays the default. The choice is stored under one `localStorage` key, `nexora-theme`, and applied by a tiny inline script before first paint. The 3D map re-reads its colours when the theme changes. Also added: the design-direction document itself (no code).

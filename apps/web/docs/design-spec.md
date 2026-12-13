@@ -5,6 +5,7 @@
 **Design owner:** Zedan  
 **Scope:** Frontend visual system, screen design, interaction design, motion, spatial/3D direction, and launch identity.  
 **Status:** Master design specification for frontend implementation.  
+**Design revision:** 2.0 — premium dark spatial direction with controlled neon indicators.  
 
 ---
 
@@ -41,85 +42,112 @@ The exact backend orchestration order and API states remain governed by the tech
 
 ### 2.1 Art-direction thesis
 
-**Institutional calm, not fintech theater. Precision without spectacle.**
+**A premium spatial intelligence instrument: dark, precise, dimensional and quietly luminous.**
 
-The visual language combines the discipline of Swiss financial print with the tactility of a precision instrument. It should communicate intelligence through alignment, hierarchy, evidence and deliberate pacing—not through decorative effects.
+Nexora should feel like an expensive, purpose-built decision environment: the visual discipline of a private-bank research terminal, the tactile precision of an instrument panel, and the dimensional craft of a premium 3D product film. The experience is dark-first, with neon used as a controlled information signal—not as decoration.
 
-The experience rejects:
+The interface should feel engineered, not themed. Depth establishes hierarchy. Light indicates state. Motion explains causality. Evidence remains clearer and more authoritative than spectacle.
 
-- Neon, cyberpunk and gaming aesthetics.
-- Glassmorphism, floating orbs and gradient meshes.
-- Decorative cards nested inside other cards.
-- Glowing charts, oversized KPI walls and dashboard confetti.
-- AI mascots, robot imagery and generic circuit-board illustrations.
-- Unsubstantiated claims such as “guaranteed”, “optimal” or “risk-free”.
-- Motion that exists only to make the product look busy.
+This direction rejects:
+
+- Cheap cyberpunk styling, rainbow neon, saturated gradients across whole screens, and glowing text.
+- Glassmorphism made from stacked blurred panels.
+- Floating orbs, random particles, generic neural-network visuals and stock AI imagery.
+- Every card floating or moving independently.
+- 3D charts that distort or overstate financial information.
+- Neon applied to financial figures, axis labels or ordinary body text.
+- Continuous animation, idle breathing, spring bounce and excessive parallax.
+- AI output that appears more certain because it glows.
+- Any presentation that makes Nexora look like a trading terminal or suggests trade execution.
 
 ### 2.2 Five design principles
 
-1. **Evidence before persuasion.** Show why a conclusion exists before asking the user to trust it.
-2. **Facts and estimates have different visual authority.** Reconciled inputs, external evidence, model outputs and provisional interpretations must not look identical.
-3. **Numbers are instruments, not decoration.** Financial figures stay aligned, stable, correctly labelled and easy to compare.
-4. **Motion explains a change.** Animate only when it clarifies progress, causality, focus or a state transition.
+1. **Evidence before spectacle.** 3D and motion may frame a finding, but the claim and its evidence remain the centre of attention.
+2. **Luminous signals have meaning.** Every neon colour maps to a defined interaction or status. No colour is used merely to make a screen look expensive.
+3. **Facts and estimates have different visual authority.** Verified evidence, user inputs, model outputs and provisional interpretations must remain distinguishable.
+4. **Motion explains a change.** Animate progress, relationships, focus and state transitions; never animate for activity alone.
 5. **The user owns the decision.** The interface must never imply that Nexora has invested money or executed a transaction.
 
 ### 2.3 Experience character
 
 The product should feel:
 
-- Analytical, not cold.
-- Premium, not luxurious for its own sake.
-- Human-controlled, not autonomous.
-- Quietly technical, not futuristic theatre.
-- Helpful, not persuasive.
-- Detailed when evidence is inspected and restrained when the user needs orientation.
+- High-end and meticulously finished, without luxury-brand clichés.
+- Intelligent, technical and calm under pressure.
+- Spatial, but always readable and controllable.
+- Visually distinctive through material, lighting and motion craft—not excessive colour.
+- Trustworthy: data is stable, evidence is reachable and uncertainty is visible.
+- Responsive and composed on both large displays and phones.
 
----
+### 2.4 The premium rule
+
+A screen earns its premium character through precise alignment, excellent typography, disciplined contrast, realistic material response, intentional depth and flawless interaction states. It must not rely on expensive-looking effects to hide weak hierarchy or missing data.
 
 ## 3. Colour and surface system
 
-Use a light-first, warm-neutral palette. Separate content through value, spacing, alignment and fine rules. Shadows are not a primary hierarchy tool.
+Nexora uses a dark-first spatial environment. The base is deep obsidian/navy; content planes move through charcoal values. Thin edge light and carefully controlled emissive indicators separate active elements. Content surfaces are opaque and legible—never a stack of frosted-glass cards.
 
 ### 3.1 Core colour tokens
 
 | Token | Value | Purpose |
 |---|---|---|
-| `canvas` | `#F5F4EF` | Main warm paper background. |
-| `surface` | `#FFFFFF` | Primary reading and input surface. |
-| `surface-subtle` | `#EFEEE8` | Quiet inset areas and grouped metadata. |
-| `surface-raised` | `#FAF9F5` | Secondary surface where separation is needed without a shadow. |
-| `ink-primary` | `#17211F` | Primary text, key values and high-emphasis controls. |
-| `ink-secondary` | `#58635F` | Supporting text and descriptive labels. |
-| `ink-muted` | `#7D8782` | Timestamps, secondary metadata and inactive labels. |
-| `rule` | `#D8DCD5` | Structural hairlines, separators and table rules. |
-| `rule-strong` | `#B9C1B8` | Stronger boundaries and selected outlines. |
-| `accent` | `#285C50` | Primary focus, selected state and commitment actions. |
-| `accent-soft` | `#E7EFEB` | Quiet accent background and selected-state support. |
-| `alert` | `#A9473D` | Negative variance and verified anomalies only. |
-| `alert-soft` | `#F5EAE7` | Background for the same verified negative states. |
-| `focus-ring` | `#285C50` | Keyboard focus outline. |
+| `canvas` | `#080B12` | Deep midnight/obsidian application background. |
+| `surface-1` | `#0E131D` | Background plane and quiet structural regions. |
+| `surface-2` | `#131B28` | Main content plane. |
+| `surface-3` | `#1A2535` | Foreground or selected content plane. |
+| `surface-inset` | `#0B1019` | Recessed areas and provisional information. |
+| `ink-primary` | `#F1F4F8` | Main text and all primary financial figures. |
+| `ink-secondary` | `#AAB5C5` | Supporting text, labels and metadata. |
+| `ink-muted` | `#7D899B` | Non-essential metadata and inactive labels only. |
+| `rule` | `#293547` | Structural hairlines inside a plane. |
+| `rule-strong` | `#46546A` | Plane boundaries, table rules and stronger separators. |
+| `neon-violet` | `#B9A2FF` | Active selection, focus, current plane and key interaction state. |
+| `neon-cyan` | `#55E4F2` | Live agent activity, active data path and processing signal. |
+| `neon-mint` | `#67E6B3` | Confirmed success and passed validation only. |
+| `neon-amber` | `#F4C46D` | Caution, pending checks and provisional status where returned by the API. |
+| `alert` | `#FF647C` | Verified negative variance, verified anomaly and critical failure only. |
+| `focus-ring` | `#B9A2FF` | Keyboard focus and active-control outline. |
 
-These are the default Nexora design tokens. Keep them centralised; do not introduce one-off colour values in individual components without a system-level reason.
+These values are the central tokens. Do not introduce one-off neon colours inside individual components.
 
-### 3.2 Semantic colour rules
+### 3.2 Neon indicator system
 
-- The accent is reserved for focus, active navigation, selected options, primary actions and positive commitment states.
-- The alert colour is reserved for verified negative variance, verified anomalies, failed validation and critical errors. Never use it as a decorative contrast colour.
-- Low-confidence or provisional AI output is **not automatically an alert**. Communicate provisional status using an explicit label, neutral surface, dashed or fine rule, and restrained metadata. Do not imply danger where the system only indicates uncertainty.
-- Loading states use neutral surfaces and rules, not pulsing accent glows.
-- Disabled controls use reduced contrast while remaining legible; do not rely on opacity alone to communicate disabled state.
-- Do not encode meaning through colour alone. Pair every semantic state with text, iconography where available, or another non-colour indicator.
+Neon is a **state language**, not a decorative coating.
 
-### 3.3 Surface and border rules
+- **Violet:** selected plane, current focus, active navigation and the single primary interaction target.
+- **Cyan:** live processing, active agent, data movement or an evidence relationship currently being traced.
+- **Mint:** a backend-confirmed completed check, verified success or confirmed ready state. Never use mint to imply an investment return is good.
+- **Amber:** pending, caution, incomplete evidence or provisional status, only when supported by the returned state.
+- **Crimson:** verified negative variance, verified anomaly or critical error only.
+- Financial figures remain off-white. No neon digits, gradient figures or glowing percentage values.
 
-- Prefer a clean canvas with content arranged by alignment and whitespace.
-- Use `1px` rules for most divisions.
-- Use a stronger rule for active or selected boundaries.
-- Reserve rounded corners for controls and bounded media, not every content group.
-- Avoid large shadows. If a floating layer is required for a popover or dialog, use a very restrained shadow only to separate it from the page.
-- Avoid stacking multiple bordered containers around the same content.
+Glow treatment is restrained and local:
 
----
+- Use a 1px luminous edge or short indicator stroke first.
+- A soft halo may sit immediately outside an active indicator, with low opacity and a tight radius.
+- Never apply a large glow behind a whole card, chart, paragraph or page.
+- No more than one primary plane receives the violet active rim at a time.
+- Cyan may trace a currently active path, but it must stop when the process is idle or complete.
+- Glow must not be the sole state indicator; pair it with a label, icon or shape change.
+
+### 3.3 Surface and material rules
+
+- Use opaque charcoal content planes with visible value separation.
+- A plane advances one surface value when it moves closer in the spatial hierarchy.
+- Separate planes with a fine top rim, a clear Z gap and, only when necessary, a single restrained shadow beneath the foreground plane.
+- No blur on data surfaces, tables, financial values or evidence content.
+- A small backdrop blur may be used only for a transient navigation overlay if it exists in the approved screen design; never use it as the main surface system.
+- Materials for 3D objects may include smoked graphite, matte ceramic, satin metal and dark anodised surfaces. Avoid glossy plastic and excessive chrome.
+- The one atmospheric violet light field may appear behind the launch/hero 3D stage only. It must not sit behind tables, evidence text or financial figures.
+- Avoid ornamental borders, repeated nested containers and large ambient shadows.
+
+### 3.4 Contrast and semantic discipline
+
+- All text and controls must meet WCAG 2.2 AA contrast requirements.
+- Muted grey is not permitted for essential instructions or critical financial metadata if it fails contrast.
+- Do not encode status by colour alone.
+- Provisional AI output sits on a recessed, darker plane with a broken or dashed edge and explicit wording such as “Provisional” only when that state is supported by the API.
+- Verified facts do not glow. Their authority comes from provenance, clarity and evidence.
 
 ## 4. Typography and numeric discipline
 
@@ -180,68 +208,74 @@ Do not use very light font weights for essential financial information. Maintain
 - Standard content gap: `24px`.
 - Compact internal gap: `8–12px`.
 - Section separation: `40–56px`.
-- Chapter or major narrative transition: `64–88px` where the content requires editorial pacing.
+- Major narrative transition: `64–88px` where the content requires editorial pacing.
 
-Use asymmetric composition when it improves the relationship between the main decision content and its supporting evidence. Do not force a symmetrical card grid across every screen.
+Use asymmetric composition where it makes the relationship between plan, evidence and decision clearer. Avoid forcing every screen into identical cards or a uniform grid.
 
 ### 5.2 App shell
 
 The signed-in product uses a stable application shell:
 
-- A compact left-side navigation rail on wide desktop screens.
-- A restrained top header for current context, page identity and account-level actions that already exist in the product.
+- A compact left navigation rail on wide desktop screens.
+- A restrained top header for current context and existing account-level actions.
 - A main content canvas with a readable maximum width.
-- A contextual evidence region attached to the content it explains, rather than an unrelated generic sidebar.
+- A contextual evidence region attached to the information it explains.
+- A spatial stage only on screens where it has an approved informational purpose; the stage must never obstruct core reading or interaction.
 
-Navigation must provide direct access to the six product areas. Current location must be obvious without relying only on colour. Do not create new product areas merely to fill navigation.
+On smaller screens, navigation becomes a compact, keyboard-accessible control. The spatial stage must simplify or become a static/flat composition where viewport size or performance requires it.
 
-On smaller screens, the navigation rail becomes a compact, keyboard-accessible navigation control. It must not obscure the active content or force horizontal scrolling.
+### 5.3 Spatial depth map
 
-### 5.3 Breakpoints
+Use consistent depth roles. These are design coordinates, not literal CSS values:
 
-Use these design breakpoints as starting points; validate the actual layouts at intermediate widths too:
+| Layer | Relative Z | Content | Motion rule |
+|---|---:|---|---|
+| Background context | `−80` to `−160` | Quiet rails, low-contrast context and non-essential environmental geometry. | May drift by at most 4–6px over 8 seconds, only in a hero/intro stage. |
+| Midground | `0` | Main plan structure, agent path or option relationship. | Enters or changes on a meaningful state threshold only. |
+| Foreground | `+32` to `+40` | Active metric label, selected claim, decision or evidence target. | Locked while the user reads or acts. |
+| Inspection plane | `0`, camera head-on | Tables, source text, IDs, dates, values and report content. | No perspective, drift or parallax. |
+
+Camera perspective is restrained: maximum 4° of scene tilt in a spatial hero, and exactly 0° for financial inspection. Never tilt axes, values, table rows or evidence text.
+
+### 5.4 Breakpoints
 
 | Name | Width | Behaviour |
 |---|---:|---|
-| Wide desktop | `1440px+` | Full navigation rail and asymmetric content layout. |
-| Desktop | `1200–1439px` | Full navigation rail; narrower content columns. |
-| Tablet | `768–1199px` | Compact navigation; supporting panels may move below their related content. |
-| Mobile | `390–767px` | Single-column reading and form flow; condensed navigation. |
-| Small mobile | `320–389px` | Single column; preserve all actions and readable numbers without horizontal overflow. |
+| Wide desktop | `1440px+` | Full navigation rail; spatial stage and asymmetric content when useful. |
+| Desktop | `1200–1439px` | Full rail; narrower stage and content columns. |
+| Tablet | `768–1199px` | Compact navigation; reduce 3D depth and move supporting regions below related content. |
+| Mobile | `390–767px` | Single-column reading; spatial scenes become simplified and never control task completion. |
+| Small mobile | `320–389px` | Flat, legible composition; preserve all information and actions without horizontal overflow. |
 
-### 5.4 Mobile principles
+### 5.5 Mobile and low-capability fallback
 
-- Preserve reading order from title to key result to evidence and action.
-- Keep the most important financial values visible without forcing sideways scrolling.
-- Convert comparison columns into vertically ordered comparisons with their labels attached.
-- Keep evidence links and validation reasons reachable.
-- Keep action controls full-width only where that is necessary for touch usability; otherwise retain their natural width.
-- Provide at least a `44 × 44px` touch target for primary interactive controls.
-- Tables may use a deliberate mobile row/detail presentation, but must never silently hide financial fields.
-- Do not remove the disclaimer on mobile.
-
----
+- Keep all decision-critical information in a flat, readable layout.
+- Replace complex 3D scenes with a static key frame or a simplified 2D representation.
+- Do not hide evidence behind a spatial interaction or hover state.
+- Maintain stable amount alignment and readable line lengths.
+- Keep primary controls reachable with a thumb and keyboard.
+- Respect `prefers-reduced-motion` and device performance; do not force 3D on a device that cannot render it smoothly.
 
 ## 6. Shared application shell and component system
 
 ### 6.1 Navigation rail
 
-Purpose: make the product's six areas discoverable and keep the user's location clear.
+Purpose: keep the six product areas discoverable while reinforcing the dark spatial instrument identity.
 
 Anatomy:
 
 - Nexora wordmark.
 - Six product destinations: Setup, Dashboard, Analysis, Evidence, Review and Report.
-- Current destination indicator.
+- A thin violet active marker and a clear text label for the current destination.
 - Optional existing account/profile control at the bottom.
 
 Behaviour:
 
-- Active state uses the accent and a non-colour indicator.
-- Inactive items remain readable.
-- Keyboard users can reach every destination in logical order.
-- On mobile, the rail collapses into a compact accessible navigation pattern.
-- Do not show destinations as available when their route or product state is not yet accessible; use the actual application flow.
+- Active navigation may use a subtle violet edge light; the label itself remains off-white.
+- Inactive items remain readable and do not glow.
+- Keyboard focus receives a clearly visible violet focus ring.
+- On mobile, use a compact accessible navigation pattern.
+- Do not expose unavailable product states as if they are ready.
 
 ### 6.2 Page header
 
@@ -280,20 +314,22 @@ Use four conceptual provenance classes, mapped to the actual backend data fields
 3. **Model output** — generated by the quant or agent system.
 4. **Provisional interpretation** — uncertain, incomplete or awaiting validation.
 
-Do not invent a backend confidence taxonomy. If the API provides a confidence score or status, present it according to its actual meaning and thresholds. If it does not, use a neutral “Provisional” or “Not yet verified” state only when that state is supported by the response.
+Use the semantic indicator system consistently: cyan for active processing, mint for a backend-confirmed completed check, amber for a supported provisional/pending state, and crimson only for verified negative variance or anomalies. Do not infer confidence from colour or invent a backend confidence taxonomy. If the API provides a confidence score or status, present it according to its actual meaning and thresholds.
+
+Provisional claims are recessed one plane, lower contrast than verified facts, and visibly labelled. They must never glow more strongly than the evidence supporting them.
 
 ### 6.5 Financial summary figure
 
 Anatomy:
 
 - Clear metric label.
-- Primary value with tabular numerals.
+- Primary value in stable off-white tabular numerals.
 - Unit or currency context.
 - Comparison period or assumption context where relevant.
 - Evidence affordance.
 - Provenance or stale-data marker where relevant.
 
-Do not add arbitrary trend arrows, celebratory icons or comparison percentages without API-supplied data and meaning.
+A financial figure is never neon, animated by counting, placed over a luminous field or tilted in 3D. Neon may identify the active container edge or selected metric context, never the amount itself.
 
 ### 6.6 Option comparison block
 
@@ -309,11 +345,11 @@ Each option must make these things clear when supplied:
 - Main trade-off.
 - Supporting evidence.
 
-Do not label an option “best” unless the product and backend explicitly supply that decision and its rationale. Avoid sales-style recommendation treatments.
+A selected option may receive a fine violet rim. Avoid glowing figures, 3D-perspective comparison axes or visual treatments that make one option appear better without evidence. Do not label an option “best” unless the product and backend explicitly supply that decision and its rationale.
 
 ### 6.7 Validation checklist
 
-Show validation as a list of explicit conditions, not an unexplained green tick.
+Show validation as explicit conditions, not unexplained green ticks.
 
 Each item includes:
 
@@ -322,7 +358,7 @@ Each item includes:
 - Explanation or failure reason where provided.
 - Evidence or detail link where relevant.
 
-A completed status must not be inferred from the absence of an error.
+A confirmed pass may use a restrained mint indicator. A pending or provisional state may use amber. A failed or critical state uses crimson only when the API reports that meaning. A completed status must not be inferred from the absence of an error.
 
 ### 6.8 Action block
 
@@ -332,11 +368,9 @@ For consequential actions, present:
 - The resulting state change in plain language.
 - Validation readiness.
 - The action control.
-- A route to inspect the evidence and assumptions first.
+- A route to inspect evidence and assumptions first.
 
-Approve and Request changes must be disabled unless the API confirms that the run is at human review and validation has passed. A disabled action must expose a concise explanation of what is still required.
-
----
+A primary action may have a restrained violet edge or focus treatment. Do not make the button pulse or glow continuously. Approve and Request changes must be disabled unless the API confirms that the run is at human review and validation has passed. A disabled action must expose a concise explanation of what is still required.
 
 ## 7. Screen specifications
 
@@ -424,11 +458,13 @@ These figures are mock data only. The frontend must never calculate, interpolate
 
 ### Visualisation rules
 
-- Use a restrained goal-progress visual only if the API supplies the required series or values.
+- Financial charts remain flat, legible and accurately scaled. Do not render chart axes, labels or bars on tilted 3D planes.
+- A 3D spatial object may be used as a contextual representation of the plan's structure, horizon or connected analysis only when the API supplies the relationships being visualised.
+- Use the spatial stage as a separate context layer, never as a substitute for a data chart or a numeric summary.
+- Neon cyan may trace an active data relationship; violet may identify the selected state. These effects must stop when the interaction or process stops.
+- Do not use neon chart fills, luminous number labels, pulsing probability values or decorative particles.
 - If a projected range or probability distribution is provided, show its uncertainty honestly; do not reduce a distribution to a falsely precise single line.
-- For option comparison, use aligned columns or a simple comparison table before considering more elaborate charts.
 - Charts must have a clear title, axis labels, units, legend where needed and an accessible text/table equivalent.
-- Avoid gradients, 3D chart effects, perspective grids, glow, and decorative chart animation.
 - Never imply that a projected path is a guaranteed result.
 
 ### Option comparison
@@ -463,14 +499,12 @@ These labels describe the user-facing narrative, not new backend agent responsib
 
 ### Layout and behaviour
 
-- Present the seven stages in a clear sequence with the active stage visually distinct.
-- Show completed, active, pending, failed and skipped states only where those states exist in the API contract.
-- Give each stage a short explanation and any returned result summary.
-- Keep technical details secondary until the user opens a stage.
-- Show timestamps or duration only when provided by the API.
-- If a stage fails, explain the returned error and preserve access to completed evidence.
-- Do not fake progress percentages or animate an invented progress value.
-- Polling, streaming or refresh behaviour must follow the actual API contract.
+- Present the seven steps as a clear sequence that works as ordinary text and a navigable progress structure.
+- A subtle spatial rail may connect the stages when the screen design calls for it. The rail is structural, not decorative.
+- The currently running step may be indicated by one restrained cyan active trace and a text status. Completed backend-confirmed steps use a stable mint marker; pending steps remain neutral; failed steps use the API's actual failure status.
+- Do not animate all seven steps at once or show fake progress percentages.
+- Selecting a step may reveal its returned detail, output and evidence without hiding the rest of the sequence.
+- The entire seven-step journey must remain understandable when all animation and 3D are disabled.
 
 ### Motion
 
@@ -586,105 +620,130 @@ Provide a readable record of the goal, plan, assumptions, analysis result, risks
 
 ---
 
-## 8. Motion design system
+## 8. Motion and spatial interaction system
 
-Motion is a functional layer of the product, not decoration. The physical reference is a weighted mechanical register: taut arrival, precise settling and no elastic bounce.
+Motion is a functional layer of the product. The physical reference is a weighted precision assembly: components travel along constrained paths, decelerate cleanly and settle with a crisp detent. Spatial depth and neon indicators must make state, relationship and causality easier to understand.
 
 ### 8.1 Motion principles
 
 - One expressive job per moment.
+- A single active focal plane receives emphasis; surrounding context may recede but must remain readable.
 - No idle breathing or infinite loops in the signed-in dashboard.
-- No spring or rubber-band bounce for financial information.
-- No continuous number counting for financial values.
-- No scroll-jacking.
-- No motion that makes a source, label, control or financial number harder to inspect.
-- Cancel animations when their target is no longer present or the user navigates away.
-- Do not animate every component as it enters the viewport.
+- No spring bounce or elastic overshoot for financial information.
+- No counting animation for financial values.
+- No scroll-jacking or forced camera movement.
+- No motion that makes a source, label, control or figure harder to inspect.
+- Cancel in-flight choreography when the user interacts, navigates or changes the target.
+- Avoid entrance animations on every section.
+- 3D transitions must have a flat/static fallback and must not gate task completion.
 
 ### 8.2 Timing and easing tokens
 
 | Token | Duration | Easing | Use |
 |---|---:|---|---|
-| `motion-instant` | 100ms | `cubic-bezier(0.2, 0, 0, 1)` | Focus and very small state changes. |
-| `motion-fast` | 160ms | `cubic-bezier(0.2, 0, 0, 1)` | Hover, pressed and compact control states. |
-| `motion-standard` | 240ms | `cubic-bezier(0.22, 1, 0.36, 1)` | Disclosure, selected state and panel transition. |
-| `motion-emphasis` | 360ms | `cubic-bezier(0.22, 1, 0.36, 1)` | Major content change or stage focus. |
-| `motion-chapter` | 520ms | `cubic-bezier(0.16, 1, 0.3, 1)` | A major page section transition when justified. |
+| `motion-instant` | 100ms | `cubic-bezier(0.2, 0, 0, 1)` | Focus and tiny state changes. |
+| `motion-fast` | 160ms | `cubic-bezier(0.2, 0, 0, 1)` | Hover, pressed and indicator changes. |
+| `motion-standard` | 240ms | `cubic-bezier(0.22, 1, 0.36, 1)` | Disclosure, selection and compact panel transitions. |
+| `motion-emphasis` | 360ms | `cubic-bezier(0.22, 1, 0.36, 1)` | Major content change or active-stage focus. |
+| `motion-spatial` | 520ms | `cubic-bezier(0.16, 1, 0.3, 1)` | A single major 3D plane arrival or hero transition. |
 
-Do not extend these timings merely to make the interface feel more animated. Avoid overshoot and bounce.
+Nothing in the signed-in interface should require more than 520ms to settle. The launch ident is the exception because it is a self-contained media asset of 5–10 seconds.
 
-### 8.3 Motion sheet by screen
+### 8.3 Spatial and 3D implementation rules
+
+- Use the installed Spatial and 3D skills to plan geometry, depth, material response, camera and optimisation.
+- Build a coherent Nexora spatial language from machined planes, rails, layered data paths, precision apertures and restrained emissive edges.
+- Avoid random floating objects, particle storms, generic spheres, decorative holograms and excessive chrome.
+- Limit environmental parallax to 4–6px and only in a non-interactive hero stage.
+- Keep camera tilt at or below 4° for spatial context; switch to 0° for every table, chart, report and evidence inspection state.
+- Financial figures and chart axes are always head-on and stable.
+- Use localised violet/cyan emissive accents only where their semantic state applies.
+- Provide static poster, 2D fallback and a no-WebGL path if the chosen implementation depends on WebGL.
+- Do not add a 3D, animation or rendering library without Zedan's explicit approval.
+
+### 8.4 Motion sheet by screen
 
 | Area | Trigger | Visual intent | Motion | Cancel / reduced-motion behaviour |
 |---|---|---|---|---|
-| Setup | Initial page ready | Establish form hierarchy | One restrained opacity/position arrival, 240ms | Render directly in final state. |
-| Setup | Validation result | Connect error to the relevant field | Field-level border/focus transition, 160ms | Show the error text and focus target immediately. |
-| Dashboard | Data becomes available | Let key outcomes settle into view | One group-level reveal, up to 360ms; no digit counting | Show final values immediately. |
-| Dashboard | User changes selected option | Clarify which option is active | Selected state changes cleanly, 160–240ms | Switch state immediately. |
-| Analysis | Active stage changes | Explain progression and focus | Active stage emphasis, 240–360ms | Update active state with no movement. |
-| Evidence | Evidence detail opens | Preserve connection to originating claim | Short panel transition, 240ms | Open directly with focus placed in detail. |
-| Review | Validation state changes | Make readiness status unmistakable | Crisp state switch, 160–240ms | Render status immediately with text. |
-| Review | Approve / request changes submitted | Communicate a real pending request | Disable duplicate action and show pending state | No movement required; keep textual status. |
-| Report | Report opens | Transition into a reading posture | Minimal page arrival, 240ms | Render directly. |
+| Setup | Form ready | Establish the input stage | One quiet plane arrival, up to 240ms; no floating labels | Render in final state; preserve focus and field hierarchy. |
+| Setup | Validation result | Connect issue to relevant input | Field edge changes over 160ms; no shake | Show the message and focus target immediately. |
+| Dashboard | Data becomes available | Establish the plan's current state | One spatial-stage reveal, up to 360ms; values appear resolved | Show final values and static stage immediately. |
+| Dashboard | User changes option | Clarify the selected alternative | Midground plane swaps on a constrained rail, 200–360ms; active violet rim follows once | Instant selection with text/outline state. |
+| Analysis | Active stage changes | Show progress and agent handoff | Cyan trace moves to the active stage, up to 360ms; completed nodes remain static | Update active state without movement. |
+| Evidence | Claim/source relationship opens | Make provenance traceable | A single cyan line or edge highlights the relationship, up to 240ms | Show direct link and source labels without motion. |
+| Review | Validation state changes | Make readiness unmistakable | One crisp semantic indicator transition, 160–240ms | Text and icon state change immediately. |
+| Review | Approve / Request changes submitted | Communicate a real pending request | Button enters a stable pending state; no celebratory animation | Display exact API-confirmed state. |
+| Report | Report opens | Move into inspection posture | Perspective resolves to 0° and all ambient motion stops, up to 360ms | Render flat and static. |
 
-### 8.4 Scroll choreography
+### 8.5 Scroll choreography
 
-Use natural document scrolling. Scroll-based emphasis is permitted only when it clarifies the relationship between a narrative claim and supporting evidence. Do not pin large portions of the page or trap the user in a forced sequence.
+Use native scrolling. A chapter transition may change the active spatial plane or trace a relevant evidence relationship, but it must not hijack scroll, pin the user in a forced sequence or make content appear only while scrolling. Every scroll state must have a stable non-animated equivalent.
 
-### 8.5 Reduced motion
+### 8.6 Neon indicator animation
+
+- A live processing indicator may use a single short travel/trace animation while the API reports the process as active.
+- A completed state becomes static; it does not continue pulsing.
+- A selected control may receive a short edge-light transition on selection, not an infinite glow.
+- An anomaly indicator remains static crimson after it is identified; do not make errors flash.
+- Never use rapid flashing, strobing or high-frequency brightness oscillation.
+
+### 8.7 Reduced motion
 
 When `prefers-reduced-motion: reduce` is active:
 
-- Remove non-essential transforms, parallax and scroll choreography.
+- Remove non-essential transforms, parallax, camera moves and scroll choreography.
 - Replace animated entrances with immediate rendering.
-- Keep all status changes, source links and evidence connections intact.
+- Keep neon semantic colour as a static edge/marker where it supports state recognition.
+- Keep source links, validation, status and evidence relationships intact.
 - Do not autoplay the launch ident.
 - Offer a static poster and direct access to the application.
 - Avoid flashing, rapid scale changes or simulated depth movement.
 
----
-
 ## 9. Nexora cinematic launch identity
 
-### 9.1 Creative concept: “Intelligence, brought into focus”
+### 9.1 Creative concept: “Seven signals. One clear decision.”
 
-Create an original 7–8 second ident. The visual metaphor is a precision instrument assembling a coherent picture from separate evidence paths. The animation should feel physical and engineered—not like a stock AI animation.
+Create an original 7–8 second cinematic ident. The visual metaphor is a premium spatial instrument assembling seven separate signals into one coherent intelligence structure. Each signal represents a stage in Nexora's multi-agent analysis, without pretending to visualise actual live agents or financial data during the brand film.
 
-The scene is built from a warm, near-white field and a small number of dark graphite and muted-metal elements. Fine ruled paths and carefully machined planes move with measured precision. Independent paths align into a single architectural structure; negative space reveals an abstract **N** monogram. The wordmark **NEXORA AI** resolves after the structure settles.
+The stage is deep obsidian with layered graphite planes and a restrained atmospheric violet light source. Seven precision-machined rails/planes enter from distinct directions. A controlled cyan light trace travels along their edges; the planes register into a coherent geometric structure. A crisp lavender rim marks the final aligned plane, and the NEXORA AI wordmark resolves in off-white.
 
-The N mark must be original and geometrically simple enough to work as a static favicon, small interface mark and video end-frame. Do not imitate another company's identity.
+The result should feel like an original premium technology identity—not a Netflix imitation, game intro, cyberpunk trailer or generic AI animation. Do not copy another company's logo, typography, sound or animation sequence.
+
+If an approved Nexora logo or monogram is supplied, use it. If not, use the NEXORA AI wordmark only; do not invent a definitive logo without approval.
 
 ### 9.2 Storyboard and timing
 
 | Time | Scene | Action and intention |
 |---|---|---|
-| 0.0–1.0s | Signal | A fine graphite line appears on the warm field and moves with measured precision. A short tactile sound establishes the instrument-like quality. |
-| 1.0–2.8s | Evidence paths | Several fine, independent paths and thin planes enter from separate directions. Their movement is deliberate and constrained; no particles or floating orbs. |
-| 2.8–4.8s | Alignment | The planes register against one another like precision-machined parts. Their negative spaces begin to form the abstract N. A restrained metallic/paper resonance follows the alignment. |
-| 4.8–6.2s | Identity reveal | The structure settles. The N mark becomes completely legible. The wordmark “NEXORA AI” appears with a crisp, restrained reveal. |
-| 6.2–7.8s | Resolve | Hold the resolved identity long enough to read. The sound resolves and decays naturally. No extra slogan is required. |
+| 0.0–0.8s | Signal | Deep obsidian stage appears. A single fine cyan line activates with a restrained original sonic tick. |
+| 0.8–2.6s | Seven paths | Seven machined rails/planes emerge from darkness in a measured sequence. Each receives a small edge signal; no particle clouds or orbs. |
+| 2.6–4.8s | Registration | Rails align along a common axis. A cyan trace moves through the connected geometry, showing convergence without implying a live financial calculation. |
+| 4.8–6.2s | Precision lock | The structure settles with one controlled mechanical detent. The active edge changes from cyan to lavender. |
+| 6.2–7.8s | Brand resolve | NEXORA AI appears in off-white. Hold the final frame long enough to read while the sound resolves and decays. |
 
-Total target duration: **7.8 seconds**. The sequence must also remain understandable when played silently.
+Total target duration: **7.8 seconds**, within the required 5–10 second range. The sequence must remain comprehensible when played silently.
 
 ### 9.3 3D art direction
 
-- Use precision-machined geometry, thin planes, ruled lines and controlled negative space.
-- Materials should be restrained: graphite, matte ceramic, satin metal and warm paper-like surfaces.
-- Avoid chrome excess, glossy plastic, emissive neon, star fields, particle clouds, floating spheres and generic neural-network imagery.
-- Use orthographic or very restrained perspective; avoid dramatic camera distortion.
-- Camera movement is minimal and purposeful. The object movement carries the reveal.
-- The finished mark must be readable at small sizes and in a static frame.
-- Produce a static fallback frame with the N mark and NEXORA AI wordmark.
+- Use precision-machined geometry: thin planes, bevelled rails, apertures, aligned layers and controlled negative space.
+- Materials: smoked graphite, matte ceramic, satin titanium and dark anodised metal.
+- Lighting: one restrained violet atmospheric field behind the object, cyan edge traces during convergence, and a single lavender final rim.
+- Neon is emissive only on the active edge or signal path; do not emit light from the wordmark or financial figures.
+- Avoid chrome excess, glossy plastic, star fields, particle clouds, floating spheres, generic neural-network diagrams and dramatic lens flares.
+- Use a controlled camera with restrained perspective; geometry movement carries the reveal.
+- The final static frame must be legible at small sizes and work as a poster/fallback.
+- Optimise geometry, texture sizes, frame rate and export format for web delivery.
 
 ### 9.4 Original sound direction
 
-Create original sound design specifically for Nexora:
+Create an original Nexora sound identity specifically for this sequence:
 
-1. A short, low, tactile mechanical register at the signal arrival.
-2. A subtle, dry resonance as the separate planes align.
-3. A restrained tonal resolve as the N mark and wordmark settle.
+1. A precise low mechanical register as the first signal activates.
+2. Seven delicate tonal/mechanical ticks that suggest independent paths registering, without sounding like a countdown alarm.
+3. A controlled harmonic rise as the rails align.
+4. A short, warm sub-bass/mechanical detent and restrained tonal resolve on the NEXORA AI reveal.
 
-No recognisable melody, borrowed sonic logo, stock cinematic boom, or copyrighted sound sample. Keep the sound short, controlled and quiet enough not to startle users. Mix and export a clean master plus the web playback audio track.
+No borrowed sonic logo, recognisable melody, stock cinematic boom or copyrighted samples. Keep the mix premium and restrained, with no sudden peak that startles the user. Export a clean master and a web playback audio track.
 
 ### 9.5 Playback and replay
 
@@ -846,20 +905,18 @@ The visual quality must not come at the expense of usability or responsiveness.
 
 Reject an implementation if any of these defects appear:
 
-1. **Fintech theater:** neon, glow, glass, decorative 3D or ornamental surfaces that undermine institutional credibility.
-2. **False certainty:** assumptions, estimates or provisional AI output presented like verified facts.
-3. **Numeric instability:** shifting, jittering, inconsistent precision or animated financial figures that are difficult to verify.
-4. **Weak alignment:** inconsistent baselines, ragged amount columns or arbitrary spacing.
-5. **Container overload:** cards inside cards, excessive shadows or too many competing surface treatments.
-6. **Decorative motion:** idle movement, stacked transitions, bounce or scroll effects with no informational purpose.
-7. **Broken evidence chain:** financial figures without a reachable source, date and link.
-8. **Unusable inspection:** inaccessible keyboard flow, missing reduced-motion behaviour, cramped mobile screens or evidence that disappears on small screens.
-9. **Fake intelligence:** invented agent activity, fabricated progress, made-up confidence values or placeholder results shown as real.
-10. **Premature action:** approval or change requests available before human review and validation have passed.
-11. **Misleading certainty of outcome:** projections or probabilities presented as guarantees.
-12. **Identity mismatch:** generic AI imagery, copied brand animation or a 3D treatment that does not reinforce Nexora's precise, evidence-led identity.
-
----
+1. **Cheap neon overload:** multiple competing glows, rainbow accents, neon text or saturated borders around every panel.
+2. **Decorative 3D:** floating orbs, random particles, generic holograms or spatial effects unrelated to the user's task.
+3. **False certainty:** assumptions, estimates or provisional AI output presented like verified facts.
+4. **Numeric instability:** shifting, jittering, inconsistent precision or animated financial figures that are difficult to verify.
+5. **Weak alignment:** inconsistent baselines, ragged amount columns or arbitrary spacing.
+6. **Container overload:** cards inside cards, excessive blur or too many competing surface treatments.
+7. **Decorative motion:** idle movement, stacked transitions, bounce or scroll effects with no informational purpose.
+8. **Broken evidence chain:** financial figures without a reachable source, date and link.
+9. **Unusable inspection:** inaccessible keyboard flow, missing reduced-motion behaviour, cramped mobile screens or evidence that disappears on small screens.
+10. **Fake intelligence:** invented agent activity, fabricated progress, made-up confidence values or placeholder results shown as real.
+11. **Premature action:** approval or change requests available before human review and validation have passed.
+12. **Identity mismatch:** copied brand animation, generic AI imagery or a 3D treatment that does not reinforce Nexora's precise, evidence-led identity.
 
 ## 16. Design acceptance criteria
 
@@ -867,6 +924,9 @@ A screen is design-ready only when:
 
 - Its purpose and primary user task are immediately understandable.
 - Its information hierarchy follows the product's decision flow.
+- The dark surface hierarchy and semantic neon indicators are used consistently.
+- Neon is limited to active states, focus, processing and confirmed semantic status; financial figures remain stable off-white.
+- 3D has a specific informational or brand purpose and never replaces clear 2D financial inspection.
 - Financial figures are stable, correctly labelled and API-sourced.
 - The evidence behind each financial figure is reachable from that screen.
 - Facts, assumptions, model outputs and provisional interpretations are distinguishable.
@@ -877,9 +937,7 @@ A screen is design-ready only when:
 - The exact disclaimer appears.
 - The screen does not imply that Nexora executes trades.
 
-The launch ident is accepted only when it is an original, playable 5–10 second video with original sound, replay and sound controls, autoplay-policy compliance, a static fallback and reduced-motion support.
-
----
+The launch ident is accepted only when it is an original, playable 5–10 second video with original sound, replay and sound controls, autoplay-policy compliance, an accessible skip/continue path, a static fallback and reduced-motion support.
 
 ## 17. Final design authority
 
@@ -887,4 +945,4 @@ This document is the master visual and interaction specification for Nexora AI f
 
 Zedan owns the frontend design and may revise this document as the product evolves. Implementers must follow this specification and the technical API documentation together. Where a visual requirement conflicts with an API limitation, document the missing requirement for the API owner rather than changing backend files or fabricating data.
 
-The standard is simple: Nexora should look and behave like a serious, evidence-led financial decision instrument—quietly distinctive, technically precise, accessible, and always under the user's control.
+The standard is simple: Nexora should look and behave like a premium, dark spatial financial intelligence instrument—distinctive through precision 3D, controlled neon signals and deliberate motion, while remaining evidence-led, accessible, technically precise and always under the user's control.

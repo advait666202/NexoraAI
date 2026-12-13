@@ -72,7 +72,7 @@
 
 .themeToggle[aria-pressed="true"] {
   border-color: var(--accent);
-  color: var(--accent);
+  box-shadow: var(--halo-violet);
 }
 
 .themeIcon {
@@ -185,14 +185,17 @@
   border-radius: 1px;
 }
 
+/* 6.1: a thin violet active marker; the label itself stays off-white and does not glow. */
 .navItem[data-state="current"] {
-  color: var(--accent);
-  background: var(--accent-soft);
+  color: var(--nav-current-ink);
+  background: var(--surface-3);
+  box-shadow: inset 0 1px 0 var(--rim);
   font-weight: 600;
 }
 
 .navItem[data-state="current"] .navMarker {
-  background: currentColor;
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 .navItem[data-state="unavailable"] {
