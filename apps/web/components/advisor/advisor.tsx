@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { OPEN_ADVISOR_EVENT } from "@/components/shell/control-sidebar";
 import { api, isAbort, type AssistantProgress } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/errors";
 import type { AssistantMessage, AssistantReply, Goal } from "@/lib/api/types";
@@ -57,6 +58,13 @@ export function Advisor() {
   const busy = entries.some((entry) => entry.status === "pending");
 
   useEffect(() => () => controller.current?.abort(), []);
+
+  // Other controls (the control sidebar) open the panel through a window event.
+  useEffect(() => {
+    const openPanel = () => setOpen(true);
+    window.addEventListener(OPEN_ADVISOR_EVENT, openPanel);
+    return () => window.removeEventListener(OPEN_ADVISOR_EVENT, openPanel);
+  }, []);
 
   useEffect(() => {
     if (!open && returnFocus.current) {
