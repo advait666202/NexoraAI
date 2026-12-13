@@ -241,10 +241,11 @@ export const mockApi: NexoraApi = {
       { signal },
     ),
 
-  // Not mocked yet: these belong to later screens and have no documented response.
+  // Mock runs return no agent outputs and so no passing validation: the Review screen never
+  // offers a decision in mock mode, and this answers like the API would if one were sent.
   postDecision: (_runId: string, _body: DecisionRequest, signal) =>
     respond<never>(() => {
-      throw new ApiError("not_found", 404);
+      throw new ApiError("conflict", 409, [], "The run's validation has not passed, so it cannot be decided.");
     }, { signal, post: true }),
 
   getReport: (_runId, signal) =>

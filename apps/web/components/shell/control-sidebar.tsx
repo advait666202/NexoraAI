@@ -19,6 +19,7 @@ const PAGES = [
   { href: "/", label: "Home" },
   { href: "/setup", label: "Set up your goal" },
   { href: "/analysis", label: "Analysis" },
+  { href: "/review", label: "Review" },
   { href: "/dashboard", label: "Dashboard" },
 ];
 
@@ -133,9 +134,14 @@ export function ControlSidebar() {
                   Open the plan
                 </Link>
                 {plan.runId ? (
-                  <Link href="/analysis" onClick={() => close(false)}>
-                    Follow the analysis
-                  </Link>
+                  <>
+                    <Link href="/analysis" onClick={() => close(false)}>
+                      Follow the analysis
+                    </Link>
+                    <Link href="/review" onClick={() => close(false)}>
+                      Your review
+                    </Link>
+                  </>
                 ) : null}
               </div>
             </div>

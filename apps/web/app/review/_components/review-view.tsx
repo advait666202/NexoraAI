@@ -1,0 +1,368 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { useRunPolling } from "@/app/analysis/_components/use-run-polling";
+import { OptionTable } from "@/app/dashboard/_components/options-chapter";
+import { DotField } from "@/components/dots/dot-field";
+import { stageIcons } from "@/components/dots/shapes";
+import { EvidenceReference } from "@/components/evidence-reference";
+import { Reveal } from "@/components/motion/reveal";
+import { SplitWords } from "@/components/motion/split-words";
+import { Tag } from "@/components/tag";
+import type { AgentName, Evidence, RunState, ValidationIssue } from "@/lib/api/types";
+import { formatAmount, formatProbability, formatRate, formatUtc } from "@/lib/format";
+import { goalTypeCopy } from "@/lib/goal-types";
+import { usePlan } from "@/lib/plan-context";
+import { STAGE_LABEL } from "@/lib/stages";
+import { WORKFLOW } from "@/lib/workflow";
+import { DecisionPanel } from "./decision-panel";
+import styles from "../review.module.css";
+
+const AGENT_LABEL: Record<AgentName, string> = {
+  profiling: "Investor Profiling",
+  market: "Market Research",
+  fundamental: "Fundamental Research",
+  news: "News and Sentiment",
+  risk: "Quantitative Risk",
+  portfolio: "Portfolio Strategy",
+  critic: "Validation and Critic",
+};
+
+const RISK_LABEL: Record<RunState["goal"]["risk_comfort"], string> = {
+  cautious: "Cautious",
+  balanced: "Balanced",
+  bold: "Bold",
+};
+
+const ISSUE_LABEL: Record<ValidationIssue["type"], string> = {
+  missing_evidence: "Missing evidence",
+  maths_mismatch: "Figures do not match",
+  stale_data: "Out-of-date data",
+  constraint_breach: "Constraint breached",
+  critique: "Critique",
+  other: "Note",
+};
+
+/** Every evidence record in the run, each source once (the order of RunState.all_evidence). */
+function runEvidence(run: RunState): Evidence[] {
+  const seen = new Set<string>();
+  const parts = [
+    run.market_research?.evidence ?? [],
+    run.fundamental_analysis?.evidence ?? [],
+    run.sentiment_evidence?.evidence ?? [],
+    run.risk_metrics?.volatility_model?.evidence ?? [],
+  ];
+  return parts.flat().filter((record) => (seen.has(record.source_id) ? false : (seen.add(record.source_id), true)));
+}
+
+/**
+ * Review (design.md 6.1, the human-in-the-loop step): the plan the agents produced, the
+ * critic's findings, the data checks and the evidence, then the decision. Every value is
+ * shown as the API returned it.
+ */
+export function ReviewView() {
+  const { runId } = usePlan();
+  const poll = useRunPolling(runId);
+  const [decided, setDecided] = useState<RunState | null>(null);
+  const run = decided && decided.run_id === runId ? decided : poll.run;
+
+  if (!runId) {
+    return (
+      <div className={styles.page}>
+        <header className={styles.header}>
+          <h1 className={styles.title}>Your review</h1>
+        </header>
+        <div className={styles.empty}>
+          <p className={styles.emptyLead}>There is nothing to review yet.</p>
+          <p className={styles.muted}>
+            A review opens when an analysis you started pauses for your decision. Set up your goal and
+            start the analysis.
+          </p>
+          <Link href="/setup" className={styles.primaryLink}>
+            Set up your goal <span aria-hidden="true">→</span>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const stage = run?.stage ?? "queued";
+  const stepIndex = Math.max(0, WORKFLOW.findIndex((step) => step.stages.includes(stage)));
+  const evidence = run ? runEvidence(run) : [];
+
+  return (
+    <Reveal className={styles.page}>
+      <header className={styles.header}>
+        <div className={styles.headerText}>
+          <h1 className={styles.title} data-reveal="words">
+            <SplitWords text="Your review" />
+          </h1>
+          <p className={styles.statement} aria-live="polite">
+            <span key={stage} className={styles.swap}>
+              {poll.loading && !run
+                ? "Reading the run…"
+                : stage === "awaiting_approval"
+                  ? "The agents have finished. Check the plan, then decide."
+                  : stage === "completed"
+                    ? "You approved this plan."
+                    : stage === "failed"
+                      ? "The analysis stopped before review."
+                      : stage === "changes_requested"
+                        ? "The agents are revising the plan."
+                        : `The agents are still working: step ${stepIndex + 1} of ${WORKFLOW.length}, ${WORKFLOW[stepIndex].title}.`}
+            </span>
+          </p>
+          <dl className={styles.meta}>
+            <div>
+              <dt>Run ID</dt>
+              <dd className="mono">{runId}</dd>
+            </div>
+            {run ? (
+              <div>
+                <dt>Status from the API</dt>
+                <dd>{STAGE_LABEL[run.stage]}</dd>
+              </div>
+            ) : null}
+          </dl>
+          {poll.error ? (
+            <p className={styles.note} role="alert">
+              <Tag kind="alert">Update failed</Tag> {poll.error.serverDetail ?? poll.error.message}
+            </p>
+          ) : null}
+        </div>
+        <div className={styles.headerVisual}>
+          <DotField shape={stageIcons.approval} shapeKey="review" cell={9} intro="converge" interactive />
+        </div>
+      </header>
+
+      {run?.stage === "failed" ? (
+        <div className={styles.failed} role="alert">
+          <p>
+            <Tag kind="alert">Stopped</Tag> {run.error ?? "The API did not say why."}
+          </p>
+          <Link href="/setup" className={styles.secondaryLink}>
+            Start a new analysis
+          </Link>
+        </div>
+      ) : null}
+
+      {run ? (
+        <div className={styles.layout}>
+          <div className={styles.content}>
+            <Section id="goal" title="The goal">
+              <dl className={styles.facts}>
+                <Fact label="Planning for" value={goalTypeCopy(run.goal.goal_type)?.label ?? "Savings goal"} />
+                <Fact label="Goal, today's money" value={`${formatAmount(run.goal.target_amount)} AED`} num />
+                <Fact label="Horizon" value={`${run.goal.years} years`} num />
+                <Fact label="Savings today" value={`${formatAmount(run.goal.current_savings)} AED`} num />
+                <Fact label="Each month" value={`${formatAmount(run.goal.monthly_saving)} AED`} num />
+                <Fact label="Risk comfort" value={RISK_LABEL[run.goal.risk_comfort]} />
+              </dl>
+              <p>
+                <Tag kind="input">User-provided</Tag>
+              </p>
+            </Section>
+
+            {run.monte_carlo_result || run.risk_metrics ? (
+              <Section id="figures" title="What the engine found">
+                <dl className={styles.figures}>
+                  {run.monte_carlo_result ? (
+                    <>
+                      <Figure
+                        label="Chance of reaching the goal, today's money"
+                        value={formatProbability(run.monte_carlo_result.p_goal_real)}
+                        note="Simulation at the planning assumptions, the same as the preview."
+                      />
+                      <Figure
+                        label="Chance of reaching the goal amount before inflation"
+                        value={formatProbability(run.monte_carlo_result.p_goal_nominal)}
+                      />
+                      <Figure
+                        label="Median value at the horizon, today's money"
+                        value={`${formatAmount(run.monte_carlo_result.median_real)} AED`}
+                      />
+                    </>
+                  ) : null}
+                  {run.risk_metrics ? (
+                    <>
+                      <Figure
+                        label="Chance of reaching the goal with the fitted volatility model"
+                        value={formatProbability(run.risk_metrics.p_goal_real)}
+                        note={run.risk_metrics.volatility_model?.model ?? undefined}
+                      />
+                      <Figure
+                        label="Volatility the risk agent used"
+                        value={`${formatRate(run.risk_metrics.volatility_used)} a year`}
+                      />
+                      <Figure
+                        label="Largest fall in the price history"
+                        value={formatProbability(run.risk_metrics.max_drawdown)}
+                        note={run.risk_metrics.volatility_model?.series ? `Series ${run.risk_metrics.volatility_model.series}.` : undefined}
+                      />
+                    </>
+                  ) : null}
+                </dl>
+                <EvidenceReference
+                  subject="the engine figures"
+                  detail={{
+                    source: "Nexora engine: Monte Carlo simulation and the Quantitative Risk agent's volatility model.",
+                    method:
+                      "10,000 seeded paths of monthly returns; the risk agent fits GARCH(1,1) with Student-t errors to the longest price series, or falls back to constant volatility.",
+                    date: null,
+                    url: null,
+                    status: { kind: "model", label: "Model output" },
+                  }}
+                />
+              </Section>
+            ) : null}
+
+            {run.strategy_candidates ? (
+              <Section id="options" title="The options">
+                {run.strategy_candidates.fallback_note ? (
+                  <p className={styles.note}>
+                    <Tag kind="provisional">Fallback used</Tag> {run.strategy_candidates.fallback_note}
+                  </p>
+                ) : null}
+                <OptionTable
+                  options={run.strategy_candidates.options}
+                  benchmark={run.strategy_candidates.benchmark}
+                />
+                {run.strategy_candidates.saving_options.length ? (
+                  <ul className={styles.savingList} aria-label="Ways to reach the goal by saving differently">
+                    {run.strategy_candidates.saving_options.map((option) => (
+                      <li key={option.name}>
+                        <strong>{option.name}</strong> for <span className="num">{option.years}</span> years:{" "}
+                        <span className="num">{formatProbability(option.p_goal_real)}</span> chance of reaching the
+                        goal in today&apos;s money.
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </Section>
+            ) : null}
+
+            {run.validation_report ? (
+              <Section id="critic" title="What the critic found">
+                <p className={styles.verdict} data-passed={run.validation_report.passed ? "" : undefined}>
+                  <Tag kind={run.validation_report.passed ? "confirmed" : "alert"}>
+                    {run.validation_report.passed ? "Passed" : "Not passed"}
+                  </Tag>{" "}
+                  {run.validation_report.issues.length
+                    ? `${run.validation_report.issues.length} finding${run.validation_report.issues.length === 1 ? "" : "s"}.`
+                    : "No findings."}
+                </p>
+                {run.validation_report.issues.length ? (
+                  <ul className={styles.issues}>
+                    {run.validation_report.issues.map((issue, index) => (
+                      <li key={`${issue.type}-${index}`}>
+                        <span className={styles.issueType}>{ISSUE_LABEL[issue.type]}</span>
+                        <span>{issue.detail}</span>
+                        {issue.agent_to_rerun ? (
+                          <span className={styles.issueAgent}>Asks {AGENT_LABEL[issue.agent_to_rerun]} to run again.</span>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </Section>
+            ) : null}
+
+            {run.data_quality_report || run.market_research ? (
+              <Section id="data" title="The data behind it">
+                {run.data_quality_report ? (
+                  <p className={styles.verdict}>
+                    <Tag kind={run.data_quality_report.passed ? "confirmed" : "alert"}>
+                      Quality gate {run.data_quality_report.passed ? "passed" : "failed"}
+                    </Tag>
+                  </p>
+                ) : null}
+                <ul className={styles.notes}>
+                  {[
+                    ...(run.data_quality_report?.licence_notes ?? []),
+                    ...(run.data_quality_report?.stale_series.map((s) => `Out of date: ${s}`) ?? []),
+                    ...(run.data_quality_report?.missing_values.map((s) => `Missing: ${s}`) ?? []),
+                    ...(run.market_research?.coverage_gaps ?? []),
+                    ...(run.fundamental_analysis?.coverage_gaps ?? []),
+                    ...(run.sentiment_evidence?.status === "unavailable"
+                      ? ["News and sentiment: unavailable, no news source is connected."]
+                      : []),
+                  ]
+                    .filter((line, index, all) => all.indexOf(line) === index)
+                    .map((line) => (
+                      <li key={line}>{line}</li>
+                    ))}
+                </ul>
+              </Section>
+            ) : null}
+
+            <Section id="evidence" title="Evidence">
+              {evidence.length ? (
+                <ul className={styles.evidenceList}>
+                  {evidence.map((record) => (
+                    <li key={record.source_id}>
+                      <p className={styles.evidenceName}>{record.source_name}</p>
+                      <p className={styles.evidenceClaim}>{record.claim}</p>
+                      <p className={styles.evidenceMeta}>
+                        {record.publisher}. Retrieved {formatUtc(record.retrieved_at)}.{" "}
+                        {record.url ? (
+                          <a href={record.url} target="_blank" rel="noreferrer">
+                            Open the source
+                          </a>
+                        ) : (
+                          "No link: produced by Nexora."
+                        )}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className={styles.muted}>No evidence records were returned for this run yet.</p>
+              )}
+            </Section>
+          </div>
+
+          <aside className={styles.rail} aria-label="Decision">
+            <DecisionPanel run={run} onDecided={setDecided} />
+          </aside>
+        </div>
+      ) : poll.loading ? (
+        <div className={styles.loading} role="status">
+          <span className="visually-hidden">Loading the run</span>
+          <span aria-hidden="true" />
+          <span aria-hidden="true" />
+        </div>
+      ) : null}
+    </Reveal>
+  );
+}
+
+function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
+  return (
+    <section className={styles.section} aria-labelledby={`${id}-title`} data-reveal="up">
+      <h2 id={`${id}-title`} className={styles.sectionTitle}>
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+function Fact({ label, value, num = false }: { label: string; value: string; num?: boolean }) {
+  return (
+    <div>
+      <dt>{label}</dt>
+      <dd className={num ? "num" : undefined}>{value}</dd>
+    </div>
+  );
+}
+
+function Figure({ label, value, note }: { label: string; value: string; note?: string }) {
+  return (
+    <div className={styles.figure}>
+      <dt>{label}</dt>
+      <dd className={`${styles.figureValue} num`}>{value}</dd>
+      {note ? <dd className={styles.figureNote}>{note}</dd> : null}
+    </div>
+  );
+}

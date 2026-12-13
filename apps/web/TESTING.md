@@ -6,6 +6,29 @@ Viewports: laptop 1440 × 900 and phone 390 × 844, plus spot checks at 320, 768
 
 ---
 
+## Step 12: Review screen with Approve and Request changes (`b/ui-review`), 2026-12-13
+
+What changed: a Review screen at `/review` (now in the nav and the sidebar; Analysis links to it). It shows the goal, the engine's figures, the options, the critic's findings, the data checks and the evidence, and a decision rail. Approve and Request changes are enabled only when the API's stage is `awaiting_approval` and the validation report passed. Request changes also needs the one revision to be unused. Each action asks for confirmation. A 409 is shown in the API's own words (`ApiError.serverDetail`). `postDecision` now returns `RunState`. It needs the run routes from PR #20.
+
+Run as: `npm run lint` and `npx tsc --noEmit` clean; FastAPI from `a/runs-endpoint` with `USE_STUBS=1`; live-mode and mock-mode production builds; playwright-cli.
+
+| Check | Result |
+|---|---|
+| No run | Pass: "There is nothing to review yet." with a link to Setup |
+| Live: reach review | Pass: Setup (Education, 400,000 AED, 12 years), Start analysis, Analysis, "Open your review"; "The agents have finished. Check the plan, then decide." |
+| Conditions | Pass: waiting, validation passed and revisions 0 of 1 all shown as met; both buttons enabled |
+| Request changes | Pass: confirm step takes focus; after confirming, "Changes requested..." shows, revisions read 1 of 1 and Request changes is disabled |
+| Cancel | Pass: returns to the two buttons |
+| Approve | Pass: with a note, "Approved on 13 Dec 2026, 11:01 UTC." and the note; statement "You approved this plan."; Analysis reads "The analysis is complete." |
+| Mock mode, 390 wide | Pass: the mock run waits for review with "No validation report yet"; both buttons disabled; mock note shown; no overflow |
+| Console | No errors |
+
+Not tested: Firefox and Safari, screen readers, the API's 409 message in the browser (covered by the API tests in PR #20).
+
+Screenshots: `rv-review-1440.png`, `rv-review-full.png`, `rv-confirm.png`, `rv-approved.png`, `rv-mock-390.png`.
+
+---
+
 ## Step 11: Live Python engine, formulas on screen, control sidebar (`b/ui-live-engine`), 2026-12-13
 
 What changed: after PRs #14 to #18 merged, the Dashboard still showed the example goal's figures locally because the app ran on mock data, which has figures for one example goal only. `next.config.ts` now forwards `/api/*` to a local FastAPI when `NEXORA_API_ORIGIN` is set (docs/local-api.md). The outcome chapter gains "How the Python engine computed these figures" (the engine's TVM and Monte Carlo formulas with its inputs and results). A control sidebar (header button or Ctrl + \) holds the plan, navigation, theme and motion switches, Ask Nexora and the data source. Probabilities that round to 0% or 100% now read "Less than 1%" or "More than 99%". Start analysis explains a missing runs route.
