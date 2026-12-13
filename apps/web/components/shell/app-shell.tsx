@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { USE_MOCKS } from "@/lib/api/mode";
+import { PlanProvider } from "@/lib/plan-context";
 import { ApiStatus } from "./api-status";
 import { NavList } from "./nav-list";
 import styles from "./shell.module.css";
@@ -43,7 +44,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </header>
 
         <main id="main" tabIndex={-1} className={styles.main}>
-          {children}
+          <PlanProvider>{children}</PlanProvider>
         </main>
 
         <footer className={styles.footer}>

@@ -1,0 +1,749 @@
+/* Dashboard: design.md 7.2, desktop-first. Tokens from app/globals.css. */
+
+.page {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-xl) var(--page-margin) var(--space-3xl);
+}
+
+.pageHeader {
+  display: grid;
+  gap: var(--space-sm);
+  max-width: 52rem;
+  padding-bottom: var(--space-xl);
+}
+
+/* The goal is the page statement (4.2 Display). */
+.goalStatement {
+  font-size: var(--type-display);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.unitWord {
+  font-size: 0.5em;
+  font-weight: 550;
+  letter-spacing: 0;
+  color: var(--ink-secondary);
+  vertical-align: 0.6em;
+}
+
+.purpose {
+  font-size: var(--type-body-lg);
+  line-height: 1.55;
+  color: var(--ink-secondary);
+  max-width: 62ch;
+}
+
+.sourceNote {
+  color: var(--ink-secondary);
+}
+
+.muted {
+  color: var(--ink-secondary);
+}
+
+/* Chapters on 9 columns, wayfinding on the last 3 (5.1). */
+.layout {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  align-items: start;
+}
+
+.chapters {
+  grid-column: 1 / span 9;
+  min-width: 0;
+}
+
+/* Room for the last chapters to reach the reading line, so the chapter rail can mark them. */
+.chapters::after {
+  content: "";
+  display: block;
+  height: 35vh;
+}
+
+.chapterNav {
+  grid-column: 10 / span 3;
+  position: sticky;
+  top: var(--space-lg);
+  padding-top: var(--space-xl);
+}
+
+.chapterNavTitle {
+  font-size: var(--type-label);
+  font-weight: 600;
+  margin-bottom: var(--space-xs);
+}
+
+.chapterLink {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 2.75rem;
+  color: var(--ink-secondary);
+  text-decoration: none;
+  border-top: 1px solid var(--rule);
+}
+
+.chapterMarker {
+  width: 0.5rem;
+  height: 0.5rem;
+  flex: none;
+  border: 1.5px solid currentColor;
+  border-radius: 1px;
+  transition: background-color var(--motion-fast) var(--ease-standard);
+}
+
+.chapterLink[aria-current="location"] {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.chapterLink[aria-current="location"] .chapterMarker {
+  background: currentColor;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chapterLink:hover {
+    color: var(--ink-primary);
+  }
+}
+
+.chapter {
+  padding: var(--space-xl) 0 var(--space-2xl);
+  border-top: 1px solid var(--ink-primary);
+  scroll-margin-top: var(--space-lg);
+  display: grid;
+  gap: var(--space-lg);
+  min-width: 0;
+}
+
+.chapterHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.chapterLead {
+  max-width: 64ch;
+  color: var(--ink-secondary);
+  font-size: var(--type-body-lg);
+  line-height: 1.55;
+}
+
+.scope {
+  font-size: var(--type-label);
+  font-weight: 550;
+  color: var(--ink-secondary);
+}
+
+.notice:empty {
+  display: none;
+}
+
+.notice {
+  color: var(--ink-secondary);
+}
+
+.stateBlock {
+  display: grid;
+  gap: var(--space-sm);
+  justify-items: start;
+  padding: var(--space-lg);
+  background: var(--surface-raised);
+  border: 1px solid var(--rule);
+  max-width: 48rem;
+}
+
+.emptyState {
+  display: grid;
+  gap: var(--space-sm);
+  justify-items: start;
+  max-width: 40rem;
+  padding-top: var(--space-xl);
+  border-top: 1px solid var(--ink-primary);
+}
+
+.emptyLead {
+  font-size: var(--type-h3);
+  font-weight: 600;
+}
+
+.primaryLink,
+.secondaryLink,
+.secondaryButton,
+.textButton {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  border-radius: var(--radius-control);
+  font-weight: 550;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast) var(--ease-standard),
+    border-color var(--motion-fast) var(--ease-standard),
+    transform var(--motion-instant) var(--ease-standard);
+}
+
+.primaryLink {
+  padding: 0 var(--space-lg);
+  background: var(--accent);
+  color: var(--surface);
+}
+
+.secondaryLink,
+.secondaryButton {
+  padding: 0 var(--space-md);
+  background: var(--surface);
+  color: var(--ink-primary);
+  border: 1px solid var(--control-edge);
+}
+
+.textButton {
+  min-height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.primaryLink:active,
+.secondaryLink:active,
+.secondaryButton:active {
+  transform: scale(0.98);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .primaryLink:hover {
+    background: var(--ink-primary);
+  }
+
+  .secondaryLink:hover,
+  .secondaryButton:hover {
+    border-color: var(--ink-primary);
+  }
+}
+
+/* Outcome instrument */
+
+.figuresBlock {
+  display: grid;
+  gap: var(--space-xl);
+}
+
+.figuresBlock[data-stale] .rowValue,
+.figuresBlock[data-stale] .keyValue,
+.figuresBlock[data-stale] .bar {
+  opacity: 0.5;
+}
+
+.rowValue,
+.keyValue,
+.bar {
+  transition: opacity var(--motion-standard) var(--ease-emphasis);
+}
+
+.instrument {
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+}
+
+.instrumentTitle {
+  font-size: var(--type-h3);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.instrumentBody {
+  position: relative;
+  display: grid;
+  gap: var(--space-md);
+  padding-top: var(--space-xl);
+}
+
+.instrumentRow,
+.axisRow,
+.goalLayer {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr) 8.5rem;
+  column-gap: var(--space-lg);
+  align-items: center;
+}
+
+.rowLabel {
+  display: grid;
+  gap: 2px;
+  font-weight: 550;
+}
+
+.rowNote {
+  font-weight: 400;
+  color: var(--ink-secondary);
+}
+
+.track {
+  position: relative;
+  height: 2.25rem;
+  background: var(--surface-subtle);
+}
+
+.bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: block;
+  max-width: 100%;
+}
+
+.bar[data-tone="real"] {
+  background: var(--ink-primary);
+}
+
+/* Nominal is the same estimate before inflation: a lighter fill with a defined edge. */
+.bar[data-tone="nominal"] {
+  background: var(--rule-strong);
+  box-shadow: inset 0 0 0 1px var(--ink-secondary);
+}
+
+.rowValue {
+  font-size: var(--type-h2);
+  font-weight: 500;
+  line-height: 1.1;
+  text-align: right;
+}
+
+.rowEvidence {
+  grid-column: 1;
+  margin-top: calc(var(--space-xs) * -1);
+}
+
+.axis {
+  position: relative;
+  height: 1.5rem;
+  grid-column: 2;
+  border-top: 1px solid var(--ink-secondary);
+}
+
+.tick {
+  position: absolute;
+  top: 0;
+  padding-top: var(--space-2xs);
+  transform: translateX(-50%);
+  font-size: var(--type-label);
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+.tick::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  width: 1px;
+  height: 0.35rem;
+  background: var(--ink-secondary);
+}
+
+.tick:first-child {
+  transform: none;
+}
+
+.tick:first-child::before {
+  left: 0;
+}
+
+.tick:last-child {
+  transform: translateX(-100%);
+}
+
+.tick:last-child::before {
+  left: auto;
+  right: 0;
+}
+
+.goalLayer {
+  position: absolute;
+  inset: 0 0 1.5rem 0;
+  pointer-events: none;
+}
+
+.goalTrack {
+  position: relative;
+  grid-column: 2;
+  height: 100%;
+}
+
+.goalMark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--accent);
+}
+
+.goalLabel {
+  position: absolute;
+  top: 0;
+  left: var(--space-xs);
+  font-size: var(--type-label);
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.instrumentNote {
+  color: var(--ink-secondary);
+  max-width: 70ch;
+}
+
+.instrumentSkeleton {
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-xl) var(--space-lg);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+}
+
+.instrumentSkeleton span {
+  display: block;
+  height: 2.25rem;
+  background: var(--surface-subtle);
+}
+
+.instrumentSkeleton span:last-child {
+  height: 0.75rem;
+  width: 60%;
+}
+
+.keyFigures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--gutter);
+}
+
+.keyFigure {
+  display: grid;
+  align-content: start;
+  gap: var(--space-xs);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--rule-strong);
+}
+
+.keyFigure dt {
+  font-weight: 550;
+}
+
+.keyValue {
+  font-size: var(--type-num-display);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+
+.keyNote {
+  color: var(--ink-secondary);
+  max-width: 36ch;
+}
+
+/* Provenance map: 3D plates and paths under an HTML layer that carries every label. */
+
+.map {
+  position: relative;
+  aspect-ratio: 12 / 7;
+  background: var(--surface-raised);
+  border: 1px solid var(--rule);
+  overflow: hidden;
+}
+
+.mapCanvas {
+  position: absolute;
+  inset: 0;
+}
+
+.mapLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.mapColumnTitle {
+  position: absolute;
+  top: var(--space-md);
+  transform: translateX(-50%);
+  font-size: var(--type-label);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+.mapNode {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  transition: opacity var(--motion-standard) var(--ease-emphasis);
+}
+
+.mapNode[data-dimmed] {
+  opacity: 0.4;
+}
+
+.mapNode button {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  align-content: center;
+  gap: 1px;
+  padding: 0 var(--space-sm);
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  cursor: pointer;
+  color: var(--ink-primary);
+}
+
+/* Without WebGL the layer draws its own plates. */
+.map:not([data-webgl]) .mapNode button {
+  background: var(--surface);
+  border-color: var(--rule-strong);
+}
+
+.map:not([data-webgl]) .mapNode[data-column="engine"] button {
+  background: var(--ink-primary);
+}
+
+.mapNode[data-column="engine"] button {
+  color: var(--surface);
+}
+
+.mapNode button[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.mapNode button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.mapLabel {
+  font-size: var(--type-label);
+  font-weight: 550;
+  line-height: 1.35;
+}
+
+.mapValue {
+  font-size: var(--type-num-body);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.mapNode[data-column="engine"] .mapValue {
+  font-weight: 400;
+}
+
+.connections summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  cursor: pointer;
+  font-weight: 550;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.connections ul {
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--surface-subtle);
+  max-width: 64rem;
+}
+
+.mapStatus {
+  color: var(--ink-secondary);
+}
+
+/* Tables (6.6): aligned columns, amounts on the right. */
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--type-body);
+}
+
+.table caption {
+  text-align: left;
+  font-size: var(--type-h3);
+  font-weight: 600;
+  padding-bottom: var(--space-sm);
+}
+
+.table th,
+.table td {
+  padding: var(--space-sm) var(--space-sm) var(--space-sm) 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+.table thead th {
+  font-size: var(--type-label);
+  font-weight: 600;
+  color: var(--ink-secondary);
+  border-bottom-color: var(--ink-primary);
+}
+
+.table tbody th {
+  font-weight: 550;
+}
+
+.numCol {
+  text-align: right !important;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.freshness {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.freshList {
+  border-top: 1px solid var(--rule);
+}
+
+.freshList > div {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  gap: var(--space-md);
+  padding: var(--space-sm) 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.freshList dt {
+  color: var(--ink-secondary);
+}
+
+/* Narrower windows: the page stays usable without horizontal scrolling. */
+@media (max-width: 74.9375rem) {
+  .chapters {
+    grid-column: 1 / -1;
+  }
+
+  .chapterNav {
+    display: none;
+  }
+}
+
+@media (max-width: 59.9375rem) {
+  .instrumentRow,
+  .axisRow,
+  .goalLayer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .axis,
+  .goalTrack {
+    grid-column: 1;
+  }
+
+  .rowValue {
+    text-align: left;
+  }
+
+  .goalLayer {
+    display: none;
+  }
+
+  .keyFigures {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-lg);
+  }
+
+  /* The map becomes its own list; the connections list below stays complete. */
+  .map {
+    aspect-ratio: auto;
+    background: none;
+    border: 0;
+  }
+
+  .mapCanvas {
+    display: none;
+  }
+
+  .mapLayer {
+    position: static;
+    pointer-events: auto;
+    display: grid;
+    gap: var(--space-lg);
+  }
+
+  .mapColumnTitle {
+    position: static;
+    transform: none;
+    margin-bottom: var(--space-xs);
+  }
+
+  .mapLayer ul {
+    display: grid;
+    gap: var(--space-xs);
+  }
+
+  .mapNode {
+    position: static;
+    transform: none;
+    width: auto !important;
+    height: auto !important;
+  }
+
+  .mapNode button {
+    min-height: 2.75rem;
+    padding: var(--space-xs) var(--space-sm);
+    background: var(--surface);
+    border-color: var(--rule-strong);
+  }
+
+  .mapNode[data-column="engine"] button {
+    background: var(--ink-primary);
+  }
+
+  .freshList > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2xs);
+  }
+
+  .table {
+    display: block;
+    overflow-x: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chapterMarker,
+  .rowValue,
+  .keyValue,
+  .bar,
+  .mapNode {
+    transition: none;
+  }
+
+  .primaryLink:active,
+  .secondaryLink:active,
+  .secondaryButton:active {
+    transform: none;
+  }
+}

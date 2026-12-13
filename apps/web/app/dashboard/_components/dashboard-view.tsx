@@ -1,0 +1,82 @@
+"use client";
+
+import Link from "next/link";
+import { Tag } from "@/components/tag";
+import { formatAmount } from "@/lib/format";
+import { AssumptionsChapter } from "./assumptions-chapter";
+import { ChapterNav, type Chapter } from "./chapter-nav";
+import { OptionsChapter } from "./options-chapter";
+import { OutcomeChapter } from "./outcome-chapter";
+import { ProvenanceChapter } from "./provenance-chapter";
+import { useDashboardData } from "./use-dashboard-data";
+import styles from "../dashboard.module.css";
+
+const CHAPTERS: Chapter[] = [
+  { id: "outcome", label: "Outcome against the goal" },
+  { id: "build", label: "How the estimate is built" },
+  { id: "options", label: "Plan options" },
+  { id: "assumptions", label: "Assumptions and freshness" },
+];
+
+/**
+ * design.md 7.2: the goal and horizon first, then the outcome relative to the goal, the
+ * probability and required contribution, the options, and the assumptions with their
+ * provenance. Every figure comes from the API or the mock adapter.
+ */
+export function DashboardView() {
+  const data = useDashboardData();
+  const { goal, goalSource } = data;
+
+  if (!goal) {
+    return (
+      <div className={styles.page}>
+        <header className={styles.pageHeader}>
+          <h1>Your plan</h1>
+        </header>
+        <div className={styles.emptyState}>
+          <p className={styles.emptyLead}>There is no plan to show yet.</p>
+          <p className={styles.muted}>
+            The dashboard shows the estimate for the goal you set up. Enter your savings goal first.
+          </p>
+          <Link href="/setup" className={styles.primaryLink}>
+            Set up your goal
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={styles.page}>
+      <header className={styles.pageHeader}>
+        <h1>Your plan</h1>
+        <p className={styles.goalStatement}>
+          A goal of <span className="num">{formatAmount(goal.target_amount)}</span>{" "}
+          <span className={styles.unitWord}>AED</span> in <span className="num">{goal.years}</span>{" "}
+          years
+        </p>
+        <p className={styles.purpose}>
+          Starting with <span className="num">{formatAmount(goal.current_savings)}</span> and adding{" "}
+          <span className="num">{formatAmount(goal.monthly_saving)}</span> a month. These are
+          estimates for decision support, not a promise of any outcome.
+        </p>
+        {goalSource === "mock-example" ? (
+          <p className={styles.sourceNote}>
+            <Tag kind="provisional">Example scenario</Tag> Mock mode shows the base-case scenario
+            until you <Link href="/setup">set up your own goal</Link>.
+          </p>
+        ) : null}
+      </header>
+
+      <div className={styles.layout}>
+        <div className={styles.chapters}>
+          <OutcomeChapter id="outcome" goal={goal} preview={data.preview} onRetry={data.retry} />
+          <ProvenanceChapter id="build" goal={goal} preview={data.preview.data} />
+          <OptionsChapter id="options" runId={data.runId} run={data.run} onRetry={data.retry} />
+          <AssumptionsChapter id="assumptions" preview={data.preview} run={data.run.data} />
+        </div>
+        <ChapterNav chapters={CHAPTERS} />
+      </div>
+    </div>
+  );
+}
