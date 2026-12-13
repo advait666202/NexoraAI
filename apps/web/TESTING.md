@@ -6,6 +6,26 @@ Viewports: laptop 1440 × 900 and phone 390 × 844, plus spot checks at 320, 768
 
 ---
 
+## Step 14: "Try a change" explorer on the Dashboard (`b/ui-what-if`), 2026-12-13
+
+What changed: a Dashboard chapter, "Try a change", with sliders and number fields for the monthly contribution, horizon, savings today and goal. Changes go to `POST /plan/preview` 400 ms after the last move, and older requests are cancelled. The engine's figures for the changed plan appear beside your plan's figures. "Use this as my plan" makes the change the tab's plan. The browser computes nothing; in mock mode the explorer says it cannot estimate changes. Frontend only, and none of the files PR #22 touches.
+
+Run as: `npm run lint` and `npx tsc --noEmit` clean; FastAPI on 127.0.0.1:8000; live-mode production build; playwright-cli.
+
+| Check | Result |
+|---|---|
+| At rest | Pass: "Move a control to see the engine's estimate..."; Use this as my plan disabled |
+| Slider by keyboard | Pass: monthly 3,000 to 4,000 with Arrow Right; the engine answered 62% against 45%, 2,097,319 against 1,643,103 in today's money; required monthly 2,685 in both, as expected |
+| Typed number | Pass: horizon 30 gives 77%; a direct API call for the same goal gives 0.7671 |
+| Use this as my plan | Pass: header reads "A retirement goal of 1,500,000 AED in 30 years"; the explorer restarts from the new plan (your plan: 4,000) |
+| Console | No errors |
+
+Not tested: mock mode in the browser (the explorer uses the same goal-matching rule as the rest of the Dashboard), Firefox and Safari slider styling, screen readers.
+
+Screenshot: `wi-explorer-1440.png`.
+
+---
+
 ## Step 13: Report and Evidence pages, Dashboard chart fixes (`b/ui-report`), 2026-12-13
 
 What changed:
