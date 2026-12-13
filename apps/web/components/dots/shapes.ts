@@ -791,3 +791,80 @@ export const decisionTerrain: DotShape = {
     ring(ctx, w / 2, h * 0.27, Math.min(w, h) * (0.06 + pulse * 0.05), 0.8);
   },
 };
+
+/* ------------------------------------------------------------------------------------------
+ * Advisor orb: a sphere of dots laid out on a Fibonacci spiral, turning slowly, with a violet
+ * band round its equator. While the advisor is thinking it spins faster, twists into a swirl
+ * and ripples from pole to pole; it eases back to the idle spin when the answer arrives.
+ * Each orb keeps its own spin, so make one per field with createAdvisorOrb().
+ * ---------------------------------------------------------------------------------------- */
+
+const ORB_POINTS = 80;
+const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
+const ORB_SPHERE: V3[] = Array.from({ length: ORB_POINTS }, (_, i) => {
+  const y = 1 - (2 * (i + 0.5)) / ORB_POINTS;
+  const r = Math.sqrt(1 - y * y);
+  const a = i * GOLDEN_ANGLE;
+  return [Math.cos(a) * r, y, Math.sin(a) * r];
+});
+
+export interface AdvisorOrb {
+  shape: DotShape;
+  /** True while an answer is on its way: faster swirl and a ripple. */
+  setThinking: (thinking: boolean) => void;
+}
+
+export function createAdvisorOrb(): AdvisorOrb {
+  let thinking = false;
+  let energy = 0;
+  let spin = 0;
+  let lastT = -1;
+  let frameT = Number.NaN;
+  let points: { x: number; y: number; r: number; tone: number; band: boolean }[] = [];
+
+  const frame = (w: number, h: number, t: number) => {
+    if (t === frameT && points.length) return points;
+    frameT = t;
+    const dt = lastT < 0 ? 0 : Math.min(0.1, Math.max(0, t - lastT));
+    lastT = t;
+    energy += ((thinking ? 1 : 0) - energy) * Math.min(1, dt * 3);
+    spin += dt * (0.32 + 1.9 * energy);
+
+    const cx = w / 2;
+    const cy = h / 2;
+    const radius = Math.min(w, h) * 0.38;
+    const tilt = 0.42 + Math.sin(t * 0.35) * 0.06;
+    points = ORB_SPHERE.map(([x, y, z]) => {
+      const polar = Math.acos(y);
+      const swell = 1 + energy * 0.1 * Math.sin(polar * 5 - t * 7);
+      const twist = energy * 1.6 * y * Math.sin(t * 1.4);
+      const [rx, ry, rz] = rotate([x * swell, y * swell, z * swell], tilt, spin + twist);
+      const near = (1 - rz) / 2; // 1 at the front, 0 at the back
+      const scale = radius * (3.2 / (3.2 + rz));
+      return {
+        x: cx + rx * scale,
+        y: cy + ry * scale,
+        r: 0.5 + 0.42 * near,
+        tone: 0.35 + 0.65 * near,
+        band: Math.abs(y) < 0.17,
+      };
+    });
+    return points;
+  };
+
+  const paint = (band: boolean): Paint => (ctx, w, h, t) => {
+    const lift = band ? 0.15 + 0.25 * energy : 0;
+    for (const point of frame(w, h, t)) {
+      if (point.band !== band) continue;
+      ctx.fillStyle = `rgba(0,0,0,${clamp01(point.tone + lift)})`;
+      disc(ctx, point.x, point.y, point.r * (band ? 1.1 : 1));
+    }
+  };
+
+  return {
+    shape: { animated: true, still: 1.4, ink: paint(false), accent: paint(true) },
+    setThinking: (value) => {
+      thinking = value;
+    },
+  };
+}

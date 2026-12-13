@@ -273,6 +273,92 @@ export interface PlanPreview {
   evidence: Evidence[];
 }
 
+/* ---- Advisor chat: POST /api/v1/assistant/messages (schemas/assistant.py) ---------- */
+
+export type AssistantTopic =
+  | "goals"
+  | "tvm"
+  | "invest_or_wait"
+  | "datasets"
+  | "news"
+  | "agent_evals"
+  | "refusal"
+  | "general";
+export type AssistantTool =
+  | "topic_router"
+  | "guardrail"
+  | "run_state_reader"
+  | "engine_tvm"
+  | "engine_monte_carlo"
+  | "engine_timing"
+  | "evidence_store"
+  | "dataset_catalogue"
+  | "news"
+  | "llm_phrasing";
+export type TimingOptionKey = "invest_now" | "phase_in" | "wait" | "reserve_first";
+
+export interface AssistantMessage {
+  role: "user" | "assistant";
+  /** 1 to 2,000 characters. */
+  content: string;
+}
+
+/** Body of POST /api/v1/assistant/messages. The last message must come from the user. */
+export interface AssistantRequest {
+  run_id?: string | null;
+  goal: Goal;
+  /** Optional; when sent it must equal goal.goal_type (else 422). */
+  goal_type?: GoalType | null;
+  /** Oldest first, at most 20. */
+  messages: AssistantMessage[];
+}
+
+/** One evidence record a reply rests on. */
+export interface AssistantCitation {
+  evidence_id: string;
+  /** Dataset or source name, with its publisher. */
+  source: string;
+  /** What the record supports, in plain words. */
+  claim: string;
+  /** When the data was fetched or computed (UTC). The API always sends it; only the mock sends null. */
+  date: IsoDateTime | null;
+  /** Null only for figures the engine computed itself. */
+  url: string | null;
+}
+
+/** One number in a reply: always from the engine, never from a language model. */
+export interface AssistantFigure {
+  label: string;
+  value: number;
+  unit: "AED" | "probability" | "rate" | "years";
+  source: "engine";
+  /** The citation this figure rests on. */
+  evidence_id: string;
+  /** For an invest-or-wait comparison, the option this figure belongs to. */
+  option: TimingOptionKey | null;
+}
+
+export interface AssistantOption {
+  key: TimingOptionKey;
+  title: string;
+  trade_off: string;
+}
+
+/** Response of POST /api/v1/assistant/messages, and the SSE "reply" event. */
+export interface AssistantReply {
+  text: string;
+  topic: AssistantTopic;
+  figures: AssistantFigure[];
+  options: AssistantOption[];
+  citations: AssistantCitation[];
+  agents_used: AssistantTool[];
+  suggestions: string[];
+  /** True if a language model wrote part of the text. It never writes numbers. */
+  llm_used: boolean;
+  /** When the answer was computed (UTC). Only the mock, which computes nothing, sends null. */
+  computed_at: IsoDateTime | null;
+}
+
 /** GET /api/v1/health, from docs/api-examples.md. */
 export interface Health {
   status: string;

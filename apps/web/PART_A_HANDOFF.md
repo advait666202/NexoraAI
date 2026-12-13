@@ -4,9 +4,36 @@ What the frontend (Part B) needs from the API that `docs/Nexora_AI_Tech_Stack.md
 
 The frontend builds on stand-in types for these (`apps/web/lib/api/provisional.ts`) and on mock data (`NEXT_PUBLIC_USE_MOCKS=1`). When a contract is published, only `lib/api/` changes; the screens do not.
 
-Last updated with: `b/setup-goal-types` (`Goal.goal_type` added; A1 done; A3 done for the preview).
+Last updated with: `b/advisor-chat` (advisor chat route added; A3 done for the chat's figures).
 
 ---
+
+## Done: advisor chat, `POST /api/v1/assistant/messages` (`b/advisor-chat`)
+
+The Ask Nexora panel calls this route through `api.sendAssistantMessage` in `lib/api/client.ts`. The contract is in `schemas/assistant.py`, mirrored in `lib/api/types.ts`, with examples in `docs/api-examples.md`.
+
+What the panel sends:
+- the goal on screen;
+- its `goal_type`;
+- the run id, if a run was started;
+- the conversation (at most 20 messages).
+
+What the reply carries:
+- `text`;
+- `figures`: engine only, each with an `evidence_id`;
+- `options`: invest now, phase in, wait, reserve first, for the invest-or-wait comparison;
+- `citations`: evidence id, source, claim, date, link;
+- `agents_used`;
+- `suggestions`.
+
+The panel asks for `text/event-stream` and shows the `status` events as progress. A JSON reply works too. A `429` is shown as "That was a lot of questions…" with Try again. In mock mode no route is called: the reply only repeats the mock preview's figures and says that answers and recommendations need the live API.
+
+Still open for the chat:
+- **Agent reports.** It can read a run's evidence store, but no agent report, because `RunState` is not stored (A4 and A10). Once a run's state can be read, `nexora/assistant/tools.py:read_run` is the one place to extend.
+- **Rate limit.** The limit is per server instance. A shared limit would use Upstash Redis, which is already in `config.Settings`.
+- **Language model.** None is called unless `AI_GATEWAY_API_KEY` and `LLM_MODEL` are set in Vercel. Without one, the answers are the templates alone.
+- **New engine module.** `nexora/engine/timing.py` is Part C's lane. Alex should review it.
+- **Shared schemas.** `schemas/assistant.py` needs the agreement of all three.
 
 ## Done: `Goal.goal_type` (`b/setup-goal-types`)
 

@@ -12,6 +12,8 @@ export type ApiErrorKind =
   | "not_found"
   /** The request is not allowed in the current state (HTTP 409). */
   | "conflict"
+  /** Too many requests in a short time (HTTP 429). */
+  | "rate_limited"
   /** Any other non-2xx response. */
   | "server"
   /** A 2xx response whose body was empty or not the expected JSON. */
@@ -43,6 +45,7 @@ const MESSAGES: Record<ApiErrorKind, string> = {
   validation: "The server could not accept these inputs. Check the highlighted fields.",
   not_found: "This part of the service is not available yet.",
   conflict: "This action is not available at the current stage of the analysis.",
+  rate_limited: "That was a lot of questions in a short time. Wait a minute, then try again.",
   server: "The server ran into a problem. Try again in a moment.",
   bad_response: "The server sent a response Nexora could not read. Try again in a moment.",
 };
@@ -51,6 +54,7 @@ export function kindForStatus(status: number): ApiErrorKind {
   if (status === 404) return "not_found";
   if (status === 409) return "conflict";
   if (status === 422) return "validation";
+  if (status === 429) return "rate_limited";
   return "server";
 }
 

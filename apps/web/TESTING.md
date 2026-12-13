@@ -6,6 +6,76 @@ Viewports: laptop 1440 × 900 and phone 390 × 844, plus spot checks at 320, 768
 
 ---
 
+## Step 9: Ask Nexora, the advisor chat (`b/advisor-chat`), 2026-12-13
+
+What changed:
+
+- **API route.** `POST /api/v1/assistant/messages`:
+  - takes the goal, its type, the conversation and an optional run id;
+  - answers in JSON, or as Server-Sent Events with `Accept: text/event-stream`.
+- **How it answers.** A fixed router sends each question to read-only tools:
+  - preview figures;
+  - TVM;
+  - a new timing comparison (`nexora/engine/timing.py`: invest now, phase in, wait, cash reserve first, on the same seeded paths);
+  - the run's evidence store;
+  - the dataset catalogue;
+  - a news stub that says it is unavailable.
+- **Guardrail.** Security picks, trades, guarantees and tax or legal advice get a polite decline.
+- **Numbers.** Every number in an answer is an engine figure with its evidence. A language model may add one digit-free paragraph, only when a key is set.
+- **Rate limit.** 10 questions a minute per client, then `429` with `Retry-After`.
+- **Launcher and panel.** A launcher, "Ask Nexora", sits at the bottom right of every page. It opens a non-modal side panel (`role="dialog"`) with:
+  - the advisor orb in the header: a Fibonacci sphere of dots;
+  - a question-and-answer transcript;
+  - figures tagged "From the engine", each numbered to an evidence chip;
+  - option cards for invest or wait;
+  - suggested questions grouped by goal type and topic;
+  - loading, error and empty states;
+  - the disclaimer in the footer.
+- **Mock mode.** The reply only repeats the mock preview's figures, labelled with the goal they belong to and with their evidence as it stands. It says that answers and recommendations need the live API.
+
+How it was run:
+
+- **Web.** `npm run lint` and `npx tsc --noEmit` clean. `npm run build` passed with and without `NEXT_PUBLIC_USE_MOCKS=1`.
+- **Real API.** The same proxy setup as step 7.
+- **Browser.** Playwright MCP in headless Chromium at 1440 × 900 and 390 × 844.
+- **API tests.** `pytest`: 283 passed, 14 Postgres tests skipped. These include 16 timing-engine tests and 81 assistant tests: topics, guardrail, model filter, evidence store, 422s, SSE, rate limit, and the routing of every suggested question. `ruff check` clean.
+
+| Check | Result |
+|---|---|
+| Launcher | Pass: bottom right on Home, Setup and Dashboard; the footer keeps room for it, so it never covers the motion toggle |
+| Open | Pass: the panel slides in from the right; focus lands in the question box; the page behind stays usable |
+| Esc | Pass: Esc closes the panel and focus returns to "Ask Nexora" |
+| No goal yet | Pass: "Set up a goal first" with a link to Setup; sending shows "Set up a goal first, so the engine has figures to work with." |
+| Suggested questions | Pass: "For your retirement goal" (or the chosen type) first, then Goals, Invest or wait, TVM, Datasets, News, Agent evaluations. Each group is a labelled `role="group"` |
+| Mock reply | Pass: a "Mock data" tag, "Mock mode can't answer questions: answers and recommendations need the live API", 36% / 82% / AED 951,708 / AED 2,648 labelled "for the example goal". The chips read "…: a fixed example figure. The engine did not compute it"; the date shows "Not provided by the API" and the link "None given." |
+| Real API, goals | Pass: 47% / 86% / AED 529,121 / AED 1,869 for AED 500,000 in 15 years, the same as Setup's preview. Chip 1 opens on the Monte Carlo source, dated "13 Dec 2026, 08:54 UTC" |
+| Real API, invest or wait | Pass: for an emergency fund of AED 60,000 in 3 years, four option cards (73% / 72% / 69% / 69%), each with its trade-off, three figures and its evidence; the liquidity note for emergency funds; "These are scenarios from the engine, not a recommendation" |
+| Real API, TVM | Pass: "Explain compound interest for my plan" gives the required saving, required return, crossing year and horizon values, each with its own chip |
+| Refusal | Pass: "Which stocks should I buy?" is tagged "Declined: regulated advice" and offers what it can answer instead; no figures |
+| Streaming | Pass: the request sends `Accept: text/event-stream`; "Reading your question" shows while waiting; the orb speeds up |
+| Errors | Pass, with responses forced in the browser: 429 shows "That was a lot of questions in a short time. Wait a minute, then try again."; an SSE `error` event shows "The server ran into a problem…"; a network failure shows "Nexora could not reach the server…". "Try again" recovers |
+| Goal changed | Pass: after editing the savings goal, the earlier answer is tagged "For your earlier goal" |
+| Orb motion | Pass: frames 0.9 s apart differ while idle; identical with "Pause motion"; identical under reduced motion. The panel's slide-in animation is `none` under reduced motion |
+| Phone 390 | Pass: the panel fills the width; no horizontal overflow in the panel or the page |
+| Console | No errors except the two deliberately forced failures (429, network) |
+
+Fixed during testing:
+- Long evidence names widened the panel, so every grid in it now uses `minmax(0, 1fr)`.
+- A paragraph of bullets showed its first bullet as plain text.
+- The empty state scrolled to the bottom on open.
+- Evidence chips with the same source looked identical, so they now show their claim.
+
+Not tested:
+- a language model (no `AI_GATEWAY_API_KEY` here);
+- Firefox and Safari;
+- screen readers;
+- the Vercel preview;
+- the rate limit across several server instances.
+
+Screenshots: `g3-advisor-1440-no-goal.png`, `g3-advisor-1440-empty-mock.png`, `g3-advisor-1440-mock-reply.png`, `g3-advisor-390-mock-reply.png`, `g3-advisor-390-launcher-footer.png`, `g3-advisor-1440-api-goals.png`, `g3-advisor-1440-api-invest-or-wait.png`, `g3-advisor-1440-api-error.png`, `g3-advisor-1440-api-earlier-goal.png`, `g3-advisor-390-api-empty.png`, `g3-advisor-390-api-tvm.png`, `g3-advisor-390-api-refusal.png`.
+
+---
+
 ## Step 8: Goal types (`b/setup-goal-types`), 2026-12-13
 
 What changed: `Goal` has a required `goal_type` (`retirement`, `education`, `investments`, `business_expansion`, `emergency_fund`, `equipment_purchase`) in the API schema and in `lib/api/types.ts`. A missing or unknown type is a 422 on `goal_type`. It is kept in `RunState.goal` and the consent store, and it does not change any figure. Setup starts with "What are you planning for?": six radio cards in the risk step's pattern, each with its own dot icon (`goalTypeIcons` in `components/dots/shapes.ts`). Only the chosen card and the one under the pointer or focus animate. The amount, horizon and position questions and their help use the type's wording (`lib/goal-types.ts`). No amounts or horizons are suggested: the horizon quick picks are unchanged and the same for every type. The type shows in the review step ("Planning for", with its own Edit), in the Dashboard statement ("A retirement goal of …") and in the goal-mismatch panel.

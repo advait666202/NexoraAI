@@ -42,3 +42,10 @@ export function formatUtc(iso: string): string {
   const date = new Date(iso);
   return Number.isNaN(date.getTime()) ? iso : `${dateTime.format(date)} UTC`;
 }
+
+const years = new Intl.NumberFormat("en-GB", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+/** Fractional years from the engine (14.75 → "14.8 years"). */
+export function formatYears(value: number): string {
+  return `${years.format(value)} years`;
+}
