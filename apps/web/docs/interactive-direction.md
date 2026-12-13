@@ -64,12 +64,14 @@ One canvas engine (`components/dots/`) draws every illustration as a halftone of
 | Subject | Where |
 |---|---|
 | Seven signals converging into one structure (the analysis) | Home hero |
+| Six goal types: a sun on the horizon (retirement), an open book turning a page (education), a rising path (investments), a block growing a second block (business expansion), a canopy in the rain (emergency fund), two meshed gears (equipment purchase) | Setup, first step: one icon per option card, and the chosen one large above the question |
 | A target with concentric rings (the savings goal) | Setup, goal step |
 | Rising stacked planes (time horizon) | Setup, horizon step |
 | Two columns, today and monthly (your position) | Setup, position step |
 | Three amplitude bands, calm to wide (risk comfort) | Setup, risk step |
 | Seven stage icons (spec 7.3) | "How Nexora works" |
 | A goal line and an estimate bar | Dashboard outcome, mirroring the real figures |
+| A sphere of dots on a Fibonacci spiral with a violet band round its equator, turning slowly; it swirls faster and ripples while an answer is on its way (`createAdvisorOrb`) | Ask Nexora panel header |
 
 The Dashboard's dot bars are drawn to scale from the figures the API or the labelled mock returned, on the same axis as the goal mark, always with the exact figure in text beside them. No number is drawn in dots.
 
@@ -82,6 +84,7 @@ The Dashboard's dot bars are drawn to scale from the figures the API or the labe
 | Dashboard | Section-size headline; dot bars next to the exact text figures; the other chapters keep their structure on the new tokens, with the provenance map in the light palette |
 | Analysis (new, `/analysis`) | The step sequence, made live: nine steps with a running trace, agent cards and the shared state |
 | App shell | White top header: wordmark left, destinations, theme toggle and mock badge right. The 2.0 left rail is retired |
+| Ask Nexora (new) | A near-black pill launcher at the bottom right of every page opens a non-modal side panel: the advisor orb, a transcript of questions and answers (no chat bubbles), engine figures with evidence chips, suggested questions grouped by topic and goal type, and the disclaimer |
 
 ### 2.4 Motion
 

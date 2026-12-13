@@ -4,9 +4,58 @@ What the frontend (Part B) needs from the API that `docs/Nexora_AI_Tech_Stack.md
 
 The frontend builds on stand-in types for these (`apps/web/lib/api/provisional.ts`) and on mock data (`NEXT_PUBLIC_USE_MOCKS=1`). When a contract is published, only `lib/api/` changes; the screens do not.
 
-Last updated with: `b/dashboard-goal-mismatch` (A1 done; A3 done for the preview).
+Last updated with: `b/engine-garch` (GARCH volatility model in `RiskMetrics`; the Assumptions chapter reads it).
 
 ---
+
+## Done: GARCH volatility model in `RiskMetrics` (`b/engine-garch`)
+
+The Dashboard's Assumptions chapter has a "Volatility model" block that reads `run.risk_metrics` from `GET /api/v1/runs/{id}`. It shows:
+- `volatility_model`: the model, the fallback and its reason, the series, the fit window up to `fit_end`, current and long-run volatility, and the conditional years;
+- `var_1y_95` and `cvar_1y_95`;
+- `max_drawdown`;
+- `p_goal_real` next to `baseline.p_goal_real`.
+
+Each figure has an evidence chip built from the `risk:*` records in `volatility_model.evidence`. The new fields are mirrored in `lib/api/types.ts` and are optional there, so an older API still renders. Until a run returns them, the block says "Reported by the full analysis; none returned yet." Mock mode never fills it.
+
+Still open:
+- **Reading a run.** `GET /runs/{id}` is not served yet (A4 and A10), so the populated block has been checked only with forced responses (TESTING.md, step 10).
+- **Orchestrator.** Nothing calls `agents/risk.py:run_risk` yet. It needs `market_research` with at least one series of daily returns, and raises `ValueError` when there is none.
+- **History length.** `PriceSeries.daily_returns` holds at most 500 returns, which is exactly GARCH's minimum. Any shorter history falls back to constant volatility. Raising the cap, or fetching a longer series for the risk agent alone, would give GARCH more data.
+- **Bundle size.** `arch==9.0.0` is in `requirements.txt` and brings `pandas` and `statsmodels` into the Vercel Python bundle. The size is not checked on a preview yet. The engine imports `arch` only inside `fit_garch`, so other routes do not load it.
+- **Owner review.** `engine/garch.py`, `engine/risk.py`, `agents/risk.py` and the change to `engine/monte_carlo.py` are Part C's lane, so Alex should review them.
+- **Shared schemas.** The `RiskMetrics` and `VolatilityModelInfo` changes in `schemas/quant.py`, and the change to `RunState.all_evidence()` in `schemas/run.py`, need the agreement of all three.
+
+## Done: advisor chat, `POST /api/v1/assistant/messages` (`b/advisor-chat`)
+
+The Ask Nexora panel calls this route through `api.sendAssistantMessage` in `lib/api/client.ts`. The contract is in `schemas/assistant.py`, mirrored in `lib/api/types.ts`, with examples in `docs/api-examples.md`.
+
+What the panel sends:
+- the goal on screen;
+- its `goal_type`;
+- the run id, if a run was started;
+- the conversation (at most 20 messages).
+
+What the reply carries:
+- `text`;
+- `figures`: engine only, each with an `evidence_id`;
+- `options`: invest now, phase in, wait, reserve first, for the invest-or-wait comparison;
+- `citations`: evidence id, source, claim, date, link;
+- `agents_used`;
+- `suggestions`.
+
+The panel asks for `text/event-stream` and shows the `status` events as progress. A JSON reply works too. A `429` is shown as "That was a lot of questions…" with Try again. In mock mode no route is called: the reply only repeats the mock preview's figures and says that answers and recommendations need the live API.
+
+Still open for the chat:
+- **Agent reports.** It can read a run's evidence store, but no agent report, because `RunState` is not stored (A4 and A10). Once a run's state can be read, `nexora/assistant/tools.py:read_run` is the one place to extend.
+- **Rate limit.** The limit is per server instance. A shared limit would use Upstash Redis, which is already in `config.Settings`.
+- **Language model.** None is called unless `AI_GATEWAY_API_KEY` and `LLM_MODEL` are set in Vercel. Without one, the answers are the templates alone.
+- **New engine module.** `nexora/engine/timing.py` is Part C's lane. Alex should review it.
+- **Shared schemas.** `schemas/assistant.py` needs the agreement of all three.
+
+## Done: `Goal.goal_type` (`b/setup-goal-types`)
+
+`Goal` now has a required `goal_type` (`retirement`, `education`, `investments`, `business_expansion`, `emergency_fund`, `equipment_purchase`; `GoalType` in `schemas/common.py`). Setup asks it first. A missing or unknown type is a 422 on `goal_type`. It is stored with the goal in `RunState.goal` and the consent store, and the engine figures do not depend on it. The profiling and later agents may read it for context. Shared-schema change: needs the agreement of all three.
 
 ## A1. `[for A] Document the POST /api/v1/plan/preview response`
 

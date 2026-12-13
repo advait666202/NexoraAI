@@ -5,6 +5,7 @@ from pydantic import Field
 from nexora.schemas.common import (
     AmountAED,
     Currency,
+    GoalType,
     NexoraModel,
     NonNegativeRate,
     RiskLevel,
@@ -15,6 +16,11 @@ from nexora.schemas.common import (
 class Goal(NexoraModel):
     """What the investor wants. The body of POST /api/v1/runs and /api/v1/plan/preview."""
 
+    goal_type: GoalType = Field(
+        description="What the money is for: retirement, education, investments, "
+        "business_expansion, emergency_fund or equipment_purchase. It frames the wording on "
+        "screen and the agents' context; the engine's figures do not depend on it.",
+    )
     target_amount: float = Field(
         gt=0,
         allow_inf_nan=False,

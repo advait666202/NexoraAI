@@ -52,6 +52,7 @@ def _run_id() -> str:
 
 def _base_goal() -> Goal:
     return Goal(
+        goal_type="business_expansion",
         target_amount=1_000_000,
         years=20,
         current_savings=50_000,
@@ -123,11 +124,15 @@ def test_goal_round_trip(store):
 
 def test_goal_keeps_which_fields_were_left_out(store):
     run_id = _run_id()
-    store.save_goal(run_id, Goal(target_amount=1_000_000, years=20, risk_comfort="bold"))
+    store.save_goal(
+        run_id,
+        Goal(goal_type="education", target_amount=1_000_000, years=20, risk_comfort="bold"),
+    )
 
     loaded = store.load_goal(run_id)
 
-    assert loaded.model_fields_set == {"target_amount", "years", "risk_comfort"}
+    assert loaded.goal_type == "education"
+    assert loaded.model_fields_set == {"goal_type", "target_amount", "years", "risk_comfort"}
 
 
 def test_unknown_run_has_no_goal(store):

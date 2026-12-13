@@ -6,6 +6,185 @@ Viewports: laptop 1440 × 900 and phone 390 × 844, plus spot checks at 320, 768
 
 ---
 
+## Step 10: GARCH volatility with Monte Carlo (`b/engine-garch`), 2026-12-13
+
+What changed:
+
+- **Engine (`nexora/engine/garch.py`).** Fits GARCH(1,1) with Student-t errors (`arch` 9.0.0) to daily returns.
+  - The forecast sets the volatility of the first 1 to 3 simulated years (2 by default). After that, the unconditional (long-run) level takes over.
+  - It falls back to constant historical volatility, and records why, when:
+    - there are fewer than 500 returns;
+    - the returns do not vary;
+    - the fit raises an error;
+    - the optimiser does not converge;
+    - a parameter is not finite;
+    - the fit is not stationary.
+- **Simulation (`nexora/engine/monte_carlo.py`).** New `simulate_with_volatility_path` gives each month its own volatility, on the same seeded draws. `simulate` now calls it with a constant path, and its results are unchanged.
+- **Risk measures (`nexora/engine/risk.py`, `measure_risk`).**
+  - Historical volatility, the largest fall from a peak, and the daily CVaR.
+  - The simulation on the GARCH schedule, plus the constant-volatility baseline.
+  - 1-year VaR and CVaR at 95%, from the simulation's own seeded first-year draws.
+  - The model's metadata, with `risk:*` engine evidence.
+  - The Quantitative Risk agent (`agents/risk.py`) wraps it.
+- **Schema.** `RiskMetrics` gains `var_1y_95`, `cvar_1y_95`, `volatility_model` and `baseline`, all optional. `RunState.all_evidence()` now includes the risk records.
+- **Dashboard.** The Assumptions chapter has a new "Volatility model" block, read from `run.risk_metrics`. It shows:
+  - the model, with a "Fallback" tag and the reason when the fallback was used;
+  - the series and fit window;
+  - current and long-run volatility;
+  - how the simulation uses them;
+  - 1-year VaR and CVaR;
+  - the largest fall from a peak;
+  - the goal probability against the baseline.
+
+  Each figure comes with its engine evidence. Until a run returns a volatility model, the block says "Reported by the full analysis; none returned yet."
+
+How it was run:
+
+- **Web.** `npm run lint` and `npx tsc --noEmit` clean. `npm run build` passed with and without `NEXT_PUBLIC_USE_MOCKS=1`.
+- **API tests.** `pytest`: 337 passed, 14 Postgres tests skipped. This includes 34 GARCH and volatility-path tests and 20 risk tests:
+  - the fit recovers a seeded synthetic GARCH-t process (persistence 0.98, ν = 6);
+  - every fallback and its reason;
+  - the schedule reverting to the long run after a volatile spell;
+  - a constant path reproducing `simulate` exactly;
+  - VaR against the lognormal closed form;
+  - seeded determinism;
+  - the evidence records;
+  - the agent's choice of series.
+
+  `ruff check` clean.
+- **Browser.** Playwright MCP in headless Chromium at 1440 × 900 and 390 × 844. The real API ran behind the proxy from step 7.
+- **Forced responses.** The local API has no `/runs` route yet, so the run states were forced in the browser:
+  - `POST /api/v1/runs` and `GET /api/v1/runs/{id}` were answered with `page.route`;
+  - the `RunState` JSON came from the real engine: `run_risk` on a synthetic GARCH-t series of 500 returns, plus a 320-return series for the fallback;
+  - the series is labelled `SYNTHETIC-TEST` so nobody reads it as market data.
+
+| Check | Result |
+|---|---|
+| Mock mode, no run | Pass at 1440: "Volatility model" with "Reported by the full analysis; none returned yet." |
+| Mock mode, after Start analysis | Pass at 390: the mock run has no risk metrics, so the block still shows only the placeholder; no figure is made up |
+| API mode, run without risk metrics | Pass at 1440 (forced, stage `research`): the placeholder |
+| API mode, GARCH | Pass at 1440 and 390 (forced): "Model output" GARCH(1,1) with Student-t errors; SYNTHETIC-TEST, 500 daily returns up to 11 Dec 2026; 12.9% now, 13.8% long run; "The first 2 simulated years follow the forecast, then the long-run level."; VaR 14.3%, CVaR 19.1%, largest fall 13.4%; 26% with the model and 26% at constant volatility (25.9% in the evidence) |
+| API mode, fallback | Pass at 390 (forced): a "Fallback" tag, "Only 320 daily returns; GARCH needs at least 500.", 14.6% for both volatilities, "Every simulated year uses the constant historical volatility.", and no baseline row |
+| Evidence | Pass: 5 chips with GARCH, 4 with the fallback. Each opens on the engine source ("Nexora engine: Monte Carlo simulation (10,000 paths, seed 42). Published by Nexora AI."), the engine's own claim as the method, the computation time in UTC, and "None. The engine computed this figure" for the link |
+| Earlier goal | Pass at 1440 (forced run for AED 2,000,000, Setup goal AED 1,500,000): the comparison row is tagged "For your earlier goal" |
+| Phone 390 | Pass: no horizontal overflow |
+| Disclaimer | Pass: on every page checked |
+| Console | No errors. One warning, `THREE.Clock … deprecated`, comes from the three.js provenance map already on `main` |
+
+Fixed during testing:
+- `np.std` of a constant series is not exactly zero, so "the returns do not vary" now checks the range.
+- The evidence chips repeated the method twice, so they now show only the engine's claim.
+
+Not tested:
+- a real ADX or DFM price series (none connected yet);
+- `GET /runs/{id}` from the real API (the route does not exist yet);
+- Firefox and Safari;
+- screen readers;
+- the Vercel preview, including the larger Python bundle with `arch`, `pandas` and `statsmodels`.
+
+Screenshots: `g4-garch-1440-mock-placeholder.png`, `g4-garch-390-mock-placeholder.png`, `g4-garch-1440-api-pending.png`, `g4-garch-1440-api-garch.png`, `g4-garch-1440-api-var-evidence.png`, `g4-garch-390-api-garch.png`, `g4-garch-390-api-fallback.png`, `g4-garch-1440-api-earlier-goal.png`.
+
+---
+
+## Step 9: Ask Nexora, the advisor chat (`b/advisor-chat`), 2026-12-13
+
+What changed:
+
+- **API route.** `POST /api/v1/assistant/messages`:
+  - takes the goal, its type, the conversation and an optional run id;
+  - answers in JSON, or as Server-Sent Events with `Accept: text/event-stream`.
+- **How it answers.** A fixed router sends each question to read-only tools:
+  - preview figures;
+  - TVM;
+  - a new timing comparison (`nexora/engine/timing.py`: invest now, phase in, wait, cash reserve first, on the same seeded paths);
+  - the run's evidence store;
+  - the dataset catalogue;
+  - a news stub that says it is unavailable.
+- **Guardrail.** Security picks, trades, guarantees and tax or legal advice get a polite decline.
+- **Numbers.** Every number in an answer is an engine figure with its evidence. A language model may add one digit-free paragraph, only when a key is set.
+- **Rate limit.** 10 questions a minute per client, then `429` with `Retry-After`.
+- **Launcher and panel.** A launcher, "Ask Nexora", sits at the bottom right of every page. It opens a non-modal side panel (`role="dialog"`) with:
+  - the advisor orb in the header: a Fibonacci sphere of dots;
+  - a question-and-answer transcript;
+  - figures tagged "From the engine", each numbered to an evidence chip;
+  - option cards for invest or wait;
+  - suggested questions grouped by goal type and topic;
+  - loading, error and empty states;
+  - the disclaimer in the footer.
+- **Mock mode.** The reply only repeats the mock preview's figures, labelled with the goal they belong to and with their evidence as it stands. It says that answers and recommendations need the live API.
+
+How it was run:
+
+- **Web.** `npm run lint` and `npx tsc --noEmit` clean. `npm run build` passed with and without `NEXT_PUBLIC_USE_MOCKS=1`.
+- **Real API.** The same proxy setup as step 7.
+- **Browser.** Playwright MCP in headless Chromium at 1440 × 900 and 390 × 844.
+- **API tests.** `pytest`: 283 passed, 14 Postgres tests skipped. These include 16 timing-engine tests and 81 assistant tests: topics, guardrail, model filter, evidence store, 422s, SSE, rate limit, and the routing of every suggested question. `ruff check` clean.
+
+| Check | Result |
+|---|---|
+| Launcher | Pass: bottom right on Home, Setup and Dashboard; the footer keeps room for it, so it never covers the motion toggle |
+| Open | Pass: the panel slides in from the right; focus lands in the question box; the page behind stays usable |
+| Esc | Pass: Esc closes the panel and focus returns to "Ask Nexora" |
+| No goal yet | Pass: "Set up a goal first" with a link to Setup; sending shows "Set up a goal first, so the engine has figures to work with." |
+| Suggested questions | Pass: "For your retirement goal" (or the chosen type) first, then Goals, Invest or wait, TVM, Datasets, News, Agent evaluations. Each group is a labelled `role="group"` |
+| Mock reply | Pass: a "Mock data" tag, "Mock mode can't answer questions: answers and recommendations need the live API", 36% / 82% / AED 951,708 / AED 2,648 labelled "for the example goal". The chips read "…: a fixed example figure. The engine did not compute it"; the date shows "Not provided by the API" and the link "None given." |
+| Real API, goals | Pass: 47% / 86% / AED 529,121 / AED 1,869 for AED 500,000 in 15 years, the same as Setup's preview. Chip 1 opens on the Monte Carlo source, dated "13 Dec 2026, 08:54 UTC" |
+| Real API, invest or wait | Pass: for an emergency fund of AED 60,000 in 3 years, four option cards (73% / 72% / 69% / 69%), each with its trade-off, three figures and its evidence; the liquidity note for emergency funds; "These are scenarios from the engine, not a recommendation" |
+| Real API, TVM | Pass: "Explain compound interest for my plan" gives the required saving, required return, crossing year and horizon values, each with its own chip |
+| Refusal | Pass: "Which stocks should I buy?" is tagged "Declined: regulated advice" and offers what it can answer instead; no figures |
+| Streaming | Pass: the request sends `Accept: text/event-stream`; "Reading your question" shows while waiting; the orb speeds up |
+| Errors | Pass, with responses forced in the browser: 429 shows "That was a lot of questions in a short time. Wait a minute, then try again."; an SSE `error` event shows "The server ran into a problem…"; a network failure shows "Nexora could not reach the server…". "Try again" recovers |
+| Goal changed | Pass: after editing the savings goal, the earlier answer is tagged "For your earlier goal" |
+| Orb motion | Pass: frames 0.9 s apart differ while idle; identical with "Pause motion"; identical under reduced motion. The panel's slide-in animation is `none` under reduced motion |
+| Phone 390 | Pass: the panel fills the width; no horizontal overflow in the panel or the page |
+| Console | No errors except the two deliberately forced failures (429, network) |
+
+Fixed during testing:
+- Long evidence names widened the panel, so every grid in it now uses `minmax(0, 1fr)`.
+- A paragraph of bullets showed its first bullet as plain text.
+- The empty state scrolled to the bottom on open.
+- Evidence chips with the same source looked identical, so they now show their claim.
+
+Not tested:
+- a language model (no `AI_GATEWAY_API_KEY` here);
+- Firefox and Safari;
+- screen readers;
+- the Vercel preview;
+- the rate limit across several server instances.
+
+Screenshots: `g3-advisor-1440-no-goal.png`, `g3-advisor-1440-empty-mock.png`, `g3-advisor-1440-mock-reply.png`, `g3-advisor-390-mock-reply.png`, `g3-advisor-390-launcher-footer.png`, `g3-advisor-1440-api-goals.png`, `g3-advisor-1440-api-invest-or-wait.png`, `g3-advisor-1440-api-error.png`, `g3-advisor-1440-api-earlier-goal.png`, `g3-advisor-390-api-empty.png`, `g3-advisor-390-api-tvm.png`, `g3-advisor-390-api-refusal.png`.
+
+---
+
+## Step 8: Goal types (`b/setup-goal-types`), 2026-12-13
+
+What changed: `Goal` has a required `goal_type` (`retirement`, `education`, `investments`, `business_expansion`, `emergency_fund`, `equipment_purchase`) in the API schema and in `lib/api/types.ts`. A missing or unknown type is a 422 on `goal_type`. It is kept in `RunState.goal` and the consent store, and it does not change any figure. Setup starts with "What are you planning for?": six radio cards in the risk step's pattern, each with its own dot icon (`goalTypeIcons` in `components/dots/shapes.ts`). Only the chosen card and the one under the pointer or focus animate. The amount, horizon and position questions and their help use the type's wording (`lib/goal-types.ts`). No amounts or horizons are suggested: the horizon quick picks are unchanged and the same for every type. The type shows in the review step ("Planning for", with its own Edit), in the Dashboard statement ("A retirement goal of …") and in the goal-mismatch panel.
+
+Run as: `npm run lint` and `npx tsc --noEmit` clean; `npm run build` with and without `NEXT_PUBLIC_USE_MOCKS=1`; the real-API runs used the same proxy setup as step 7. Playwright MCP in headless Chromium at 1440 × 900 and 390 × 844. API: `pytest` 186 passed (14 Postgres tests skipped), `ruff check` clean.
+
+| Check | Result |
+|---|---|
+| First step | Pass: "What are you planning for?", "Step 1 of 6", six cards with titles and one line each |
+| Empty choice | Pass: Continue shows "Choose what you are planning for." and focus lands on the radio group |
+| Keyboard | Pass: arrow keys move the choice between cards (Education to Investments) |
+| Wording, Education | Pass: "How much do you want to have for the studies?", "How many years until the money is needed?", "What have you put aside for the studies so far?", each with matching help; the risk question is unchanged |
+| Wording, Business expansion | Pass: "How much do you want to have for the expansion?" |
+| Review | Pass: "Planning for: Education" with "Edit planning for", which returns to step 1 with Education still chosen |
+| Dashboard | Pass: "A retirement goal of 2,000,000 AED in 25 years"; the mismatch panel lists "Planning for: Retirement" |
+| Icons | Pass: the chosen card's icon changes between frames; an unchosen, unhovered card does not; "Pause motion" stops the chosen one too |
+| Reduced motion | Pass: every icon is drawn as a still frame and two samples 700ms apart are identical |
+| Phone 390 | Pass: the cards stack in one column; no horizontal overflow |
+| Real API | Pass: the preview request carries `"goal_type":"business_expansion"`; the API answers with that goal's figures (794,177 / 665,111 / 27% / 7,101); a body without `goal_type` returns 422 with `loc` `["body","goal_type"]` |
+| Console | No errors (known warnings only) |
+
+Seen, not changed: the dot engine has no listener for a change in the reduced-motion setting, so a loop held still under reduced motion only resumes after the next wake (pointer, choice or reload). This was already the case for every dot field.
+
+Not tested: Firefox and Safari, screen readers, the Vercel preview.
+
+Screenshots: `g2-setup-goal-type-1440.png`, `g2-setup-goal-type-chosen-1440.png`, `g2-setup-goal-type-cards.png`, `g2-setup-goal-type-visual-education.png`, `g2-setup-review-type-1440.png`, `g2-setup-goal-type-390-reduced.png`, `g2-dashboard-type-1440.png`, `g2-dashboard-api-type-1440.png`.
+
+---
+
 ## Step 7: Outcome mismatch fix (`b/dashboard-goal-mismatch`), 2026-12-13
 
 What changed: the mock preview always answers for the example goal (the base case, 1,000,000 AED over 20 years) and echoes it, so for any other Setup goal the Dashboard header showed the person's goal while the outcome, provenance and assumptions chapters showed the example goal's figures under labels such as "against your goal" and "Your input". Now `use-dashboard-data.ts` reports `figuresFor` (`your-goal`, `example-goal` in mock mode, `other-goal` for an earlier answer kept while reloading). When it is not `your-goal`, a panel above the chapters names both goals side by side with "Edit your goal" (and "Ask again" with the real API), and every figure label names the goal it belongs to. Setup's quick preview does the same, with an "Example goal" tag instead of "Out of date" in mock mode. The API now has `POST /api/v1/plan/preview`, so with the real API the figures match any goal; its per-figure evidence records give the evidence date. "Edit your goal" reopens Setup on the review step with the goal's inputs.

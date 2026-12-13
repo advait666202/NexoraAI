@@ -34,6 +34,7 @@ NOW = datetime(2026, 12, 12, 8, 0, tzinfo=UTC)
 
 # Base case from section 6.1.
 BASE_GOAL = {
+    "goal_type": "retirement",
     "target_amount": 1_000_000,
     "years": 20,
     "current_savings": 50_000,
@@ -192,7 +193,7 @@ def test_full_run_state_round_trips_through_json():
 
 def test_base_case_goal_is_valid_and_defaults_are_tracked():
     full = Goal(**BASE_GOAL)
-    short = Goal(target_amount=1_000_000, years=20, risk_comfort="bold")
+    short = Goal(goal_type="education", target_amount=1_000_000, years=20, risk_comfort="bold")
 
     assert full.current_savings == 50_000
     assert (short.current_savings, short.monthly_saving, short.exclusions) == (0, 0, [])
@@ -208,12 +209,25 @@ def test_base_case_goal_is_valid_and_defaults_are_tracked():
         {"years": 2.5},
         {"monthly_saving": -1},
         {"risk_comfort": "aggressive"},
+        {"goal_type": "holiday"},
+        {"goal_type": None},
         {"currency": "USD"},  # unknown field
     ],
 )
 def test_goal_rejects_bad_input(change):
     with pytest.raises(ValidationError):
         Goal(**{**BASE_GOAL, **change})
+
+
+def test_goal_type_is_required_and_kept_in_run_state():
+    without = {key: value for key, value in BASE_GOAL.items() if key != "goal_type"}
+    with pytest.raises(ValidationError):
+        Goal(**without)
+
+    state = RunState(run_id="run-1", goal=Goal(**{**BASE_GOAL, "goal_type": "emergency_fund"}))
+    restored = RunState.model_validate_json(state.model_dump_json())
+
+    assert restored.goal.goal_type == "emergency_fund"
 
 
 def test_profile_currency_is_always_aed():

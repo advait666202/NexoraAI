@@ -5,6 +5,7 @@ import { Reveal } from "@/components/motion/reveal";
 import { SplitWords } from "@/components/motion/split-words";
 import { Tag } from "@/components/tag";
 import { formatAmount } from "@/lib/format";
+import { goalTypeCopy } from "@/lib/goal-types";
 import { AssumptionsChapter } from "./assumptions-chapter";
 import { ChapterNav, type Chapter } from "./chapter-nav";
 import { GoalMismatch } from "./goal-mismatch";
@@ -59,7 +60,8 @@ export function DashboardView() {
           <SplitWords text="Your plan" />
         </h1>
         <p className={styles.goalStatement} data-reveal="up" data-delay="0.12">
-          A goal of <span className="num">{formatAmount(goal.target_amount)}</span>{" "}
+          {goalTypeCopy(goal.goal_type).statement} of{" "}
+          <span className="num">{formatAmount(goal.target_amount)}</span>{" "}
           <span className={styles.unitWord}>AED</span> in <span className="num">{goal.years}</span>{" "}
           years
         </p>
@@ -92,7 +94,7 @@ export function DashboardView() {
           <OutcomeChapter id="outcome" goal={goal} preview={data.preview} onRetry={data.retry} />
           <ProvenanceChapter id="build" goal={goal} preview={data.preview.data} figuresFor={figuresFor} />
           <OptionsChapter id="options" runId={data.runId} run={data.run} onRetry={data.retry} />
-          <AssumptionsChapter id="assumptions" preview={data.preview} run={data.run.data} />
+          <AssumptionsChapter id="assumptions" preview={data.preview} run={data.run.data} goal={goal} />
         </div>
         <ChapterNav chapters={CHAPTERS} />
       </div>

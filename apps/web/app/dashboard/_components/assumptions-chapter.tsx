@@ -3,19 +3,22 @@
 import { EvidenceReference } from "@/components/evidence-reference";
 import { Tag } from "@/components/tag";
 import type { ApiError } from "@/lib/api/errors";
-import type { PlanPreview, RunState } from "@/lib/api/types";
+import type { Goal, PlanPreview, RunState } from "@/lib/api/types";
 import { type FiguresFor, GOAL_NOUN } from "@/lib/figures-for";
 import { formatRate, formatUtc } from "@/lib/format";
 import styles from "../dashboard.module.css";
+import { VolatilityModel } from "./volatility-model";
 
 interface AssumptionsChapterProps {
   id: string;
   preview: { data: PlanPreview | null; error: ApiError | null; figuresFor: FiguresFor; stale: boolean };
   run: RunState | null;
+  /** The goal on screen, to mark run figures that belong to an earlier goal. */
+  goal: Goal | null;
 }
 
 /** design.md 7.2 item 7: assumptions, provenance and freshness, as the API returns them. */
-export function AssumptionsChapter({ id, preview, run }: AssumptionsChapterProps) {
+export function AssumptionsChapter({ id, preview, run, goal }: AssumptionsChapterProps) {
   const assumptions = preview.data?.assumptions ?? null;
   const quality = run?.data_quality_report ?? null;
 
@@ -76,6 +79,8 @@ export function AssumptionsChapter({ id, preview, run }: AssumptionsChapterProps
           The assumptions appear with the estimate. {preview.error ? preview.error.message : null}
         </p>
       )}
+
+      <VolatilityModel risk={run?.risk_metrics ?? null} runGoal={run?.goal ?? null} goal={goal} />
 
       <div className={styles.freshness}>
         <h3>Freshness</h3>

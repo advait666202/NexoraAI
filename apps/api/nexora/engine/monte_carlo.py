@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import math
 import numbers
+from collections.abc import Sequence
 
 import numpy as np
 
@@ -103,18 +104,64 @@ def simulate(
     Raises:
         ValueError: on invalid amounts, rates, horizon, volatility, path count or seed.
     """
+    _check_non_negative_finite("volatility", volatility, "annual decimal")
+    return simulate_with_volatility_path(
+        pv=pv,
+        monthly=monthly,
+        annual_rate=annual_rate,
+        inflation=inflation,
+        years=years,
+        volatility_path=[volatility],
+        goal=goal,
+        paths=paths,
+        seed=seed,
+    )
+
+
+def simulate_with_volatility_path(
+    pv: float,
+    monthly: float,
+    annual_rate: float,
+    inflation: float,
+    years: int,
+    volatility_path: Sequence[float],
+    goal: float,
+    paths: int = DEFAULT_PATHS,
+    seed: int = DEFAULT_SEED,
+) -> MonteCarloResult:
+    """``simulate`` with its own annualised volatility for each simulated month.
+
+    Month ``k`` (1-based) uses ``volatility_path[k - 1]``; when the path is shorter than the
+    horizon, its last value carries on. The drift is set month by month so that the expected
+    gross return stays ``1 + annual_rate / 12`` whatever the volatility. The draws are the
+    same as ``simulate`` (one ``(12, paths)`` block of standard normals per year, from the
+    same seed), so a constant path reproduces ``simulate`` exactly. Used with the GARCH
+    schedule from nexora.engine.garch.
+
+    Raises:
+        ValueError: on the same inputs as ``simulate``, or an empty or invalid path.
+    """
     _check_non_negative_finite("pv", pv, "amount in AED")
     _check_non_negative_finite("monthly", monthly, "amount in AED")
     _check_annual_rate("annual_rate", annual_rate)
     _check_annual_rate("inflation", inflation)
     horizon_years = _check_whole_int("years", years, minimum=1, maximum=MAX_YEARS)
-    _check_non_negative_finite("volatility", volatility, "annual decimal")
+    if len(volatility_path) == 0:
+        raise ValueError("volatility_path must have at least one value")
+    for value in volatility_path:
+        _check_non_negative_finite("volatility_path", value, "annual decimal")
     _check_positive_finite("goal", goal, "amount in AED")
     num_paths = _check_whole_int("paths", paths, minimum=1)
     rng_seed = _check_whole_int("seed", seed, minimum=0)
 
-    sigma_m = volatility / math.sqrt(MONTHS_PER_YEAR)
-    mu_m = math.log(1.0 + annual_rate / MONTHS_PER_YEAR) - 0.5 * sigma_m * sigma_m
+    months = horizon_years * MONTHS_PER_YEAR
+    vols = np.array(
+        [volatility_path[min(k, len(volatility_path) - 1)] for k in range(months)],
+        dtype=np.float64,
+    )
+    sigma_by_month = vols / math.sqrt(MONTHS_PER_YEAR)
+    mu_by_month = math.log(1.0 + annual_rate / MONTHS_PER_YEAR) - 0.5 * sigma_by_month**2
+    no_risk = not np.any(sigma_by_month)
 
     rng = np.random.default_rng(rng_seed)
     balances = np.full(num_paths, float(pv), dtype=np.float64)
@@ -134,14 +181,15 @@ def simulate(
     inflation_factor = 1.0 + inflation
     real_balances = balances
     for year in range(1, horizon_years + 1):
-        if sigma_m == 0.0:
+        if no_risk:
             monthly_growth = 1.0 + annual_rate / MONTHS_PER_YEAR
             for _ in range(MONTHS_PER_YEAR):
                 balances *= monthly_growth
                 balances += monthly
         else:
+            rows = slice((year - 1) * MONTHS_PER_YEAR, year * MONTHS_PER_YEAR)
             shocks = rng.standard_normal((MONTHS_PER_YEAR, num_paths))
-            growth = np.exp(mu_m + sigma_m * shocks)
+            growth = np.exp(mu_by_month[rows, None] + sigma_by_month[rows, None] * shocks)
             for month in range(MONTHS_PER_YEAR):
                 balances *= growth[month]
                 balances += monthly

@@ -8,10 +8,22 @@ Units: money in AED, rates and weights as decimals (0.08 = 8%), probabilities
 from 0 to 1, years as whole years, timestamps in UTC. Details in common.py.
 """
 
+from nexora.schemas.assistant import (
+    AssistantCitation,
+    AssistantFigure,
+    AssistantMessage,
+    AssistantOption,
+    AssistantReply,
+    AssistantRequest,
+    AssistantTool,
+    AssistantTopic,
+    TimingOptionKey,
+)
 from nexora.schemas.common import (
     AgentName,
     Currency,
     Evidence,
+    GoalType,
     NexoraModel,
     RiskLevel,
 )
@@ -25,6 +37,7 @@ from nexora.schemas.quant import (
     StrategyOption,
     ValidationIssue,
     ValidationReport,
+    VolatilityModelInfo,
     YearPercentiles,
 )
 from nexora.schemas.research import (
@@ -43,12 +56,21 @@ __all__ = [
     "MAX_REVISIONS",
     "AgentName",
     "Approval",
+    "AssistantCitation",
+    "AssistantFigure",
+    "AssistantMessage",
+    "AssistantOption",
+    "AssistantReply",
+    "AssistantRequest",
+    "AssistantTool",
+    "AssistantTopic",
     "Currency",
     "DataQualityReport",
     "Evidence",
     "Financials",
     "FundamentalAnalysis",
     "Goal",
+    "GoalType",
     "InvestorProfile",
     "IssuerFacts",
     "MarketResearch",
@@ -66,7 +88,9 @@ __all__ = [
     "Stage",
     "StrategyCandidates",
     "StrategyOption",
+    "TimingOptionKey",
     "ValidationIssue",
     "ValidationReport",
+    "VolatilityModelInfo",
     "YearPercentiles",
 ]

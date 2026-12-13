@@ -16,12 +16,30 @@
  *   offline  every call fails before reaching the server (network error state)
  *   invalid  POST calls fail with a FastAPI-style 422 on target_amount (validation state)
  * Scenarios are read in the browser only and have no effect when mocks are off.
+ *
+ * The advisor chat (sendAssistantMessage) answers nothing in mock mode. Its reply only
+ * restates the figures the mock preview returned, labelled with the goal they belong to and
+ * with their evidence as it stands (the mock has no engine records, so each citation says
+ * the figure is a fixed example). It says that answers and recommendations need the live
+ * API. It never routes the question, compares options or writes advice.
  */
 
+import { GOAL_NOUN, figuresFor } from "../figures-for";
+import { formatAmount } from "../format";
 import { ApiError } from "./errors";
 import type { NexoraApi } from "./client";
 import type { StartRunResponse } from "./provisional";
-import type { DecisionRequest, Evidence, Goal, Health, PlanPreview, RunState } from "./types";
+import type {
+  AssistantCitation,
+  AssistantFigure,
+  AssistantReply,
+  DecisionRequest,
+  Evidence,
+  Goal,
+  Health,
+  PlanPreview,
+  RunState,
+} from "./types";
 
 const BASE_CASE = {
   target_amount: 1_000_000,
@@ -112,6 +130,62 @@ function newRunId(): string {
     : "00000000-0000-4000-8000-000000000000";
 }
 
+type PreviewField = "p_goal_real" | "p_goal_nominal" | "real_value" | "required_monthly_saving";
+
+/** MOCK ONLY: the advisor's reply, built from a preview the mock already returned. */
+function mockAssistantReply(preview: PlanPreview, goal: Goal): AssistantReply {
+  const whose = figuresFor(preview.goal, goal);
+  const noun = GOAL_NOUN[whose];
+  const rows: [PreviewField, string, AssistantFigure["unit"]][] = [
+    ["p_goal_real", `Chance of reaching ${noun} in today's money`, "probability"],
+    ["p_goal_nominal", `Chance of reaching ${noun} before inflation`, "probability"],
+    ["real_value", `Value at the horizon for ${noun}, in today's money`, "AED"],
+    ["required_monthly_saving", `Monthly saving needed for ${noun}`, "AED"],
+  ];
+  const figures: AssistantFigure[] = rows.map(([field, label, unit]) => ({
+    label,
+    value: preview[field],
+    unit,
+    source: "engine",
+    evidence_id: `preview:${field}`,
+    option: null,
+  }));
+  const citations: AssistantCitation[] = rows.map(([field, label]) => {
+    const record = preview.evidence.find((item) => item.source_id === `preview:${field}`);
+    return record
+      ? {
+          evidence_id: record.source_id,
+          source: `${record.source_name}. Published by ${record.publisher}.`,
+          claim: record.claim,
+          date: record.retrieved_at,
+          url: record.url,
+        }
+      : {
+          evidence_id: `preview:${field}`,
+          source: "Mock data: a fixed example figure from docs/Nexora_AI_Tech_Stack.md, section 6.1.",
+          claim: `${label}: a fixed example figure. The engine did not compute it, so it has no engine record.`,
+          date: null,
+          url: null,
+        };
+  });
+  const example = whose === "your-goal"
+    ? ""
+    : ` They belong to the example goal of AED ${formatAmount(preview.goal.target_amount)} in ${preview.goal.years} years, not to your goal.`;
+  return {
+    text:
+      "Mock mode can't answer questions: answers and recommendations need the live API. " +
+      `Here are the figures the preview already returned for ${noun}, unchanged, with their evidence.${example}`,
+    topic: "general",
+    figures,
+    options: [],
+    citations,
+    agents_used: [],
+    suggestions: [],
+    llm_used: false,
+    computed_at: null,
+  };
+}
+
 export const mockApi: NexoraApi = {
   getHealth: (signal) => respond<Health>(() => ({ status: "ok", version: "mock" }), { signal }),
 
@@ -182,4 +256,11 @@ export const mockApi: NexoraApi = {
     respond<Evidence[]>(() => {
       throw new ApiError("not_found", 404);
     }, { signal }),
+
+  sendAssistantMessage: async (body, options = {}) => {
+    options.onProgress?.({ stage: "routing" });
+    const preview = await mockApi.previewPlan(body.goal, options.signal);
+    options.onProgress?.({ stage: "answered", agents_used: [] });
+    return mockAssistantReply(preview, body.goal);
+  },
 };

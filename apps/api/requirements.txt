@@ -23,3 +23,5 @@ httpx==0.29.0
 # ==================================================================
 numpy==2.5.5
 scipy==1.18.1
+# GARCH(1,1) with Student-t errors (engine/garch.py). Pulls in pandas and statsmodels.
+arch==9.0.0

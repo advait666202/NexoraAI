@@ -12,7 +12,28 @@
 import { ApiError, kindForStatus, readFieldProblems } from "./errors";
 import { USE_MOCKS } from "./mode";
 import type { StartRunResponse } from "./provisional";
-import type { DecisionRequest, Evidence, Goal, Health, PlanPreview, RunState } from "./types";
+import type {
+  AssistantReply,
+  AssistantRequest,
+  DecisionRequest,
+  Evidence,
+  Goal,
+  Health,
+  PlanPreview,
+  RunState,
+} from "./types";
+
+/** Progress the advisor reports while it answers (the SSE "status" events). */
+export interface AssistantProgress {
+  stage: "routing" | "answered";
+  topic?: string;
+  agents_used?: string[];
+}
+
+export interface AssistantCallOptions {
+  signal?: AbortSignal;
+  onProgress?: (progress: AssistantProgress) => void;
+}
 
 export interface NexoraApi {
   getHealth(signal?: AbortSignal): Promise<Health>;
@@ -23,10 +44,11 @@ export interface NexoraApi {
   /** The report has no documented shape yet (PART_A_HANDOFF.md, request A5). */
   getReport(runId: string, signal?: AbortSignal): Promise<unknown>;
   getEvidence(runId: string, signal?: AbortSignal): Promise<Evidence[]>;
+  /** Advisor chat. Streams progress (SSE) when the server supports it, else plain JSON. */
+  sendAssistantMessage(body: AssistantRequest, options?: AssistantCallOptions): Promise<AssistantReply>;
 }
 
 const BASE = "/api/v1";
-
 
 async function request<T>(
   method: "GET" | "POST",
@@ -47,16 +69,7 @@ async function request<T>(
     throw new ApiError("network", null);
   }
 
-  let body: unknown = null;
-  const text = await response.text().catch(() => "");
-  if (text) {
-    try {
-      body = JSON.parse(text);
-    } catch {
-      body = null;
-    }
-  }
-
+  const body = await readJson(response);
   if (!response.ok) {
     throw new ApiError(kindForStatus(response.status), response.status, readFieldProblems(body));
   }
@@ -64,6 +77,109 @@ async function request<T>(
     throw new ApiError("bad_response", response.status);
   }
   return body as T;
+}
+
+async function readJson(response: Response): Promise<unknown> {
+  const text = await response.text().catch(() => "");
+  if (!text) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+function isAssistantReply(value: unknown): value is AssistantReply {
+  if (typeof value !== "object" || value === null) return false;
+  const reply = value as Partial<AssistantReply>;
+  return (
+    typeof reply.text === "string" &&
+    Array.isArray(reply.figures) &&
+    Array.isArray(reply.citations) &&
+    Array.isArray(reply.options) &&
+    Array.isArray(reply.suggestions)
+  );
+}
+
+/** One Server-Sent Events block: "event: name" and "data: json" lines. */
+function parseEvent(block: string): { event: string; data: unknown } | null {
+  let event = "message";
+  const data: string[] = [];
+  for (const line of block.split("\n")) {
+    if (line.startsWith("event:")) event = line.slice(6).trim();
+    else if (line.startsWith("data:")) data.push(line.slice(5).trimStart());
+  }
+  if (data.length === 0) return null;
+  try {
+    return { event, data: JSON.parse(data.join("\n")) };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * POST /assistant/messages with Accept: text/event-stream. Reads "status" events into
+ * onProgress and returns the "reply" event. A server that answers with JSON instead is
+ * read as JSON.
+ */
+async function sendAssistantMessage(
+  body: AssistantRequest,
+  { signal, onProgress }: AssistantCallOptions = {},
+): Promise<AssistantReply> {
+  let response: Response;
+  try {
+    response = await fetch(`${BASE}/assistant/messages`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "text/event-stream, application/json" },
+      body: JSON.stringify(body),
+      signal,
+      cache: "no-store",
+    });
+  } catch (cause) {
+    if (signal?.aborted) throw cause;
+    throw new ApiError("network", null);
+  }
+
+  if (!response.ok) {
+    const problem = await readJson(response);
+    throw new ApiError(kindForStatus(response.status), response.status, readFieldProblems(problem));
+  }
+
+  const type = response.headers.get("content-type") ?? "";
+  if (!type.includes("text/event-stream") || !response.body) {
+    const reply = await readJson(response);
+    if (!isAssistantReply(reply)) throw new ApiError("bad_response", response.status);
+    return reply;
+  }
+
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = "";
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (value) buffer += value.replace(/\r\n/g, "\n");
+      let end = buffer.indexOf("\n\n");
+      while (end >= 0) {
+        const parsed = parseEvent(buffer.slice(0, end));
+        buffer = buffer.slice(end + 2);
+        end = buffer.indexOf("\n\n");
+        if (!parsed) continue;
+        if (parsed.event === "status") onProgress?.(parsed.data as AssistantProgress);
+        else if (parsed.event === "error") throw new ApiError("server", response.status);
+        else if (parsed.event === "reply") {
+          if (!isAssistantReply(parsed.data)) throw new ApiError("bad_response", response.status);
+          return parsed.data;
+        }
+      }
+      if (done) break;
+    }
+  } catch (cause) {
+    if (cause instanceof ApiError || signal?.aborted) throw cause;
+    throw new ApiError("network", null);
+  } finally {
+    reader.cancel().catch(() => undefined);
+  }
+  throw new ApiError("bad_response", response.status);
 }
 
 const encode = encodeURIComponent;
@@ -78,6 +194,7 @@ const httpApi: NexoraApi = {
   getReport: (runId, signal) => request<unknown>("GET", `/runs/${encode(runId)}/report`, { signal }),
   getEvidence: (runId, signal) =>
     request<Evidence[]>("GET", `/runs/${encode(runId)}/evidence`, { signal }),
+  sendAssistantMessage,
 };
 
 /**
@@ -94,6 +211,7 @@ const lazyMockApi: NexoraApi = {
   postDecision: (runId, body, signal) => loadMock().then((m) => m.postDecision(runId, body, signal)),
   getReport: (runId, signal) => loadMock().then((m) => m.getReport(runId, signal)),
   getEvidence: (runId, signal) => loadMock().then((m) => m.getEvidence(runId, signal)),
+  sendAssistantMessage: (body, options) => loadMock().then((m) => m.sendAssistantMessage(body, options)),
 };
 
 export const api: NexoraApi = USE_MOCKS ? lazyMockApi : httpApi;

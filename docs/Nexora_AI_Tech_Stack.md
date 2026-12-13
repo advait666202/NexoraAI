@@ -279,14 +279,14 @@ Everything connects through these Pydantic models in `nexora/schemas/`. Advait c
 
 | Schema | Produced by | Main fields |
 |---|---|---|
-| `Goal` | Frontend (Zedan) | `target_amount`, `years`, `current_savings`, `monthly_saving`, `risk_comfort` (`cautious` / `balanced` / `bold`), `exclusions` |
+| `Goal` | Frontend (Zedan) | `goal_type` (`retirement` / `education` / `investments` / `business_expansion` / `emergency_fund` / `equipment_purchase`), `target_amount`, `years`, `current_savings`, `monthly_saving`, `risk_comfort` (`cautious` / `balanced` / `bold`), `exclusions` |
 | `InvestorProfile` | Profiling (A) | `goal`, `risk_band`, `volatility_assumption`, `currency="AED"`, `missing_fields` |
 | `Evidence` | Every agent | `source_id`, `claim`, `source_name`, `publisher`, `resource_id` (Bayanat GUID, when applicable), `url`, `retrieved_at`, `data_date` |
 | `MarketResearch` | Market (A) | `assets[]` with `symbol`, `last_price`, `data_date`, `daily_returns` (up to the last 500 trading days); `benchmarks`, `inflation_rate`, `risk_free_rate`, `coverage_gaps`, `evidence[]` |
 | `FundamentalAnalysis` | Fundamentals (A) | `issuers[]` with `name`, `sector`, `listing`, `licence_status`, `violations`, optional `financials`; `coverage_gaps`; `evidence[]` |
 | `SentimentEvidence` | News (A) | `status` (`ok` / `unavailable`), `items[]` with `headline`, `issuer`, `label`, `score`, `url`, `published_at`; `evidence[]` |
 | `DataQualityReport` | Quality gate (A) | `passed`, `stale_series[]`, `missing_values[]`, `currency_issues[]`, `licence_notes[]` |
-| `RiskMetrics` | Risk (C) | `annual_volatility`, `garch_volatility`, `volatility_used`, `max_drawdown`, `cvar_95`, `p_goal_nominal`, `p_goal_real`, `percentiles` (10/25/50/75/90 by year) |
+| `RiskMetrics` | Risk (C) | `annual_volatility`, `garch_volatility`, `volatility_used`, `max_drawdown`, `cvar_95`, `p_goal_nominal`, `p_goal_real`, `percentiles` (10/25/50/75/90 by year), `fallback_note`; `var_1y_95`, `cvar_1y_95`; `volatility_model` (`model`, `fallback`, `fallback_reason`, `series`, `observations`, `fit_end`, `current_volatility`, `long_run_volatility`, `conditional_years`, `persistence`, `degrees_of_freedom`, `evidence[]`); `baseline` (the constant-volatility `MonteCarloResult`) |
 | `MonteCarloResult` | Engine (C) | `p_goal_nominal`, `p_goal_real`, `mean_real`, `median_real`, `percentiles_by_year` |
 | `StrategyCandidates` | Portfolio (C) | `options[]` with `name`, `weights`, `expected_return`, `volatility`, `p_goal_real`, `median_real_value`; `saving_options[]`; `benchmark` |
 | `ValidationReport` | Critic (C) | `passed`, `issues[]` (`type`, `detail`, `agent_to_rerun`), `revision_requested` |

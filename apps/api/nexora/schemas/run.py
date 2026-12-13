@@ -93,4 +93,9 @@ class RunState(NexoraModel):
                 if record.source_id not in seen:
                     seen.add(record.source_id)
                     collected.append(record)
+        model = self.risk_metrics.volatility_model if self.risk_metrics else None
+        for record in model.evidence if model else []:
+            if record.source_id not in seen:
+                seen.add(record.source_id)
+                collected.append(record)
         return collected

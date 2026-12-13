@@ -234,7 +234,8 @@
 .footerInner {
   max-width: var(--content-max);
   margin: 0 auto;
-  padding: var(--space-xl) var(--page-margin);
+  /* The bottom leaves room for the Ask Nexora launcher, fixed at the bottom right. */
+  padding: var(--space-xl) var(--page-margin) calc(var(--space-xl) + 3.5rem);
   display: grid;
   gap: var(--space-md);
 }

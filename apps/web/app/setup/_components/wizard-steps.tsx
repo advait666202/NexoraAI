@@ -1,9 +1,13 @@
 "use client";
 
+import { useState } from "react";
+import { DotField } from "@/components/dots/dot-field";
+import { goalTypeIcons } from "@/components/dots/shapes";
 import { Tag } from "@/components/tag";
-import type { PlanAssumptions, RiskLevel } from "@/lib/api/types";
+import type { GoalType, PlanAssumptions, RiskLevel } from "@/lib/api/types";
 import { formatRate } from "@/lib/format";
 import type { GoalErrors, GoalField, GoalFormValues } from "@/lib/goal-form";
+import { GOAL_TYPE_ORDER, GOAL_TYPES, goalTypeCopy } from "@/lib/goal-types";
 import styles from "../setup.module.css";
 
 type Change = (field: GoalField, value: string) => void;
@@ -25,13 +29,75 @@ const RISK_OPTIONS: { value: RiskLevel; label: string; line: string }[] = [
   { value: "bold", label: "Bold", line: "You accept large rises and falls in value." },
 ];
 
+/**
+ * First step: what the money is for. Radio cards like the risk step, each with its own dot
+ * icon. Only the chosen card and the one under the pointer or focus animate; the others hold
+ * a still frame, so six loops never run at once.
+ */
+export function GoalTypeStep({ values, errors, onChange, onBlur }: FieldProps) {
+  const [active, setActive] = useState<GoalType | null>(null);
+  return (
+    <fieldset
+      className={styles.fieldset}
+      aria-describedby={errors.goal_type ? "goal_type-error" : undefined}
+      aria-invalid={errors.goal_type ? true : undefined}
+    >
+      <legend className="visually-hidden">What you are planning for</legend>
+      <div className={styles.typeOptions}>
+        {GOAL_TYPE_ORDER.map((type) => {
+          const copy = GOAL_TYPES[type];
+          const checked = values.goal_type === type;
+          return (
+            <label
+              key={type}
+              className={`${styles.option} ${styles.typeOption}`}
+              onPointerEnter={() => setActive(type)}
+              onPointerLeave={() => setActive((current) => (current === type ? null : current))}
+            >
+              <input
+                type="radio"
+                name="goal_type"
+                value={type}
+                checked={checked}
+                onChange={() => onChange("goal_type", type)}
+                onFocus={() => setActive(type)}
+                onBlur={() => {
+                  setActive((current) => (current === type ? null : current));
+                  onBlur("goal_type");
+                }}
+              />
+              <span className={styles.typeIcon} aria-hidden="true">
+                <DotField
+                  shape={goalTypeIcons[type]}
+                  shapeKey={type}
+                  cell={3.5}
+                  intro="converge"
+                  introDuration={0.9}
+                  running={checked || active === type}
+                />
+              </span>
+              <span className={styles.optionText}>
+                <span className={styles.optionLabel}>{copy.label}</span>
+                <span className={styles.optionLine}>{copy.line}</span>
+              </span>
+              <span className={styles.optionRadio} aria-hidden="true" />
+            </label>
+          );
+        })}
+      </div>
+      <FieldError id="goal_type-error" message={errors.goal_type} />
+    </fieldset>
+  );
+}
+
 export function GoalStep(props: FieldProps) {
+  const copy = goalTypeCopy(props.values.goal_type);
   return (
     <NumberField
       {...props}
       name="target_amount"
       label="Savings goal"
-      help="The amount you want to reach, in today's money."
+      help={copy.amountHelp}
       unit="AED"
       placeholder="1,000,000"
       primary
@@ -41,6 +107,7 @@ export function GoalStep(props: FieldProps) {
 
 export function HorizonStep(props: FieldProps) {
   const { values, onChange } = props;
+  const copy = goalTypeCopy(values.goal_type);
   return (
     <>
       <div className={styles.picks} role="group" aria-label="Common horizons">
@@ -60,7 +127,7 @@ export function HorizonStep(props: FieldProps) {
         {...props}
         name="years"
         label="Time horizon"
-        help="Or type whole years, from 1 to 50."
+        help={copy.horizonHelp}
         unit="years"
         unitAfter
         placeholder="20"
@@ -71,13 +138,14 @@ export function HorizonStep(props: FieldProps) {
 }
 
 export function PositionStep(props: FieldProps) {
+  const copy = goalTypeCopy(props.values.goal_type);
   return (
     <div className={styles.fieldPair}>
       <NumberField
         {...props}
         name="current_savings"
         label="Current savings"
-        help="Already invested. Leave empty for 0."
+        help={copy.savingsHelp}
         unit="AED"
         placeholder="0"
       />
@@ -189,7 +257,7 @@ export function Assumptions({ assumptions }: { assumptions: PlanAssumptions | nu
 }
 
 interface NumberFieldProps extends FieldProps {
-  name: Exclude<GoalField, "risk_comfort" | "exclusions">;
+  name: Exclude<GoalField, "goal_type" | "risk_comfort" | "exclusions">;
   label: string;
   help: string;
   unit: string;

@@ -5,6 +5,7 @@
  * frame with the scene time `t` (seconds), so the dots move like a rendered film. Every
  * drawing is original and abstract: no third-party objects, logos or marks.
  */
+import type { GoalType } from "@/lib/api/types";
 import { CUBE, OCTAHEDRON, SLAB, drawSolid, project, rotate, type Camera, type V3 } from "./three";
 
 /** The pointer over the field, in grid units; `active` fades from 0 to 1 while it is near. */
@@ -459,6 +460,249 @@ export const stageIcons: Record<string, DotShape> = {
 };
 
 /* ------------------------------------------------------------------------------------------
+ * Goal types (Setup, first step). One small loop per type, readable at icon size. Abstract
+ * and original: no third-party symbols. They frame the goal only; none carries a figure.
+ * ---------------------------------------------------------------------------------------- */
+
+/** A point at fraction s along a polyline given in 0..1 units. */
+function along(pts: [number, number][], s: number): [number, number] {
+  const lengths = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]));
+  const total = lengths.reduce((sum, l) => sum + l, 0);
+  let left = clamp01(s) * total;
+  for (let i = 0; i < lengths.length; i += 1) {
+    if (left <= lengths[i] || i === lengths.length - 1) {
+      const k = lengths[i] ? clamp01(left / lengths[i]) : 0;
+      return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * k];
+    }
+    left -= lengths[i];
+  }
+  return pts[pts.length - 1];
+}
+
+/** A toothed wheel; the hole in the middle is cut out of whatever is beneath. */
+function gear(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, teeth: number, angle: number) {
+  const steps = teeth * 4;
+  ctx.beginPath();
+  for (let i = 0; i <= steps; i += 1) {
+    const a = angle + (i / steps) * TAU;
+    const rr = i % 4 < 2 ? r : r * 0.76;
+    if (i === 0) ctx.moveTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
+    else ctx.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.globalCompositeOperation = "destination-out";
+  disc(ctx, cx, cy, r * 0.3);
+  ctx.globalCompositeOperation = "source-over";
+}
+
+/**
+ * One page of an open book, from the spine to an edge at x offset `reach` (negative is left).
+ * The spine sits lower than the outer edges, so the pair reads as a spread. `lines` cuts rows
+ * of text out of the page.
+ */
+function page(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  reach: number,
+  ph: number,
+  lift: number,
+  lines = false,
+) {
+  const top = (k: number) => cy - ph * (0.32 + 0.24 * k) - lift * k;
+  const bottom = (k: number) => cy + ph * (0.58 - 0.16 * k) - lift * k;
+  ctx.beginPath();
+  ctx.moveTo(cx, top(0));
+  ctx.lineTo(cx + reach, top(1));
+  ctx.lineTo(cx + reach, bottom(1));
+  ctx.lineTo(cx, bottom(0));
+  ctx.closePath();
+  ctx.fill();
+  if (!lines) return;
+  ctx.globalCompositeOperation = "destination-out";
+  ctx.lineWidth = Math.max(0.6, ph * 0.07);
+  for (let row = 1; row <= 3; row += 1) {
+    const f = row / 4.2;
+    ctx.beginPath();
+    ctx.moveTo(cx + reach * 0.18, top(0.18) + (bottom(0.18) - top(0.18)) * f);
+    ctx.lineTo(cx + reach * 0.82, top(0.82) + (bottom(0.82) - top(0.82)) * f);
+    ctx.stroke();
+  }
+  ctx.globalCompositeOperation = "source-over";
+}
+
+const RISING: [number, number][] = [
+  [0.1, 0.8],
+  [0.3, 0.6],
+  [0.44, 0.68],
+  [0.62, 0.42],
+  [0.75, 0.5],
+  [0.9, 0.18],
+];
+
+export const goalTypeIcons: Record<GoalType, DotShape> = {
+  /** A sun resting on the horizon, rising a little and settling: life after work. */
+  retirement: {
+    animated: true,
+    still: 1.3,
+    ink: (ctx, w, h, t) => {
+      const s = Math.min(w, h);
+      const cx = w / 2;
+      const hy = h * 0.68;
+      ctx.fillRect(cx - s * 0.48, hy, s * 0.96, Math.max(1, s * 0.07));
+      ctx.globalAlpha = 0.35;
+      ctx.fillRect(cx - s * 0.3, hy + s * 0.14, s * 0.6, Math.max(1, s * 0.05));
+      ctx.globalAlpha = 0.55;
+      for (let i = 0; i < 7; i += 1) {
+        const a = Math.PI + ((i + 0.5) / 7) * Math.PI + Math.sin(t * 0.6) * 0.07;
+        const inner = s * (0.31 + 0.02 * Math.sin(t * 1.6 + i));
+        line(ctx, cx + Math.cos(a) * inner, hy + Math.sin(a) * inner, cx + Math.cos(a) * s * 0.45, hy + Math.sin(a) * s * 0.45, Math.max(0.8, s * 0.05));
+      }
+    },
+    accent: (ctx, w, h, t) => {
+      const s = Math.min(w, h);
+      const hy = h * 0.68;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, w, hy);
+      ctx.clip();
+      disc(ctx, w / 2, hy + s * 0.05 - s * 0.05 * Math.sin(t * 0.9), s * 0.22);
+      ctx.restore();
+    },
+  },
+  /** An open book whose page keeps turning: studies being paid for. */
+  education: {
+    animated: true,
+    still: 0.6,
+    ink: (ctx, w, h) => {
+      const s = Math.min(w, h);
+      const cx = w / 2;
+      const cy = h * 0.55;
+      ctx.globalAlpha = 0.85;
+      page(ctx, cx - s * 0.02, cy, -s * 0.42, s * 0.62, 0, true);
+      ctx.globalAlpha = 0.5;
+      page(ctx, cx + s * 0.02, cy, s * 0.42, s * 0.62, 0, true);
+    },
+    accent: (ctx, w, h, t) => {
+      const s = Math.min(w, h);
+      const turn = easeInOut(((t * 0.42) % 1.3) / 1);
+      const reach = Math.cos(turn * Math.PI) * s * 0.42;
+      page(ctx, w / 2, h * 0.55, reach, s * 0.62, Math.sin(turn * Math.PI) * s * 0.12);
+    },
+  },
+  /** A rising path with a point climbing it: money growing toward a target. */
+  investments: {
+    animated: true,
+    still: 2.6,
+    ink: (ctx, w, h) => {
+      const s = Math.min(w, h);
+      const ox = (w - s) / 2;
+      const oy = (h - s) / 2;
+      ctx.globalAlpha = 0.35;
+      ctx.fillRect(ox + s * 0.06, oy + s * 0.88, s * 0.88, Math.max(1, s * 0.04));
+      ctx.globalAlpha = 0.42;
+      ctx.lineJoin = "round";
+      for (let i = 1; i < RISING.length; i += 1) {
+        const [x1, y1] = RISING[i - 1];
+        const [x2, y2] = RISING[i];
+        line(ctx, ox + x1 * s, oy + y1 * s, ox + x2 * s, oy + y2 * s, Math.max(0.9, s * 0.06));
+      }
+    },
+    accent: (ctx, w, h, t) => {
+      const s = Math.min(w, h);
+      const ox = (w - s) / 2;
+      const oy = (h - s) / 2;
+      const head = easeInOut(((t * 0.32) % 1.25) / 1);
+      const steps = 30;
+      let [px, py] = RISING[0];
+      for (let k = 1; k <= Math.round(steps * head); k += 1) {
+        const [x, y] = along(RISING, k / steps);
+        line(ctx, ox + px * s, oy + py * s, ox + x * s, oy + y * s, Math.max(1, s * 0.07));
+        [px, py] = [x, y];
+      }
+      const [hx, hy] = along(RISING, head);
+      disc(ctx, ox + hx * s, oy + hy * s, s * 0.09);
+    },
+  },
+  /** A block with a second block growing beside it: a business adding capacity. */
+  business_expansion: {
+    animated: true,
+    still: 2,
+    ink: (ctx, w, h, t) => {
+      const s = Math.min(w, h);
+      const cam: Camera = { cx: w / 2, cy: h * 0.5, focal: s * 1.3 };
+      ctx.globalAlpha = 0.35;
+      ctx.fillRect(w / 2 - s * 0.46, h * 0.5 + s * 0.31, s * 0.92, Math.max(1, s * 0.05));
+      ctx.globalAlpha = 1;
+      drawSolid(ctx, CUBE, { center: [-0.5, -0.04, 4], size: 0.5, rot: [0.45, 0.62 + Math.sin(t * 0.5) * 0.12, 0], cam, floor: 0.32 });
+    },
+    accent: (ctx, w, h, t) => {
+      const s = Math.min(w, h);
+      const cam: Camera = { cx: w / 2, cy: h * 0.5, focal: s * 1.3 };
+      const grow = easeOut(((t * 0.38) % 1.4) / 0.9);
+      const size = 0.08 + 0.3 * grow;
+      drawSolid(ctx, CUBE, { center: [0.62, 0.46 - size, 4], size, rot: [0.45, 0.62 + Math.sin(t * 0.5) * 0.12, 0], cam, floor: 0.45 });
+    },
+  },
+  /** A canopy holding off steady rain: a reserve for the unexpected. */
+  emergency_fund: {
+    animated: true,
+    still: 0.7,
+    ink: (ctx, w, h, t) => {
+      const s = Math.min(w, h);
+      const cx = w / 2;
+      const cy = h * 0.42;
+      ctx.globalAlpha = 0.5;
+      for (let i = 0; i < 11; i += 1) {
+        const x = cx + (hash(i + 1) - 0.5) * s * 1.05;
+        const y = (((t * 0.7 + hash(i + 7)) % 1) * 1.2 - 0.15) * h;
+        if (Math.abs(x - cx) < s * 0.42 && y > cy - s * 0.1) continue;
+        line(ctx, x, y, x - s * 0.03, y + s * 0.12, Math.max(0.8, s * 0.035));
+      }
+      ctx.globalAlpha = 0.85;
+      line(ctx, cx, cy, cx, cy + s * 0.4, Math.max(0.9, s * 0.05));
+      ctx.lineWidth = Math.max(0.9, s * 0.05);
+      ctx.beginPath();
+      ctx.arc(cx - s * 0.07, cy + s * 0.4, s * 0.07, 0, Math.PI);
+      ctx.stroke();
+    },
+    accent: (ctx, w, h, t) => {
+      const s = Math.min(w, h);
+      const cx = w / 2;
+      const cy = h * 0.42;
+      ctx.save();
+      ctx.translate(cx, cy + s * 0.4);
+      ctx.rotate(Math.sin(t * 1.1) * 0.06);
+      ctx.translate(-cx, -(cy + s * 0.4));
+      ctx.beginPath();
+      ctx.arc(cx, cy, s * 0.42, Math.PI, 0);
+      for (let k = 2; k >= 0; k -= 1) {
+        const x = cx - s * 0.42 + (k + 0.5) * ((s * 0.84) / 3);
+        ctx.arc(x, cy, (s * 0.84) / 6, 0, Math.PI, true);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    },
+  },
+  /** Two meshed gears turning: a machine or vehicle to buy. */
+  equipment_purchase: {
+    animated: true,
+    still: 0.4,
+    ink: (ctx, w, h, t) => {
+      const s = Math.min(w, h);
+      ctx.globalAlpha = 0.6;
+      gear(ctx, w / 2 + s * 0.27, h / 2 - s * 0.2, s * 0.2, 6, -t * 0.9 * (8 / 6) + 0.3);
+    },
+    accent: (ctx, w, h, t) => {
+      const s = Math.min(w, h);
+      gear(ctx, w / 2 - s * 0.1, h / 2 + s * 0.08, s * 0.34, 8, t * 0.9);
+    },
+  },
+};
+
+/* ------------------------------------------------------------------------------------------
  * Home section scenes
  * ---------------------------------------------------------------------------------------- */
 
@@ -547,3 +791,80 @@ export const decisionTerrain: DotShape = {
     ring(ctx, w / 2, h * 0.27, Math.min(w, h) * (0.06 + pulse * 0.05), 0.8);
   },
 };
+
+/* ------------------------------------------------------------------------------------------
+ * Advisor orb: a sphere of dots laid out on a Fibonacci spiral, turning slowly, with a violet
+ * band round its equator. While the advisor is thinking it spins faster, twists into a swirl
+ * and ripples from pole to pole; it eases back to the idle spin when the answer arrives.
+ * Each orb keeps its own spin, so make one per field with createAdvisorOrb().
+ * ---------------------------------------------------------------------------------------- */
+
+const ORB_POINTS = 80;
+const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
+const ORB_SPHERE: V3[] = Array.from({ length: ORB_POINTS }, (_, i) => {
+  const y = 1 - (2 * (i + 0.5)) / ORB_POINTS;
+  const r = Math.sqrt(1 - y * y);
+  const a = i * GOLDEN_ANGLE;
+  return [Math.cos(a) * r, y, Math.sin(a) * r];
+});
+
+export interface AdvisorOrb {
+  shape: DotShape;
+  /** True while an answer is on its way: faster swirl and a ripple. */
+  setThinking: (thinking: boolean) => void;
+}
+
+export function createAdvisorOrb(): AdvisorOrb {
+  let thinking = false;
+  let energy = 0;
+  let spin = 0;
+  let lastT = -1;
+  let frameT = Number.NaN;
+  let points: { x: number; y: number; r: number; tone: number; band: boolean }[] = [];
+
+  const frame = (w: number, h: number, t: number) => {
+    if (t === frameT && points.length) return points;
+    frameT = t;
+    const dt = lastT < 0 ? 0 : Math.min(0.1, Math.max(0, t - lastT));
+    lastT = t;
+    energy += ((thinking ? 1 : 0) - energy) * Math.min(1, dt * 3);
+    spin += dt * (0.32 + 1.9 * energy);
+
+    const cx = w / 2;
+    const cy = h / 2;
+    const radius = Math.min(w, h) * 0.38;
+    const tilt = 0.42 + Math.sin(t * 0.35) * 0.06;
+    points = ORB_SPHERE.map(([x, y, z]) => {
+      const polar = Math.acos(y);
+      const swell = 1 + energy * 0.1 * Math.sin(polar * 5 - t * 7);
+      const twist = energy * 1.6 * y * Math.sin(t * 1.4);
+      const [rx, ry, rz] = rotate([x * swell, y * swell, z * swell], tilt, spin + twist);
+      const near = (1 - rz) / 2; // 1 at the front, 0 at the back
+      const scale = radius * (3.2 / (3.2 + rz));
+      return {
+        x: cx + rx * scale,
+        y: cy + ry * scale,
+        r: 0.5 + 0.42 * near,
+        tone: 0.35 + 0.65 * near,
+        band: Math.abs(y) < 0.17,
+      };
+    });
+    return points;
+  };
+
+  const paint = (band: boolean): Paint => (ctx, w, h, t) => {
+    const lift = band ? 0.15 + 0.25 * energy : 0;
+    for (const point of frame(w, h, t)) {
+      if (point.band !== band) continue;
+      ctx.fillStyle = `rgba(0,0,0,${clamp01(point.tone + lift)})`;
+      disc(ctx, point.x, point.y, point.r * (band ? 1.1 : 1));
+    }
+  };
+
+  return {
+    shape: { animated: true, still: 1.4, ink: paint(false), accent: paint(true) },
+    setThinking: (value) => {
+      thinking = value;
+    },
+  };
+}
