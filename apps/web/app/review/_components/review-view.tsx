@@ -102,7 +102,9 @@ export function ReviewView() {
             <span key={stage} className={styles.swap}>
               {poll.loading && !run
                 ? "Reading the run…"
-                : stage === "awaiting_approval"
+                : !run && poll.error
+                  ? "The run could not be read."
+                  : stage === "awaiting_approval"
                   ? "The agents have finished. Check the plan, then decide."
                   : stage === "completed"
                     ? "You approved this plan."

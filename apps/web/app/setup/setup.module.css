@@ -1035,3 +1035,17 @@
     transition: none;
   }
 }
+
+
+/* Review rows the server rejected: marked by an edge and the message, not colour alone. */
+.summary [data-invalid] {
+  padding-left: var(--space-sm);
+  border-left: 3px solid var(--alert);
+}
+
+.rowError {
+  grid-column: 1 / -1;
+  font-size: var(--type-label);
+  font-weight: 550;
+  color: var(--alert);
+}
