@@ -1,10 +1,9 @@
 /* Setup screen: design.md 7.1. Tokens from app/globals.css. */
 
 .page {
-  max-width: var(--content-max);
+  max-width: 44rem; /* the estimator column: 624px of content plus its margins */
   margin: 0 auto;
   padding: var(--space-xl) var(--page-margin) var(--space-3xl);
-  animation: arrive var(--motion-standard) var(--ease-emphasis) both;
 }
 
 /* 8.3: one restrained arrival when the page is ready. */
@@ -691,6 +690,272 @@
   }
 
   .evidence summary::after {
+    transition: none;
+  }
+}
+
+
+/* ---------------------------------------------------------------------------------------
+ * Wizard (interactive direction 2.3): Back, progress and Exit; one question per step;
+ * option cards; a review step. Control edges keep 3:1 contrast (WCAG 1.4.11).
+ * ------------------------------------------------------------------------------------- */
+
+.wizard {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+.wizardBar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-lg);
+}
+
+.textButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--type-body);
+  color: var(--ink-secondary);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.textButton:disabled {
+  visibility: hidden;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .textButton:hover {
+    color: var(--ink-primary);
+  }
+}
+
+.progress {
+  justify-self: center;
+  width: min(100%, 6rem);
+  height: 6px;
+  border-radius: 999px;
+  background: var(--rule-strong);
+  overflow: hidden;
+}
+
+.progress span {
+  display: block;
+  height: 100%;
+  background: var(--ink-primary);
+  transform-origin: 0 50%;
+  transition: transform var(--motion-standard) var(--ease-emphasis);
+}
+
+.wizardForm {
+  display: grid;
+}
+
+/* 8.4 Setup: one quiet arrival per step, 240ms. */
+.stepBody {
+  display: grid;
+  gap: var(--space-lg);
+  animation: arrive var(--motion-standard) var(--ease-emphasis) both;
+}
+
+.stepVisual {
+  height: 8.5rem;
+}
+
+.stepLabel {
+  font-size: var(--type-body-lg);
+  color: var(--ink-secondary);
+}
+
+.question {
+  margin-top: calc(var(--space-md) * -1);
+  font-size: var(--type-question);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: var(--ink-primary);
+  outline: none;
+}
+
+.stepActions {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.pick {
+  min-height: 2.5rem;
+  padding: 0 var(--space-md);
+  border: 1px solid var(--control-edge);
+  border-radius: var(--radius-control);
+  background: var(--secondary-bg);
+  color: var(--ink-primary);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color var(--motion-fast) var(--ease-standard),
+    box-shadow var(--motion-fast) var(--ease-standard);
+}
+
+.pick[aria-pressed="true"] {
+  border-color: var(--select-edge);
+  box-shadow: inset 0 0 0 1px var(--select-edge);
+  font-weight: 600;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pick:hover {
+    border-color: var(--ink-primary);
+  }
+}
+
+/* Option cards: a radio row with a title and one line, 8px radius, a visible edge. */
+.options {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.option {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 3.5rem;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--control-edge);
+  border-radius: var(--radius-control);
+  background: var(--secondary-bg);
+  cursor: pointer;
+  transition:
+    border-color var(--motion-fast) var(--ease-standard),
+    box-shadow var(--motion-fast) var(--ease-standard);
+}
+
+.option input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.optionRadio {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--control-edge);
+  transition:
+    border-color var(--motion-fast) var(--ease-standard),
+    border-width var(--motion-fast) var(--ease-standard);
+}
+
+.optionText {
+  display: grid;
+  gap: 2px;
+}
+
+.optionLabel {
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.optionLine {
+  font-size: var(--type-body);
+  color: var(--ink-secondary);
+}
+
+/* Selected: a 2px edge and a filled radio, so selection never relies on colour alone. */
+.option:has(input:checked) {
+  border-color: var(--select-edge);
+  box-shadow: inset 0 0 0 1px var(--select-edge);
+}
+
+.option:has(input:checked) .optionRadio {
+  border-color: var(--accent);
+  border-width: 5px;
+}
+
+.option:has(input:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .option:hover:not(:has(input:checked)) {
+    border-color: var(--ink-primary);
+  }
+}
+
+.fieldset[aria-invalid="true"] .option {
+  border-color: var(--alert);
+}
+
+.review {
+  display: grid;
+  gap: var(--space-xl);
+}
+
+.review .summary {
+  border-radius: var(--radius-panel);
+}
+
+.sectionHeadReview {
+  display: flex;
+}
+
+.editButton {
+  margin-left: var(--space-sm);
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--type-label);
+  font-weight: 550;
+  color: var(--ink-secondary);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.assumptions {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.wizardNote {
+  margin-top: var(--space-xl);
+  padding: var(--space-md) var(--space-lg);
+  background: var(--surface-2);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-control);
+  font-size: var(--type-body);
+  color: var(--ink-secondary);
+}
+
+.wizardNote strong {
+  color: var(--ink-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stepBody {
+    animation: none;
+  }
+
+  .progress span,
+  .pick,
+  .option,
+  .optionRadio {
     transition: none;
   }
 }

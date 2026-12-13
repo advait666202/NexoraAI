@@ -11,7 +11,7 @@ export interface Destination {
 export const DESTINATIONS: Destination[] = [
   { label: "Setup", href: "/setup", available: true },
   { label: "Dashboard", href: "/dashboard", available: true },
-  { label: "Analysis", href: "/analysis", available: false },
+  { label: "Analysis", href: "/analysis", available: true },
   { label: "Evidence", href: "/evidence", available: false },
   { label: "Review", href: "/review", available: false },
   { label: "Report", href: "/report", available: false },

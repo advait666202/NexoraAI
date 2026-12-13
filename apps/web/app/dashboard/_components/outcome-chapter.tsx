@@ -7,6 +7,8 @@ import type { ApiError } from "@/lib/api/errors";
 import type { PlanPreview } from "@/lib/api/provisional";
 import type { Goal } from "@/lib/api/types";
 import { formatAmount, formatProbability, formatRate } from "@/lib/format";
+import { DotField } from "@/components/dots/dot-field";
+import type { DotShape } from "@/components/dots/shapes";
 import { MOTION, MOTION_QUERIES, gsap, useGSAP } from "@/lib/gsap";
 import styles from "../dashboard.module.css";
 
@@ -21,6 +23,19 @@ const ENGINE = "Nexora engine, from your inputs and the planning assumptions.";
 
 function engineEvidence(method: string): EvidenceDetail {
   return { source: ENGINE, method, date: null, url: null, status: { kind: "model", label: "Model output" } };
+}
+
+/**
+ * One estimate as a halftone bar, to scale on the shared axis. Nominal is drawn at a lighter
+ * tone than today's money. Drawing geometry only: no number is derived or shown.
+ */
+function barShape(value: number, max: number, tone: string): DotShape {
+  return {
+    ink: (ctx, w, h) => {
+      ctx.globalAlpha = tone === "nominal" ? 0.42 : 1;
+      ctx.fillRect(0, h * 0.12, (value / max) * w, h * 0.76);
+    },
+  };
 }
 
 /** Round the axis up to the next half million so the goal and both values sit inside it. */
@@ -54,24 +69,13 @@ export function OutcomeChapter({ id, goal, preview, onRetry }: OutcomeChapterPro
         const timeline = gsap.timeline({
           scrollTrigger: { trigger: "[data-instrument]", start: "top 82%", once: true },
         });
-        timeline
-          .from("[data-goal-mark]", {
-            scaleY: 0,
-            transformOrigin: "50% 100%",
-            duration: MOTION.standard,
-            ease: "nexora-emphasis",
-          })
-          .from(
-            "[data-bar]",
-            {
-              scaleX: 0,
-              transformOrigin: "0% 50%",
-              duration: MOTION.emphasis,
-              ease: "nexora-emphasis",
-              stagger: 0.07,
-            },
-            "-=0.08",
-          );
+        // The goal mark registers first; the dot bars then assemble on their own.
+        timeline.from("[data-goal-mark]", {
+          scaleY: 0,
+          transformOrigin: "50% 100%",
+          duration: MOTION.standard,
+          ease: "nexora-emphasis",
+        });
       });
       return () => mm.revert();
     },
@@ -169,7 +173,7 @@ function OutcomeFigures({ goal, data, stale }: { goal: Goal; data: PlanPreview; 
                 <span className={styles.rowNote}>{bar.note}</span>
               </div>
               <div className={styles.track} aria-hidden="true">
-                <span className={styles.bar} data-bar data-tone={bar.tone} style={{ width: position(bar.value) }} />
+                <DotField shape={barShape(bar.value, max, bar.tone)} shapeKey={`${bar.key}-${bar.value}-${max}`} cell={6} />
               </div>
               <p className={`${styles.rowValue} num`}>{formatAmount(bar.value)}</p>
               <div className={styles.rowEvidence}>

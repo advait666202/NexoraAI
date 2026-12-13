@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import type { ApiError } from "@/lib/api/errors";
 import type { Stage } from "@/lib/api/types";
 import { STAGE_LABEL } from "@/lib/stages";
@@ -56,7 +57,9 @@ export function StartAnalysis({
             </div>
             <div>
               <dt>Next</dt>
-              <dd>The analysis progress screen is not part of this build yet.</dd>
+              <dd>
+                <Link href="/analysis">Follow the analysis</Link>
+              </dd>
             </div>
           </dl>
         )}

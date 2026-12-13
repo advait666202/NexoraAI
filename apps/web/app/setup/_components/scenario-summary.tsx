@@ -5,7 +5,7 @@ import type { ApiError } from "@/lib/api/errors";
 import type { PlanPreview } from "@/lib/api/provisional";
 import type { Goal } from "@/lib/api/types";
 import { formatAmount, formatProbability } from "@/lib/format";
-import { type GoalFormValues, sameGoal } from "@/lib/goal-form";
+import { type GoalField, type GoalFormValues, sameGoal } from "@/lib/goal-form";
 import styles from "../setup.module.css";
 
 export type PreviewStatus = "idle" | "loading" | "ready" | "error";
@@ -18,6 +18,8 @@ interface ScenarioSummaryProps {
   /** The valid goal on screen now, or null while the form is incomplete. */
   currentGoal: Goal | null;
   onRetry: () => void;
+  /** Sends the person back to the step that asks for this field. */
+  onEdit?: (field: GoalField) => void;
 }
 
 const RISK_LABEL: Record<Goal["risk_comfort"], string> = {
@@ -30,7 +32,7 @@ const RISK_LABEL: Record<Goal["risk_comfort"], string> = {
  * design.md 7.1: a concise summary of the entered scenario, kept visible on desktop, plus
  * the quick preview the API returns. User inputs and model outputs are labelled apart.
  */
-export function ScenarioSummary({ values, preview, status, error, currentGoal, onRetry }: ScenarioSummaryProps) {
+export function ScenarioSummary({ values, preview, status, error, currentGoal, onRetry, onEdit }: ScenarioSummaryProps) {
   const updating = status === "loading" && currentGoal !== null;
 
   return (
@@ -50,14 +52,28 @@ export function ScenarioSummary({ values, preview, status, error, currentGoal, o
           <Tag kind="input">User-provided</Tag>
         </div>
         <dl className={styles.inputList}>
-          <InputRow label="Savings goal" value={values.target_amount} />
-          <InputRow label="Time horizon" value={values.years} suffix="years" />
-          <InputRow label="Current savings" value={values.current_savings} fallback="0" />
-          <InputRow label="Monthly contribution" value={values.monthly_saving} fallback="0" />
+          <InputRow label="Savings goal" value={values.target_amount} field="target_amount" onEdit={onEdit} />
+          <InputRow label="Time horizon" value={values.years} suffix="years" field="years" onEdit={onEdit} />
+          <InputRow
+            label="Current savings"
+            value={values.current_savings}
+            fallback="0"
+            field="current_savings"
+            onEdit={onEdit}
+          />
+          <InputRow
+            label="Monthly contribution"
+            value={values.monthly_saving}
+            fallback="0"
+            field="monthly_saving"
+            onEdit={onEdit}
+          />
           <InputRow
             label="Risk comfort"
             value={values.risk_comfort ? RISK_LABEL[values.risk_comfort] : ""}
             plain
+            field="risk_comfort"
+            onEdit={onEdit}
           />
         </dl>
       </section>
@@ -117,12 +133,16 @@ function InputRow({
   suffix,
   fallback,
   plain = false,
+  field,
+  onEdit,
 }: {
   label: string;
   value: string;
   suffix?: string;
   fallback?: string;
   plain?: boolean;
+  field: GoalField;
+  onEdit?: (field: GoalField) => void;
 }) {
   const shown = value.trim() || fallback || "";
   return (
@@ -137,6 +157,11 @@ function InputRow({
         ) : (
           <span className={styles.pending}>Not entered</span>
         )}
+        {onEdit ? (
+          <button type="button" className={styles.editButton} onClick={() => onEdit(field)}>
+            Edit<span className="visually-hidden"> {label.toLowerCase()}</span>
+          </button>
+        ) : null}
       </dd>
     </div>
   );

@@ -30,8 +30,20 @@ export function ChapterNav({ chapters }: { chapters: Chapter[] }) {
           onToggle: (self) => {
             if (self.isActive) setActive(chapter.id);
           },
+          onLeaveBack: (self) => {
+            if (chapter === chapters[0] && !self.isActive) setActive(chapter.id);
+          },
         });
       });
+      // After every re-measure, mark the chapter under the reading line; above the first
+      // chapter, the first one is current.
+      const sync = () => {
+        const index = triggers.findIndex((trigger) => trigger.isActive);
+        if (index >= 0) setActive(chapters[index].id);
+        else if (triggers[0] && window.scrollY < triggers[0].start) setActive(chapters[0].id);
+      };
+      ScrollTrigger.addEventListener("refresh", sync);
+
       // Chapters grow when data arrives; re-measure so the reading line stays true.
       const container = document.getElementById(chapters[0]?.id ?? "")?.parentElement;
       let frame = 0;
@@ -43,6 +55,7 @@ export function ChapterNav({ chapters }: { chapters: Chapter[] }) {
       return () => {
         cancelAnimationFrame(frame);
         observer.disconnect();
+        ScrollTrigger.removeEventListener("refresh", sync);
         triggers.forEach((trigger) => trigger.kill());
       };
     },

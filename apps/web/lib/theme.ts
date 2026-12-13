@@ -7,7 +7,7 @@ export type Theme = "light" | "dark";
 import { THEME_STORAGE_KEY } from "./theme-boot";
 
 function readTheme(): Theme {
-  return document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
 }
 
 function subscribe(onChange: () => void) {
@@ -16,14 +16,14 @@ function subscribe(onChange: () => void) {
   return () => observer.disconnect();
 }
 
-/** The current theme, kept in sync with <html data-theme>. Dark on the server (the default). */
+/** The current theme, kept in sync with <html data-theme>. Light on the server (the default). */
 export function useTheme(): Theme {
-  return useSyncExternalStore(subscribe, readTheme, () => "dark");
+  return useSyncExternalStore(subscribe, readTheme, () => "light");
 }
 
 export function setTheme(theme: Theme) {
   const root = document.documentElement;
-  if (theme === "light") root.dataset.theme = "light";
+  if (theme === "dark") root.dataset.theme = "dark";
   else delete root.dataset.theme;
   try {
     localStorage.setItem(THEME_STORAGE_KEY, theme);

@@ -2,11 +2,24 @@
 
 The design source of truth is Zedan's specification, kept in this folder as [`docs/design-spec.md`](docs/design-spec.md). This file only records how the specification is implemented and where the implementation has to deviate. When the two disagree, the specification wins; raise the conflict with Zedan.
 
-## Design 2.0 (current): dark spatial instrument, neon as state
+## Interactive direction (current)
+
+Zedan asked for the whole site to work like datavendor.ai, with Nexora's own concepts, and to follow the agent workflow file. The research and the rules are in [`docs/interactive-direction.md`](docs/interactive-direction.md). In the code:
+
+- **Light is the default again** (ground `#F7F6F3`, white planes, near-black ink, violet `#5B3FC4` accent). The 2.0 dark palette is kept as the opt-in dark theme, stored under `nexora-theme`.
+- **App shell:** a white top header with the wordmark, destinations, mock badge and theme toggle; a footer with the four guardrails and the disclaimer. The 2.0 left rail is retired.
+- **Dot language:** `components/dots/` draws every illustration as a halftone of Nexora's own subjects (`shapes.ts`). Dots assemble once when they come into view; Home's hero drifts slowly and has a pause button; reduced motion shows them assembled and still.
+- **Home (`/`):** hero, statement, the nine-step workflow sequence, the seven agents, two choice cards, FAQ and a closing call to action.
+- **Setup:** the estimator pattern. Back, a progress bar and Exit; one question per step; quick picks and option cards; a review step with the inputs, the quick preview with evidence, the planning assumptions and Start analysis.
+- **Analysis (`/analysis`):** the nine workflow steps (`lib/workflow.ts`), the orchestrator and seven agent cards with their output contracts, and which parts of the shared state are filled. Status comes only from `GET /runs/{run_id}`; the step a stage belongs to is the frontend's mapping until A4 lands.
+- **Dashboard:** the outcome bars are drawn as dots, to scale on the same axis, beside the exact figures in text. The other chapters keep their structure on the new tokens.
+- **Not copied** from the reference: its colours, yellow mark, illustrations, copy or code.
+
+## Design 2.0 (previous): dark spatial instrument, neon as state
 
 `docs/design-spec.md` is now revision 2.0. What changed in the code:
 
-- **Dark is the default.** The tokens in `app/globals.css` follow 2.0 section 3.1: an obsidian canvas `#080B12`, planes `surface-1` to `surface-3` plus `surface-inset`, and off-white ink `#F1F4F8` for every figure. The top-bar toggle now turns on an opt-in **light** theme (the 1.0 warm-paper palette), stored under the same `nexora-theme` key.
+- **Dark was the default** (now the opt-in theme). The tokens in `app/globals.css` follow 2.0 section 3.1: an obsidian canvas `#080B12`, planes `surface-1` to `surface-3` plus `surface-inset`, and off-white ink `#F1F4F8` for every figure. The top-bar toggle now turns on an opt-in **light** theme (the 1.0 warm-paper palette), stored under the same `nexora-theme` key.
 - **Neon is a state language** (3.2):
   - violet marks selection, focus, the current destination and the primary action's edge;
   - cyan marks a path while it draws or is being traced, then stops;

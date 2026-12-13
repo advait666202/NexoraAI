@@ -77,6 +77,30 @@ async function respond<T>(make: () => T, opts: { signal?: AbortSignal; post?: bo
 
 /** Runs started in this browser tab. Kept in memory only; nothing is written to storage. */
 const runs = new Map<string, RunState>();
+const startedAt = new Map<string, number>();
+
+/**
+ * MOCK ONLY: the stage a mock run reports, by seconds since it started. It walks the
+ * documented Stage order and stops at human review, where a real run pauses. It fills no
+ * agent outputs: those arrive only from the real API.
+ */
+const MOCK_SCHEDULE: [number, RunState["stage"]][] = [
+  [0, "queued"],
+  [2, "profiling"],
+  [5, "research"],
+  [10, "quality_gate"],
+  [12, "risk"],
+  [15, "portfolio"],
+  [18, "critic"],
+  [22, "awaiting_approval"],
+];
+
+function mockStage(runId: string): RunState["stage"] {
+  const elapsed = (Date.now() - (startedAt.get(runId) ?? Date.now())) / 1000;
+  let stage: RunState["stage"] = "queued";
+  for (const [at, next] of MOCK_SCHEDULE) if (elapsed >= at) stage = next;
+  return stage;
+}
 
 function newRunId(): string {
   return typeof crypto !== "undefined" && "randomUUID" in crypto
@@ -103,6 +127,7 @@ export const mockApi: NexoraApi = {
     respond<StartRunResponse>(
       () => {
         const run_id = newRunId();
+        startedAt.set(run_id, Date.now());
         runs.set(run_id, {
           run_id,
           stage: "queued",
@@ -130,7 +155,7 @@ export const mockApi: NexoraApi = {
       () => {
         const run = runs.get(runId);
         if (!run) throw new ApiError("not_found", 404);
-        return run;
+        return { ...run, stage: mockStage(runId) };
       },
       { signal },
     ),

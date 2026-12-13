@@ -6,6 +6,39 @@ Viewports: laptop 1440 × 900 and phone 390 × 844, plus spot checks at 320, 768
 
 ---
 
+## Step 5: Interactive direction and the agent workflow (`b/ui-interactive`), 2026-12-13
+
+What changed: the site follows the interactive direction (`docs/interactive-direction.md`), modelled on the patterns of datavendor.ai and built on the agent workflow file. Light is the default again and dark is opt-in. New: a Home page, a top-header app shell, a halftone dot engine, Setup as a five-step wizard, an Analysis screen that follows the run through the nine workflow steps, and dot bars on the Dashboard outcome.
+
+Run as: `npm run lint` clean; `npx tsc --noEmit` clean; mock-mode production build (`NEXT_PUBLIC_USE_MOCKS=1`) served on port 3000; playwright-cli in headless Chromium.
+
+| Check | Result |
+|---|---|
+| Setup, empty goal | Pass: Continue shows "Enter the amount you want to reach." and keeps focus on the field |
+| Setup, step change | Pass: focus moves to the new question (`h1`); Enter submits the step |
+| Setup, horizon quick pick | Pass: "20 years" fills the field with `20` and shows as pressed |
+| Setup, Back | Pass: values are kept (monthly contribution still `2,500`) |
+| Setup, review | Pass: the API figures 1,718,891 / 951,708 / 36% / 2,648 and the assumptions 8.0% / 3.0% / 15.0% are shown as returned |
+| Setup, Edit link | Pass: "Edit time horizon" returns to the horizon question |
+| Start analysis | Pass: shows status Queued and the run ID from the API, with "Follow the analysis" |
+| Analysis, live stages | Pass: Step 2 (Investor profiling) at 2.5s, Step 3 (Parallel research) at 8.5s with three research agents running, Step 8 (Your review) after 22s |
+| Analysis, step track | Pass: steps 1 to 7 finished, step 8 waiting, step 9 pending; "Your review is next" panel shown |
+| Analysis, no run | Pass: empty state "No analysis is running." with a link to Setup |
+| Dashboard | Pass: goal statement "A goal of 1,000,000 AED in 20 years"; figures as returned; dot bars to scale on the shared axis |
+| Dashboard chapter rail | Pass: "Outcome against the goal" is current at the top of the page (was previously none) |
+| Home controls | Pass: hero Pause sets `aria-pressed="true"`; the walkthrough pauses; the FAQ opens from the keyboard |
+| Dark theme | Pass: canvas `rgb(8, 11, 18)`; dots turn light; switching back restores light |
+| Reduced motion | Pass: no walkthrough control and no auto-advancing step; dots appear assembled |
+| Keyboard order | Pass: skip link, wordmark, Setup, Dashboard, Analysis, theme toggle, Exit, then the first field |
+| Overflow | Pass: none on `/`, `/setup`, `/analysis` and `/dashboard` at 1440, 1024, 768 and 390 |
+| Console | No errors |
+
+Not tested: Firefox and Safari, screen readers, frame rate of the dot fields on real hardware, the Vercel preview, and a real API (the mock advances stages on a timer and returns no agent outputs).
+
+Screenshots: `i-home-1440.png`, `i-home-steps.png`, `i-home-dark.png`, `i-home-390.png`, `i-setup-step1.png`, `i-setup-step4.png`, `i-setup-review.png`, `i-setup-390.png`, `i-analysis-early.png`, `i-analysis-research.png`, `i-analysis-review.png`, `i-dashboard-1440.png`, `i-dashboard-full.png`.
+
+---
+
 ## Step 4: Design 2.0, dark spatial with neon state signals (`b/ui-dark-spatial`), 2026-12-13
 
 What changed: dark-first tokens from design-spec 2.0, the neon state language, role tokens, top rims, the 3D map's cyan draw and trace, and the theme toggle inverted (dark default, light opt-in). Run as: `npm run lint` clean; mock-mode production build on port 3000; playwright-cli.

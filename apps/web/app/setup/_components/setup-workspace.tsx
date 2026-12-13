@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { DotField } from "@/components/dots/dot-field";
+import { goalTarget, horizonSteps, positionBlocks, riskBands, stageIcons } from "@/components/dots/shapes";
 import { api, isAbort } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/errors";
-import { usePlan } from "@/lib/plan-context";
 import type { PlanPreview } from "@/lib/api/provisional";
 import {
   EMPTY_GOAL_FORM,
@@ -12,12 +14,13 @@ import {
   type GoalFormValues,
   validateGoal,
 } from "@/lib/goal-form";
-import { GoalForm } from "./goal-form";
+import { usePlan } from "@/lib/plan-context";
 import { ScenarioSummary, type PreviewStatus } from "./scenario-summary";
 import { StartAnalysis, type RunRequest } from "./start-analysis";
+import { Assumptions, GoalStep, HorizonStep, PositionStep, RiskStep } from "./wizard-steps";
 import styles from "../setup.module.css";
 
-/** Wait this long after the last keystroke before asking for a new preview. */
+/** Wait this long after the last change before asking for a new preview. */
 const PREVIEW_DEBOUNCE_MS = 450;
 
 const FIELD_ORDER: GoalField[] = [
@@ -29,6 +32,16 @@ const FIELD_ORDER: GoalField[] = [
   "exclusions",
 ];
 
+/** One question per step (the estimator pattern), then a review step. */
+const STEPS: { question: string; fields: GoalField[] }[] = [
+  { question: "What is your savings goal?", fields: ["target_amount"] },
+  { question: "How many years can you invest?", fields: ["years"] },
+  { question: "Where are you today?", fields: ["current_savings", "monthly_saving"] },
+  { question: "How much rise and fall can you accept?", fields: ["risk_comfort", "exclusions"] },
+  { question: "Review your plan", fields: FIELD_ORDER },
+];
+const REVIEW = STEPS.length - 1;
+
 function toServerErrors(error: unknown): GoalErrors {
   if (!(error instanceof ApiError)) return {};
   const known = new Set<string>(FIELD_ORDER);
@@ -37,10 +50,14 @@ function toServerErrors(error: unknown): GoalErrors {
   ) as GoalErrors;
 }
 
+/**
+ * Setup as a focused wizard (interactive direction 2.3, design-spec 7.1). Validation checks
+ * shape only; every figure on the review step comes from POST /plan/preview.
+ */
 export function SetupWorkspace() {
+  const [step, setStep] = useState(0);
   const [values, setValues] = useState<GoalFormValues>(EMPTY_GOAL_FORM);
   const [touched, setTouched] = useState<Partial<Record<GoalField, boolean>>>({});
-  const [submitAttempted, setSubmitAttempted] = useState(false);
   const [serverErrors, setServerErrors] = useState<GoalErrors>({});
 
   const [preview, setPreview] = useState<PlanPreview | null>(null);
@@ -50,8 +67,10 @@ export function SetupWorkspace() {
 
   const [run, setRun] = useState<RunRequest>({ state: "idle" });
   const formRef = useRef<HTMLFormElement>(null);
-  const { setGoal: setPlanGoal, setRunId: setPlanRunId } = usePlan();
+  const questionRef = useRef<HTMLHeadingElement>(null);
+  const firstRender = useRef(true);
   const retryNow = useRef(false);
+  const { setGoal: setPlanGoal, setRunId: setPlanRunId } = usePlan();
 
   function retryPreview() {
     retryNow.current = true;
@@ -62,12 +81,11 @@ export function SetupWorkspace() {
   const { goal, errors } = useMemo(() => validateGoal(values), [values]);
   const goalKey = goal ? JSON.stringify(goal) : null;
 
-  // Live preview: debounce, cancel anything in flight, never let an old answer win.
+  // Live preview once the goal is complete: debounce, cancel in flight, newest answer wins.
   useEffect(() => {
     if (!goalKey) return;
     const goalForRequest = JSON.parse(goalKey);
     const controller = new AbortController();
-    // An explicit "Try again" answers at once; typing waits for a pause.
     const delay = retryNow.current ? 0 : PREVIEW_DEBOUNCE_MS;
     retryNow.current = false;
     const timer = setTimeout(() => {
@@ -94,6 +112,15 @@ export function SetupWorkspace() {
     };
   }, [goalKey, retryCount, setPlanGoal]);
 
+  // Move focus to the new question so keyboard and screen-reader users land on it.
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    questionRef.current?.focus();
+  }, [step]);
+
   function update(field: GoalField, value: string) {
     setValues((current) => ({ ...current, [field]: value }));
     setServerErrors((current) => {
@@ -107,21 +134,34 @@ export function SetupWorkspace() {
 
   const visibleErrors: GoalErrors = {};
   for (const field of FIELD_ORDER) {
-    const message = serverErrors[field] ?? ((touched[field] || submitAttempted) && errors[field]);
+    const message = serverErrors[field] ?? (touched[field] && errors[field]);
     if (message) visibleErrors[field] = message;
   }
 
+  function focusFirstError(fields: GoalField[]) {
+    const first = fields.find((field) => errors[field] || serverErrors[field]);
+    if (first) formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+    return Boolean(first);
+  }
+
+  function next() {
+    const fields = STEPS[step].fields;
+    setTouched((current) => ({ ...current, ...Object.fromEntries(fields.map((f) => [f, true])) }));
+    if (focusFirstError(fields)) return;
+    setStep((current) => Math.min(REVIEW, current + 1));
+  }
+
   async function startAnalysis() {
-    setSubmitAttempted(true);
+    setTouched(Object.fromEntries(FIELD_ORDER.map((f) => [f, true])));
     if (!goal) {
-      const first = FIELD_ORDER.find((field) => errors[field]);
-      if (first) formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+      const first = STEPS.findIndex((s, i) => i < REVIEW && s.fields.some((f) => errors[f]));
+      if (first >= 0) setStep(first);
       return;
     }
     setRun({ state: "submitting" });
     try {
       const result = await api.startRun(goal);
-      // design.md 7.1: show the state the API returns, never an assumed one.
+      // design-spec 7.1: show the state the API returns, never an assumed one.
       const stage = await api
         .getRun(result.run_id)
         .then((state) => state.stage)
@@ -136,34 +176,98 @@ export function SetupWorkspace() {
     }
   }
 
+  const fieldProps = {
+    values,
+    errors: visibleErrors,
+    onChange: update,
+    onBlur: (field: GoalField) => setTouched((current) => ({ ...current, [field]: true })),
+  };
+
+  const shapes = [goalTarget, horizonSteps, positionBlocks, riskBands(values.risk_comfort), stageIcons.portfolio];
+  const shapeKeys = ["goal", "horizon", "position", `risk-${values.risk_comfort || "none"}`, "review"];
+
   return (
-    <div className={styles.workspace}>
-      <div className={styles.formArea}>
-        <GoalForm
-          ref={formRef}
-          values={values}
-          errors={visibleErrors}
-          assumptions={preview?.assumptions ?? null}
-          onChange={update}
-          onBlur={(field) => setTouched((current) => ({ ...current, [field]: true }))}
-          onSubmit={startAnalysis}
-        />
+    <div className={styles.wizard}>
+      <div className={styles.wizardBar}>
+        <button
+          type="button"
+          className={styles.textButton}
+          onClick={() => setStep((current) => Math.max(0, current - 1))}
+          disabled={step === 0}
+        >
+          <span aria-hidden="true">←</span> Back
+        </button>
+        <div
+          className={styles.progress}
+          role="progressbar"
+          aria-label="Setup progress"
+          aria-valuemin={1}
+          aria-valuemax={STEPS.length}
+          aria-valuenow={step + 1}
+          aria-valuetext={`Step ${step + 1} of ${STEPS.length}`}
+        >
+          <span style={{ transform: `scaleX(${(step + 1) / STEPS.length})` }} />
+        </div>
+        <Link href="/" className={styles.textButton}>
+          <span aria-hidden="true">×</span> Exit
+        </Link>
       </div>
 
-      <aside className={styles.summaryArea} aria-labelledby="summary-heading">
-        <ScenarioSummary
-          values={values}
-          preview={preview}
-          status={previewStatus}
-          error={previewError}
-          currentGoal={goal}
-          onRetry={retryPreview}
-        />
-      </aside>
+      <form
+        id="goal-form"
+        ref={formRef}
+        className={styles.wizardForm}
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (step < REVIEW) next();
+          else void startAnalysis();
+        }}
+      >
+        <div key={step} className={styles.stepBody}>
+          <div className={styles.stepVisual}>
+            <DotField shape={shapes[step]} shapeKey={shapeKeys[step]} cell={8} />
+          </div>
+          <p className={styles.stepLabel}>
+            Set up your goal <span className="num">{step + 1}/{STEPS.length}</span>
+          </p>
+          <h1 ref={questionRef} tabIndex={-1} className={styles.question}>
+            {STEPS[step].question}
+          </h1>
 
-      <div className={styles.actionArea}>
-        <StartAnalysis formId="goal-form" run={run} canStart={goal !== null} />
-      </div>
+          {step === 0 ? <GoalStep {...fieldProps} /> : null}
+          {step === 1 ? <HorizonStep {...fieldProps} /> : null}
+          {step === 2 ? <PositionStep {...fieldProps} /> : null}
+          {step === 3 ? <RiskStep {...fieldProps} /> : null}
+
+          {step < REVIEW ? (
+            <div className={styles.stepActions}>
+              <button type="submit" className={styles.primaryButton}>
+                Continue <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          ) : (
+            <div className={styles.review}>
+              <ScenarioSummary
+                values={values}
+                preview={preview}
+                status={previewStatus}
+                error={previewError}
+                currentGoal={goal}
+                onRetry={retryPreview}
+                onEdit={(field) => setStep(STEPS.findIndex((s, i) => i < REVIEW && s.fields.includes(field)))}
+              />
+              <Assumptions assumptions={preview?.assumptions ?? null} />
+              <StartAnalysis formId="goal-form" run={run} canStart={goal !== null} />
+            </div>
+          )}
+        </div>
+      </form>
+
+      <p className={styles.wizardNote}>
+        <strong>Note:</strong> The preview is a quick calculation by the Nexora engine. Starting the
+        analysis never invests or trades.
+      </p>
     </div>
   );
 }
