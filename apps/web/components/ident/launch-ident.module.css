@@ -1,0 +1,166 @@
+/*
+ * The launch introduction. Always dark, whatever the theme: the film's stage is the dark
+ * canvas (#080b12), so the letterbox around the video is the same colour and invisible.
+ */
+.dialog {
+  --ident-stage: #080b12;
+  --ident-ink: #eef1f6;
+  --ident-muted: #aab3c4;
+  --ident-edge: rgb(238 241 246 / 24%);
+  --ident-edge-strong: rgb(238 241 246 / 50%);
+  --ident-lavender: #b9a2ff;
+
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  color: var(--ident-ink);
+  background: var(--ident-stage);
+  opacity: 1;
+  transition: opacity var(--motion-standard) var(--ease-standard);
+}
+
+@starting-style {
+  .dialog[open] {
+    opacity: 0;
+  }
+}
+
+.dialog::backdrop {
+  background: var(--ident-stage);
+}
+
+.dialog[data-leaving] {
+  opacity: 0;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.media {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: var(--ident-stage);
+}
+
+.media[hidden] {
+  display: none;
+}
+
+.bar {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-sm) var(--space-lg);
+  padding: var(--space-lg) clamp(var(--space-md), 4vw, var(--space-xl));
+  padding-bottom: max(var(--space-lg), env(safe-area-inset-bottom));
+}
+
+.text {
+  display: grid;
+  gap: var(--space-xs);
+  max-width: 38rem;
+}
+
+.text p {
+  margin: 0;
+}
+
+.description {
+  font-size: var(--type-body);
+  line-height: 1.5;
+  color: var(--ident-muted);
+}
+
+.caption {
+  justify-self: start;
+  padding: var(--space-2xs) var(--space-xs);
+  font-size: var(--type-body-lg);
+  line-height: 1.4;
+  color: var(--ident-ink);
+  background: rgb(8 11 18 / 82%);
+  border-radius: var(--radius-control);
+}
+
+.notice {
+  font-size: var(--type-body);
+  font-weight: 550;
+  color: var(--ident-ink);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-inline-start: auto;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-height: 2.75rem;
+  padding: 0 var(--space-md);
+  font: inherit;
+  font-size: var(--type-body);
+  font-weight: 550;
+  color: var(--ident-ink);
+  background: rgb(8 11 18 / 72%);
+  border: 1px solid var(--ident-edge);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: border-color var(--motion-fast) var(--ease-standard);
+}
+
+.button:hover {
+  border-color: var(--ident-edge-strong);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--ident-lavender);
+  outline-offset: 2px;
+}
+
+.button[aria-pressed="true"] {
+  border-color: var(--ident-lavender);
+}
+
+.primary {
+  color: var(--ident-stage);
+  background: var(--ident-ink);
+  border-color: var(--ident-ink);
+}
+
+.primary:hover {
+  border-color: var(--ident-lavender);
+}
+
+.icon {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog,
+  .button {
+    transition: none;
+  }
+}

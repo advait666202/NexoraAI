@@ -269,6 +269,12 @@
   gap: var(--space-sm);
 }
 
+.footerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
 .motionToggle {
   min-height: 2.25rem;
   padding: 0 var(--space-sm);

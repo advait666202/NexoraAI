@@ -116,3 +116,12 @@ An opt-in dark theme (the toggle in the top bar) overrides the colour tokens und
 ## Brand mark
 
 Spec section 9 describes an original N monogram, but no approved mark file exists yet. The shell shows the wordmark as text and the favicon is intentionally empty.
+
+## Launch introduction (9)
+
+The film's sources are in `ident/` (see its README); the player is `components/ident/`.
+
+- **Wordmark only.** It ends on the NEXORA AI wordmark in Geist, with no invented mark. When a mark is approved, it goes into the last scene and the film is rendered again.
+- **Stage and colour.** The stage is the dark canvas `#080b12`. The player is always dark, whatever the theme, so the letterbox is the same colour as the film. Cyan traces convergence and lavender marks the locked edge, as in the dark theme.
+- **Once per page load.** It plays on the first load of the home page only, muted. Keeping "seen" across reloads needs approval (9.5), so for now a reload of the home page replays it.
+- **Captions.** The page draws them, not the video, so they stay readable on a phone, where the film is only a band across the middle of the screen.
