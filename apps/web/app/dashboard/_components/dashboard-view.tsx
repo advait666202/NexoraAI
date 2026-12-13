@@ -12,11 +12,13 @@ import { GoalMismatch } from "./goal-mismatch";
 import { OptionsChapter } from "./options-chapter";
 import { OutcomeChapter } from "./outcome-chapter";
 import { ProvenanceChapter } from "./provenance-chapter";
+import { WhatIfChapter } from "./what-if-chapter";
 import { useDashboardData } from "./use-dashboard-data";
 import styles from "../dashboard.module.css";
 
 const CHAPTERS: Chapter[] = [
   { id: "outcome", label: "Outcome against the goal" },
+  { id: "what-if", label: "Try a change" },
   { id: "build", label: "How the estimate is built" },
   { id: "options", label: "Plan options" },
   { id: "assumptions", label: "Assumptions and freshness" },
@@ -92,6 +94,8 @@ export function DashboardView() {
             />
           ) : null}
           <OutcomeChapter id="outcome" goal={goal} preview={data.preview} onRetry={data.retry} />
+          {/* Keyed on the goal: using a change as the plan starts the explorer from it. */}
+          <WhatIfChapter key={JSON.stringify(goal)} id="what-if" goal={goal} base={data.preview.data} />
           <ProvenanceChapter id="build" goal={goal} preview={data.preview.data} figuresFor={figuresFor} />
           <OptionsChapter id="options" runId={data.runId} run={data.run} onRetry={data.retry} />
           <AssumptionsChapter id="assumptions" preview={data.preview} run={data.run.data} goal={goal} />

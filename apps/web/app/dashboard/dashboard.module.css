@@ -1047,3 +1047,219 @@
   line-height: 1.5;
   color: var(--ink-secondary);
 }
+
+
+/* Try a change: controls on the left, the engine's answer beside your plan on the right. */
+.whatIfLead {
+  max-width: 62ch;
+  font-size: var(--type-body);
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+
+.whatIf {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--space-xl);
+  align-items: start;
+  padding: var(--space-lg);
+  background: var(--surface-2);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-panel);
+}
+
+.whatIfControls,
+.whatIfResults {
+  display: grid;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+.control {
+  display: grid;
+  gap: var(--space-2xs);
+  padding-left: var(--space-sm);
+  border-left: 2px solid transparent;
+  transition: border-color var(--motion-standard) var(--ease-standard);
+}
+
+.control[data-changed] {
+  border-left-color: var(--accent);
+}
+
+.controlHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.controlLabel {
+  font-size: var(--type-body);
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.controlNumber {
+  width: 9rem;
+  min-height: 2.25rem;
+  padding: 0 var(--space-xs);
+  font: inherit;
+  font-size: var(--type-body);
+  text-align: right;
+  color: var(--ink-primary);
+  background: var(--surface-1);
+  border: 1px solid var(--control-edge);
+  border-radius: var(--radius-control);
+}
+
+.controlOwn {
+  font-size: var(--type-label);
+  color: var(--ink-secondary);
+}
+
+/* The slider: a filled track up to the thumb, a large thumb with a visible edge. */
+.range {
+  --fill: 50%;
+  width: 100%;
+  height: 1.75rem;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  cursor: pointer;
+}
+
+.range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--accent) var(--fill), var(--rule-strong) var(--fill));
+}
+
+.range::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--accent) var(--fill), var(--rule-strong) var(--fill));
+}
+
+.range::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: -7px;
+  border-radius: 50%;
+  background: var(--surface-1);
+  border: 2px solid var(--ink-primary);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  transition: transform var(--motion-fast) var(--ease-emphasis);
+}
+
+.range::-moz-range-thumb {
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  background: var(--surface-1);
+  border: 2px solid var(--ink-primary);
+}
+
+.range:active::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+
+.range:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 4px;
+  border-radius: 999px;
+}
+
+.compareTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--type-body);
+}
+
+.compareTable th,
+.compareTable td {
+  position: relative;
+  padding: var(--space-sm) var(--space-xs);
+  border-bottom: 1px solid var(--rule);
+  text-align: right;
+  vertical-align: top;
+}
+
+.compareTable thead th {
+  font-size: var(--type-label);
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.compareTable tbody th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--ink-body);
+}
+
+.compareTable td {
+  font-size: var(--type-body-lg);
+  font-weight: 600;
+  color: var(--ink-primary);
+  white-space: nowrap;
+}
+
+.compareTable td[data-next] {
+  color: var(--accent);
+}
+
+/* Probability bars, drawn to scale from the engine's figure; they glide as answers arrive. */
+.compareBar {
+  display: block;
+  height: 4px;
+  margin-top: var(--space-2xs);
+  border-radius: 2px;
+  background: var(--ink-primary);
+  transform-origin: 100% 50%;
+  transition: transform var(--motion-chapter) var(--ease-chapter);
+}
+
+.compareBarNext {
+  background: var(--accent);
+}
+
+.whatIfStatus {
+  min-height: 1.5em;
+  font-size: var(--type-label);
+  color: var(--ink-secondary);
+}
+
+.whatIfActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.whatIfNote {
+  font-size: var(--type-label);
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+@media (max-width: 59.9375rem) {
+  .whatIf {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .control,
+  .compareBar,
+  .range::-webkit-slider-thumb {
+    transition: none;
+  }
+}
+
+.pending {
+  font-size: var(--type-label);
+  font-weight: 500;
+  color: var(--ink-secondary);
+}
