@@ -248,15 +248,14 @@ export const mockApi: NexoraApi = {
       throw new ApiError("conflict", 409, [], "The run's validation has not passed, so it cannot be decided.");
     }, { signal, post: true }),
 
+  // Mock runs stop at review with no agent outputs, so like the API they never have a report
+  // (409) and their evidence list is empty.
   getReport: (_runId, signal) =>
     respond<never>(() => {
-      throw new ApiError("not_found", 404);
+      throw new ApiError("conflict", 409, [], "The report is ready once the run is approved (stage 'awaiting_approval').");
     }, { signal }),
 
-  getEvidence: (_runId, signal) =>
-    respond<Evidence[]>(() => {
-      throw new ApiError("not_found", 404);
-    }, { signal }),
+  getEvidence: (_runId, signal) => respond<Evidence[]>(() => [], { signal }),
 
   sendAssistantMessage: async (body, options = {}) => {
     options.onProgress?.({ stage: "routing" });

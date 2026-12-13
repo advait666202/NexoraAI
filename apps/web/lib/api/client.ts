@@ -20,6 +20,7 @@ import type {
   Goal,
   Health,
   PlanPreview,
+  RunReport,
   RunState,
 } from "./types";
 
@@ -43,7 +44,7 @@ export interface NexoraApi {
   /** Returns the run after the decision (docs/api-examples.md, "Agent runs"). */
   postDecision(runId: string, body: DecisionRequest, signal?: AbortSignal): Promise<RunState>;
   /** The report has no documented shape yet (PART_A_HANDOFF.md, request A5). */
-  getReport(runId: string, signal?: AbortSignal): Promise<unknown>;
+  getReport(runId: string, signal?: AbortSignal): Promise<RunReport>;
   getEvidence(runId: string, signal?: AbortSignal): Promise<Evidence[]>;
   /** Advisor chat. Streams progress (SSE) when the server supports it, else plain JSON. */
   sendAssistantMessage(body: AssistantRequest, options?: AssistantCallOptions): Promise<AssistantReply>;
@@ -192,7 +193,7 @@ const httpApi: NexoraApi = {
   getRun: (runId, signal) => request<RunState>("GET", `/runs/${encode(runId)}`, { signal }),
   postDecision: (runId, body, signal) =>
     request<RunState>("POST", `/runs/${encode(runId)}/decision`, { body, signal }),
-  getReport: (runId, signal) => request<unknown>("GET", `/runs/${encode(runId)}/report`, { signal }),
+  getReport: (runId, signal) => request<RunReport>("GET", `/runs/${encode(runId)}/report`, { signal }),
   getEvidence: (runId, signal) =>
     request<Evidence[]>("GET", `/runs/${encode(runId)}/evidence`, { signal }),
   sendAssistantMessage,

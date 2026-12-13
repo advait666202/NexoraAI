@@ -12,7 +12,7 @@ export const DESTINATIONS: Destination[] = [
   { label: "Setup", href: "/setup", available: true },
   { label: "Dashboard", href: "/dashboard", available: true },
   { label: "Analysis", href: "/analysis", available: true },
-  { label: "Evidence", href: "/evidence", available: false },
+  { label: "Evidence", href: "/evidence", available: true },
   { label: "Review", href: "/review", available: true },
-  { label: "Report", href: "/report", available: false },
+  { label: "Report", href: "/report", available: true },
 ];

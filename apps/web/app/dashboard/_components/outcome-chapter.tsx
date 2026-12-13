@@ -40,10 +40,23 @@ function barShape(value: number, max: number, tone: string): DotShape {
   };
 }
 
-/** Round the axis up to the next half million so the goal and both values sit inside it. */
-function axisMax(values: number[]): number {
-  const step = 500_000;
-  return Math.max(step, Math.ceil(Math.max(...values) / step) * step);
+/** Round tick steps, smallest first. */
+const TICK_STEPS = [
+  50_000, 100_000, 250_000, 500_000, 1_000_000, 2_000_000, 2_500_000, 5_000_000, 10_000_000, 20_000_000,
+  25_000_000, 50_000_000, 100_000_000,
+];
+const MAX_INTERVALS = 4;
+
+/**
+ * The axis: the smallest round step that covers the goal and both values in at most four
+ * intervals, so the tick labels never collide. Drawing geometry only; no figure is derived.
+ */
+function axisScale(values: number[]): { max: number; step: number } {
+  const top = Math.max(...values, 1);
+  const step =
+    TICK_STEPS.find((candidate) => Math.ceil(top / candidate) <= MAX_INTERVALS) ??
+    Math.ceil(top / MAX_INTERVALS / 100_000_000) * 100_000_000;
+  return { max: Math.max(step, Math.ceil(top / step) * step), step };
 }
 
 /**
@@ -161,9 +174,9 @@ function OutcomeFigures({
   const ownGoal = figuresFor === "your-goal";
   const noun = GOAL_NOUN[figuresFor];
   const target = data.goal.target_amount;
-  const max = axisMax([target, data.future_value, data.real_value]);
+  const { max, step } = axisScale([target, data.future_value, data.real_value]);
   const position = (value: number) => `${(value / max) * 100}%`;
-  const ticks = Array.from({ length: max / 500_000 + 1 }, (_, index) => index * 500_000);
+  const ticks = Array.from({ length: Math.round(max / step) + 1 }, (_, index) => index * step);
 
   const bars = [
     {
@@ -199,6 +212,13 @@ function OutcomeFigures({
           Estimated value at year {data.goal.years} against {noun}
         </figcaption>
 
+        <p className={styles.goalLegend}>
+          <span className={styles.goalLegendMark} aria-hidden="true" />
+          <span className="num">
+            {GOAL_NAME[figuresFor]} {formatAmount(target)}
+          </span>
+        </p>
+
         <div className={styles.instrumentBody}>
           {bars.map((bar) => (
             <div key={bar.key} className={styles.instrumentRow}>
@@ -207,6 +227,8 @@ function OutcomeFigures({
                 <span className={styles.rowNote}>{bar.note}</span>
               </div>
               <div className={styles.track} aria-hidden="true">
+                {/* Narrow screens: the bars stack, so each track carries its own goal line. */}
+                <span className={styles.trackGoal} style={{ left: position(target) }} />
                 <DotField
                   shape={barShape(bar.value, max, bar.tone)}
                   shapeKey={`${bar.key}-${bar.value}-${max}`}

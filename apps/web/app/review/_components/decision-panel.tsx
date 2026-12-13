@@ -87,6 +87,9 @@ export function DecisionPanel({ run, onDecided }: { run: RunState; onDecided: (r
         {run.approval.note ? <blockquote className={styles.noteQuote}>{run.approval.note}</blockquote> : null}
         <p className={styles.muted}>The final report is written. Nothing was invested or traded.</p>
         <div className={styles.decisionLinks}>
+          <Link href="/report" className={styles.primaryLink}>
+            Read the report <span aria-hidden="true">→</span>
+          </Link>
           <Link href="/dashboard" className={styles.secondaryLink}>
             Open the plan
           </Link>

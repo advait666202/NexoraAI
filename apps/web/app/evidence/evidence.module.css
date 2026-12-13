@@ -1,0 +1,110 @@
+/* Evidence: every record of the run, grouped by source. Shares layout with review.module.css. */
+
+.filter {
+  display: grid;
+  gap: 4px;
+  max-width: 32rem;
+}
+
+.input {
+  min-height: 2.75rem;
+  padding: 0 var(--space-sm);
+  font: inherit;
+  font-size: var(--type-body);
+  color: var(--ink-primary);
+  background: var(--surface-1);
+  border: 1px solid var(--control-edge);
+  border-radius: var(--radius-control);
+}
+
+.button {
+  min-height: 2.75rem;
+  padding: 0 var(--space-md);
+  border-radius: var(--radius-control);
+  font-size: var(--type-body);
+  font-weight: 550;
+  color: var(--ink-primary);
+  background: var(--secondary-bg);
+  border: 1px solid var(--control-edge);
+  cursor: pointer;
+}
+
+.groups {
+  display: grid;
+  gap: var(--space-lg);
+  max-width: 62rem;
+}
+
+.groupTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--type-h3);
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.groupCount {
+  min-width: 1.5rem;
+  padding: 0 0.4rem;
+  font-size: var(--type-label);
+  text-align: center;
+  color: var(--ink-secondary);
+  background: var(--surface-inset);
+  border-radius: 999px;
+}
+
+.records {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.record {
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-md);
+  background: var(--surface-2);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-control);
+  transition: border-color var(--motion-fast) var(--ease-standard);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .record:hover {
+    border-color: var(--rule-strong);
+  }
+}
+
+.claim {
+  font-size: var(--type-body-lg);
+  line-height: 1.5;
+  color: var(--ink-primary);
+}
+
+.recordMeta {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+  gap: var(--space-xs) var(--space-md);
+}
+
+.recordMeta dt {
+  font-size: var(--type-label);
+  color: var(--ink-secondary);
+}
+
+.recordMeta dd {
+  font-size: var(--type-body);
+  color: var(--ink-body);
+  overflow-wrap: anywhere;
+}
+
+.sourceId {
+  font-size: var(--type-label);
+  color: var(--ink-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .record {
+    transition: none;
+  }
+}

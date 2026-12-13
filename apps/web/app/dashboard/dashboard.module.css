@@ -398,6 +398,33 @@
   height: 100%;
 }
 
+/* Per-track goal line and its legend: shown only when the bars stack (narrow screens). */
+.trackGoal {
+  display: none;
+  position: absolute;
+  z-index: 1;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--goal-mark);
+}
+
+.goalLegend {
+  display: none;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--type-label);
+  font-weight: 600;
+  color: var(--goal-mark);
+}
+
+.goalLegendMark {
+  width: 2px;
+  height: 1rem;
+  background: var(--goal-mark);
+}
+
 .goalMark {
   position: absolute;
   top: 0;
@@ -796,6 +823,19 @@
 
   .goalLayer {
     display: none;
+  }
+
+  .trackGoal {
+    display: block;
+  }
+
+  .goalLegend {
+    display: flex;
+  }
+
+  /* Every other tick keeps its mark but drops its label, so labels never touch. */
+  .tick:nth-child(even):not(:last-child) {
+    color: transparent;
   }
 
   .keyFigures {

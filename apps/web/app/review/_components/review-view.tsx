@@ -297,6 +297,11 @@ export function ReviewView() {
             ) : null}
 
             <Section id="evidence" title="Evidence">
+              <p>
+                <Link href="/evidence" className={styles.secondaryLink}>
+                  See every record on the Evidence page
+                </Link>
+              </p>
               {evidence.length ? (
                 <ul className={styles.evidenceList}>
                   {evidence.map((record) => (

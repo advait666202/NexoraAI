@@ -266,6 +266,25 @@ export interface RunState {
   validation_report: ValidationReport | null;
 }
 
+/**
+ * GET /api/v1/runs/{run_id}/report (docs/api-examples.md, "Agent runs"): the approved plan,
+ * every part as the agents returned it, plus all evidence. Written once the run is completed;
+ * 409 before. No figure is added by the report.
+ */
+export interface RunReport {
+  run_id: string;
+  generated_at: IsoDateTime;
+  goal: Goal;
+  approval: Approval | null;
+  investor_profile: InvestorProfile | null;
+  risk_metrics: RiskMetrics | null;
+  monte_carlo_result: MonteCarloResult | null;
+  strategy_candidates: StrategyCandidates | null;
+  validation_report: ValidationReport | null;
+  data_quality_report: DataQualityReport | null;
+  evidence: Evidence[];
+}
+
 /** Planning assumptions the engine used for one preview (schemas/plan.py). Rates are decimals. */
 export interface PlanAssumptions {
   /** Expected annual return, compounded monthly (0.08 = 8% a year). */
