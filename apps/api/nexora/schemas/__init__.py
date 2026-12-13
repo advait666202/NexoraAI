@@ -37,6 +37,7 @@ from nexora.schemas.quant import (
     StrategyOption,
     ValidationIssue,
     ValidationReport,
+    VolatilityModelInfo,
     YearPercentiles,
 )
 from nexora.schemas.research import (
@@ -90,5 +91,6 @@ __all__ = [
     "TimingOptionKey",
     "ValidationIssue",
     "ValidationReport",
+    "VolatilityModelInfo",
     "YearPercentiles",
 ]

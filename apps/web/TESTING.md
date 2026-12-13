@@ -6,6 +6,86 @@ Viewports: laptop 1440 × 900 and phone 390 × 844, plus spot checks at 320, 768
 
 ---
 
+## Step 10: GARCH volatility with Monte Carlo (`b/engine-garch`), 2026-12-13
+
+What changed:
+
+- **Engine (`nexora/engine/garch.py`).** Fits GARCH(1,1) with Student-t errors (`arch` 9.0.0) to daily returns.
+  - The forecast sets the volatility of the first 1 to 3 simulated years (2 by default). After that, the unconditional (long-run) level takes over.
+  - It falls back to constant historical volatility, and records why, when:
+    - there are fewer than 500 returns;
+    - the returns do not vary;
+    - the fit raises an error;
+    - the optimiser does not converge;
+    - a parameter is not finite;
+    - the fit is not stationary.
+- **Simulation (`nexora/engine/monte_carlo.py`).** New `simulate_with_volatility_path` gives each month its own volatility, on the same seeded draws. `simulate` now calls it with a constant path, and its results are unchanged.
+- **Risk measures (`nexora/engine/risk.py`, `measure_risk`).**
+  - Historical volatility, the largest fall from a peak, and the daily CVaR.
+  - The simulation on the GARCH schedule, plus the constant-volatility baseline.
+  - 1-year VaR and CVaR at 95%, from the simulation's own seeded first-year draws.
+  - The model's metadata, with `risk:*` engine evidence.
+  - The Quantitative Risk agent (`agents/risk.py`) wraps it.
+- **Schema.** `RiskMetrics` gains `var_1y_95`, `cvar_1y_95`, `volatility_model` and `baseline`, all optional. `RunState.all_evidence()` now includes the risk records.
+- **Dashboard.** The Assumptions chapter has a new "Volatility model" block, read from `run.risk_metrics`. It shows:
+  - the model, with a "Fallback" tag and the reason when the fallback was used;
+  - the series and fit window;
+  - current and long-run volatility;
+  - how the simulation uses them;
+  - 1-year VaR and CVaR;
+  - the largest fall from a peak;
+  - the goal probability against the baseline.
+
+  Each figure comes with its engine evidence. Until a run returns a volatility model, the block says "Reported by the full analysis; none returned yet."
+
+How it was run:
+
+- **Web.** `npm run lint` and `npx tsc --noEmit` clean. `npm run build` passed with and without `NEXT_PUBLIC_USE_MOCKS=1`.
+- **API tests.** `pytest`: 337 passed, 14 Postgres tests skipped. This includes 34 GARCH and volatility-path tests and 20 risk tests:
+  - the fit recovers a seeded synthetic GARCH-t process (persistence 0.98, ν = 6);
+  - every fallback and its reason;
+  - the schedule reverting to the long run after a volatile spell;
+  - a constant path reproducing `simulate` exactly;
+  - VaR against the lognormal closed form;
+  - seeded determinism;
+  - the evidence records;
+  - the agent's choice of series.
+
+  `ruff check` clean.
+- **Browser.** Playwright MCP in headless Chromium at 1440 × 900 and 390 × 844. The real API ran behind the proxy from step 7.
+- **Forced responses.** The local API has no `/runs` route yet, so the run states were forced in the browser:
+  - `POST /api/v1/runs` and `GET /api/v1/runs/{id}` were answered with `page.route`;
+  - the `RunState` JSON came from the real engine: `run_risk` on a synthetic GARCH-t series of 500 returns, plus a 320-return series for the fallback;
+  - the series is labelled `SYNTHETIC-TEST` so nobody reads it as market data.
+
+| Check | Result |
+|---|---|
+| Mock mode, no run | Pass at 1440: "Volatility model" with "Reported by the full analysis; none returned yet." |
+| Mock mode, after Start analysis | Pass at 390: the mock run has no risk metrics, so the block still shows only the placeholder; no figure is made up |
+| API mode, run without risk metrics | Pass at 1440 (forced, stage `research`): the placeholder |
+| API mode, GARCH | Pass at 1440 and 390 (forced): "Model output" GARCH(1,1) with Student-t errors; SYNTHETIC-TEST, 500 daily returns up to 11 Dec 2026; 12.9% now, 13.8% long run; "The first 2 simulated years follow the forecast, then the long-run level."; VaR 14.3%, CVaR 19.1%, largest fall 13.4%; 26% with the model and 26% at constant volatility (25.9% in the evidence) |
+| API mode, fallback | Pass at 390 (forced): a "Fallback" tag, "Only 320 daily returns; GARCH needs at least 500.", 14.6% for both volatilities, "Every simulated year uses the constant historical volatility.", and no baseline row |
+| Evidence | Pass: 5 chips with GARCH, 4 with the fallback. Each opens on the engine source ("Nexora engine: Monte Carlo simulation (10,000 paths, seed 42). Published by Nexora AI."), the engine's own claim as the method, the computation time in UTC, and "None. The engine computed this figure" for the link |
+| Earlier goal | Pass at 1440 (forced run for AED 2,000,000, Setup goal AED 1,500,000): the comparison row is tagged "For your earlier goal" |
+| Phone 390 | Pass: no horizontal overflow |
+| Disclaimer | Pass: on every page checked |
+| Console | No errors. One warning, `THREE.Clock … deprecated`, comes from the three.js provenance map already on `main` |
+
+Fixed during testing:
+- `np.std` of a constant series is not exactly zero, so "the returns do not vary" now checks the range.
+- The evidence chips repeated the method twice, so they now show only the engine's claim.
+
+Not tested:
+- a real ADX or DFM price series (none connected yet);
+- `GET /runs/{id}` from the real API (the route does not exist yet);
+- Firefox and Safari;
+- screen readers;
+- the Vercel preview, including the larger Python bundle with `arch`, `pandas` and `statsmodels`.
+
+Screenshots: `g4-garch-1440-mock-placeholder.png`, `g4-garch-390-mock-placeholder.png`, `g4-garch-1440-api-pending.png`, `g4-garch-1440-api-garch.png`, `g4-garch-1440-api-var-evidence.png`, `g4-garch-390-api-garch.png`, `g4-garch-390-api-fallback.png`, `g4-garch-1440-api-earlier-goal.png`.
+
+---
+
 ## Step 9: Ask Nexora, the advisor chat (`b/advisor-chat`), 2026-12-13
 
 What changed:

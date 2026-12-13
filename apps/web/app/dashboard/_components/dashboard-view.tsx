@@ -94,7 +94,7 @@ export function DashboardView() {
           <OutcomeChapter id="outcome" goal={goal} preview={data.preview} onRetry={data.retry} />
           <ProvenanceChapter id="build" goal={goal} preview={data.preview.data} figuresFor={figuresFor} />
           <OptionsChapter id="options" runId={data.runId} run={data.run} onRetry={data.retry} />
-          <AssumptionsChapter id="assumptions" preview={data.preview} run={data.run.data} />
+          <AssumptionsChapter id="assumptions" preview={data.preview} run={data.run.data} goal={goal} />
         </div>
         <ChapterNav chapters={CHAPTERS} />
       </div>

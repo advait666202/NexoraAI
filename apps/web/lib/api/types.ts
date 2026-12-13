@@ -155,6 +155,33 @@ export interface RiskMetrics {
   p_goal_real: number;
   percentiles: YearPercentiles[];
   fallback_note: string | null;
+  /** 1-year value at risk at 95%, as a positive decimal of the amount invested. */
+  var_1y_95?: number | null;
+  /** 1-year conditional value at risk at 95% (average loss in the worst 5% of first years). */
+  cvar_1y_95?: number | null;
+  /** The volatility model behind the simulation, with its evidence ("risk:..." records). */
+  volatility_model?: VolatilityModelInfo | null;
+  /** The same simulation at constant historical volatility. Null when the model is the fallback. */
+  baseline?: MonteCarloResult | null;
+}
+
+/** How the risk agent modelled volatility (schemas/quant.py). Rates are annualised decimals. */
+export interface VolatilityModelInfo {
+  /** "GARCH(1,1) with Student-t errors" or "Constant volatility (historical)". */
+  model: string;
+  fallback: boolean;
+  fallback_reason: string | null;
+  series: string | null;
+  observations: number;
+  /** Trading date of the last return in the fit window. */
+  fit_end: IsoDate | null;
+  current_volatility: number;
+  long_run_volatility: number;
+  /** Simulated years (1 to 3) that follow the forecast before the long run takes over. */
+  conditional_years: number;
+  persistence: number | null;
+  degrees_of_freedom: number | null;
+  evidence: Evidence[];
 }
 
 export interface StrategyOption {

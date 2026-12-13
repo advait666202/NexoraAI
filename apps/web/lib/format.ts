@@ -49,3 +49,11 @@ const years = new Intl.NumberFormat("en-GB", { minimumFractionDigits: 1, maximum
 export function formatYears(value: number): string {
   return `${years.format(value)} years`;
 }
+
+const calendarDate = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" });
+
+/** A calendar date from the API ("2026-12-11" → "11 Dec 2026"). Unparseable input is shown as is. */
+export function formatDate(isoDate: string): string {
+  const date = new Date(`${isoDate}T00:00:00Z`);
+  return Number.isNaN(date.getTime()) ? isoDate : calendarDate.format(date);
+}

@@ -3,6 +3,7 @@
 Every number here comes from the engine (Python), never from an LLM.
 """
 
+from datetime import date
 from typing import Literal
 
 from pydantic import Field, model_validator
@@ -10,6 +11,7 @@ from pydantic import Field, model_validator
 from nexora.schemas.common import (
     AgentName,
     AmountAED,
+    Evidence,
     NexoraModel,
     NonNegativeRate,
     Probability,
@@ -54,6 +56,59 @@ class MonteCarloResult(NexoraModel):
     )
 
 
+class VolatilityModelInfo(NexoraModel):
+    """How the risk agent modelled volatility, for the Assumptions chapter. Engine output."""
+
+    model: str = Field(
+        min_length=1,
+        description="'GARCH(1,1) with Student-t errors', or 'Constant volatility (historical)' "
+        "when the fallback was used.",
+    )
+    fallback: bool = Field(description="True when constant historical volatility was used.")
+    fallback_reason: str | None = Field(
+        default=None,
+        description="Why the fallback was used, e.g. 'Only 320 daily returns; GARCH needs at "
+        "least 500.' None when GARCH was used.",
+    )
+    series: str | None = Field(
+        default=None, description="Symbol of the price series the model was fitted on."
+    )
+    observations: int = Field(ge=0, description="Daily returns the model was fitted on.")
+    fit_end: date | None = Field(
+        default=None,
+        description="Trading date of the last return in the fit window. The window is the "
+        "last `observations` trading days up to this date.",
+    )
+    current_volatility: NonNegativeRate = Field(
+        description="Forecast volatility for the next trading day, annualised, as a decimal. "
+        "Equal to long_run_volatility in the fallback.",
+    )
+    long_run_volatility: NonNegativeRate = Field(
+        description="Unconditional (long-run) volatility, annualised, as a decimal.",
+    )
+    conditional_years: int = Field(
+        ge=1,
+        le=3,
+        description="Simulated years that follow the model's forecast before the long-run "
+        "volatility takes over.",
+    )
+    persistence: float | None = Field(
+        default=None,
+        allow_inf_nan=False,
+        description="alpha + beta of the fitted GARCH: how slowly a shock fades. None in "
+        "the fallback.",
+    )
+    degrees_of_freedom: float | None = Field(
+        default=None,
+        allow_inf_nan=False,
+        description="Student-t degrees of freedom of the fitted errors. None in the fallback.",
+    )
+    evidence: list[Evidence] = Field(
+        default_factory=list,
+        description="Engine records for the model and the risk figures (source_id 'risk:...').",
+    )
+
+
 class RiskMetrics(NexoraModel):
     """Risk of the plan. Quantitative Risk agent."""
 
@@ -91,6 +146,25 @@ class RiskMetrics(NexoraModel):
         default=None,
         description="Set when a fallback was used, with the reason, e.g. "
         "'Price history too short for GARCH; historical volatility used.'",
+    )
+    var_1y_95: NonNegativeRate | None = Field(
+        default=None,
+        description="1-year value at risk at 95%: the loss on money invested for one year "
+        "that 95% of simulated first years do not exceed, as a positive decimal (0.2 = 20%).",
+    )
+    cvar_1y_95: NonNegativeRate | None = Field(
+        default=None,
+        description="1-year conditional value at risk at 95%: the average loss in the worst 5% "
+        "of simulated first years, as a positive decimal.",
+    )
+    volatility_model: VolatilityModelInfo | None = Field(
+        default=None,
+        description="The volatility model behind the simulation, with its evidence.",
+    )
+    baseline: MonteCarloResult | None = Field(
+        default=None,
+        description="The same simulation with constant (historical) volatility, kept as the "
+        "baseline. None when the volatility model itself is the constant fallback.",
     )
 
 

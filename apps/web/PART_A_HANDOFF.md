@@ -4,9 +4,27 @@ What the frontend (Part B) needs from the API that `docs/Nexora_AI_Tech_Stack.md
 
 The frontend builds on stand-in types for these (`apps/web/lib/api/provisional.ts`) and on mock data (`NEXT_PUBLIC_USE_MOCKS=1`). When a contract is published, only `lib/api/` changes; the screens do not.
 
-Last updated with: `b/advisor-chat` (advisor chat route added; A3 done for the chat's figures).
+Last updated with: `b/engine-garch` (GARCH volatility model in `RiskMetrics`; the Assumptions chapter reads it).
 
 ---
+
+## Done: GARCH volatility model in `RiskMetrics` (`b/engine-garch`)
+
+The Dashboard's Assumptions chapter has a "Volatility model" block that reads `run.risk_metrics` from `GET /api/v1/runs/{id}`. It shows:
+- `volatility_model`: the model, the fallback and its reason, the series, the fit window up to `fit_end`, current and long-run volatility, and the conditional years;
+- `var_1y_95` and `cvar_1y_95`;
+- `max_drawdown`;
+- `p_goal_real` next to `baseline.p_goal_real`.
+
+Each figure has an evidence chip built from the `risk:*` records in `volatility_model.evidence`. The new fields are mirrored in `lib/api/types.ts` and are optional there, so an older API still renders. Until a run returns them, the block says "Reported by the full analysis; none returned yet." Mock mode never fills it.
+
+Still open:
+- **Reading a run.** `GET /runs/{id}` is not served yet (A4 and A10), so the populated block has been checked only with forced responses (TESTING.md, step 10).
+- **Orchestrator.** Nothing calls `agents/risk.py:run_risk` yet. It needs `market_research` with at least one series of daily returns, and raises `ValueError` when there is none.
+- **History length.** `PriceSeries.daily_returns` holds at most 500 returns, which is exactly GARCH's minimum. Any shorter history falls back to constant volatility. Raising the cap, or fetching a longer series for the risk agent alone, would give GARCH more data.
+- **Bundle size.** `arch==9.0.0` is in `requirements.txt` and brings `pandas` and `statsmodels` into the Vercel Python bundle. The size is not checked on a preview yet. The engine imports `arch` only inside `fit_garch`, so other routes do not load it.
+- **Owner review.** `engine/garch.py`, `engine/risk.py`, `agents/risk.py` and the change to `engine/monte_carlo.py` are Part C's lane, so Alex should review them.
+- **Shared schemas.** The `RiskMetrics` and `VolatilityModelInfo` changes in `schemas/quant.py`, and the change to `RunState.all_evidence()` in `schemas/run.py`, need the agreement of all three.
 
 ## Done: advisor chat, `POST /api/v1/assistant/messages` (`b/advisor-chat`)
 

@@ -286,7 +286,7 @@ Everything connects through these Pydantic models in `nexora/schemas/`. Advait c
 | `FundamentalAnalysis` | Fundamentals (A) | `issuers[]` with `name`, `sector`, `listing`, `licence_status`, `violations`, optional `financials`; `coverage_gaps`; `evidence[]` |
 | `SentimentEvidence` | News (A) | `status` (`ok` / `unavailable`), `items[]` with `headline`, `issuer`, `label`, `score`, `url`, `published_at`; `evidence[]` |
 | `DataQualityReport` | Quality gate (A) | `passed`, `stale_series[]`, `missing_values[]`, `currency_issues[]`, `licence_notes[]` |
-| `RiskMetrics` | Risk (C) | `annual_volatility`, `garch_volatility`, `volatility_used`, `max_drawdown`, `cvar_95`, `p_goal_nominal`, `p_goal_real`, `percentiles` (10/25/50/75/90 by year) |
+| `RiskMetrics` | Risk (C) | `annual_volatility`, `garch_volatility`, `volatility_used`, `max_drawdown`, `cvar_95`, `p_goal_nominal`, `p_goal_real`, `percentiles` (10/25/50/75/90 by year), `fallback_note`; `var_1y_95`, `cvar_1y_95`; `volatility_model` (`model`, `fallback`, `fallback_reason`, `series`, `observations`, `fit_end`, `current_volatility`, `long_run_volatility`, `conditional_years`, `persistence`, `degrees_of_freedom`, `evidence[]`); `baseline` (the constant-volatility `MonteCarloResult`) |
 | `MonteCarloResult` | Engine (C) | `p_goal_nominal`, `p_goal_real`, `mean_real`, `median_real`, `percentiles_by_year` |
 | `StrategyCandidates` | Portfolio (C) | `options[]` with `name`, `weights`, `expected_return`, `volatility`, `p_goal_real`, `median_real_value`; `saving_options[]`; `benchmark` |
 | `ValidationReport` | Critic (C) | `passed`, `issues[]` (`type`, `detail`, `agent_to_rerun`), `revision_requested` |
