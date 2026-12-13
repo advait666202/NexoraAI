@@ -3,21 +3,26 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
+import type { Theme } from "@/lib/theme";
 import { EDGES, NODES, PLATE, VIEW, nodePosition } from "./provenance-model";
 
-/** The chapter's GSAP tween writes `progress`; the scene only reads it each frame. */
+/** GSAP writes `progress` from the chapter; the scene only reads it each frame. */
 export interface DrawProgress {
   progress: number;
 }
 
 interface SceneProps {
+  /** The paths drawing in when the chapter scrolls into view (0 to 1). */
   draw: React.RefObject<DrawProgress>;
+  /** The selected relationship being traced (0 to 1), restarted on every selection. */
+  trace: React.RefObject<DrawProgress>;
   highlight: { nodes: Set<string>; edges: Set<number> } | null;
+  theme: Theme;
   /** Hands the chapter a way to request a frame (frameloop is "demand"); null on unmount. */
   onFrameRequest: (request: (() => void) | null) => void;
 }
 
-/** Colours come from the CSS tokens, never literals (design.md 3.1). */
+/** Colours come from the CSS tokens, never literals (design.md 2.0, 3.1). */
 function readTokens() {
   // Resolve each token through a probe element so the browser returns a concrete colour.
   const probe = document.createElement("span");
@@ -28,24 +33,24 @@ function readTokens() {
     return new THREE.Color(getComputedStyle(probe).color);
   };
   const colours = {
-    surface: token("--surface"),
-    raised: token("--surface-raised"),
-    subtle: token("--surface-subtle"),
-    ink: token("--ink-primary"),
-    inkSecondary: token("--ink-secondary"),
-    rule: token("--rule-strong"),
-    accent: token("--accent"),
-    accentSoft: token("--accent-soft"),
+    input: token("--map-input"),
+    assumption: token("--map-assumption"),
+    engine: token("--map-engine"),
+    output: token("--map-output"),
+    path: token("--map-path"),
+    cyan: token("--neon-cyan"),
   };
   probe.remove();
   return colours;
 }
 
 /**
- * design.md 9.3 language on a data screen: machined plates, graphite blocks and fine paths
- * on a warm field, orthographic, no idle motion. The scene renders on demand only.
+ * design.md 2.0, 8.3: machined plates, a smoked-graphite engine and fine data paths,
+ * orthographic and at most 4 degrees of tilt. Cyan appears only while a path is being drawn
+ * or traced, and stops when that is done. Renders on demand: no idle frames, no idle motion.
  */
-export default function ProvenanceScene({ draw, highlight, onFrameRequest }: SceneProps) {
+export default function ProvenanceScene(props: SceneProps) {
+  const dark = props.theme === "dark";
   return (
     <Canvas
       orthographic
@@ -56,11 +61,12 @@ export default function ProvenanceScene({ draw, highlight, onFrameRequest }: Sce
       aria-hidden="true"
     >
       <FitCamera />
-      <ambientLight intensity={2.4} />
-      <directionalLight position={[-4, 6, 10]} intensity={1.1} />
-      <directionalLight position={[6, -2, 6]} intensity={0.25} />
+      {/* Dark: low fill and a grazing key light that rims the plates' top edges. */}
+      <ambientLight intensity={dark ? 0.9 : 2.4} />
+      <directionalLight position={[-4, 8, 6]} intensity={dark ? 2.1 : 1.1} />
+      <directionalLight position={[6, -2, 6]} intensity={dark ? 0.35 : 0.25} />
       <group rotation={[-VIEW.tilt, 0, 0]}>
-        <Structure draw={draw} highlight={highlight} onFrameRequest={onFrameRequest} />
+        <Structure {...props} />
       </group>
     </Canvas>
   );
@@ -78,13 +84,14 @@ function FitCamera() {
   return null;
 }
 
-function Structure({ draw, highlight, onFrameRequest }: SceneProps) {
+function Structure({ draw, trace, highlight, onFrameRequest }: SceneProps) {
   const invalidate = useThree((state) => state.invalidate);
   const size = useThree((state) => state.size);
   const tokens = useMemo(() => readTokens(), []);
   const tubes = useRef<(THREE.Mesh | null)[]>([]);
+  const pathMaterials = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
 
-  // Let GSAP ask for a frame whenever it moves the draw progress.
+  // Let GSAP ask for a frame whenever it moves a progress value.
   useEffect(() => {
     onFrameRequest(invalidate);
     invalidate();
@@ -124,18 +131,35 @@ function Structure({ draw, highlight, onFrameRequest }: SceneProps) {
     [geometries, plates],
   );
 
-  // Paths draw in workflow order: inputs, then assumptions, then estimates.
   useFrame(() => {
-    const p = draw.current.progress;
+    const drawn = draw.current.progress;
+    const traced = trace.current.progress;
+    const drawing = drawn < 1;
     EDGES.forEach((edge, index) => {
       const mesh = tubes.current[index];
-      if (!mesh) return;
+      const material = pathMaterials.current[index];
+      if (!mesh || !material) return;
+
+      // Scroll draw-in, in workflow order: inputs, then assumptions, then estimates.
       const fromColumn = NODES.find((node) => node.id === edge.from)!.column;
       const start = fromColumn === "input" ? 0 : fromColumn === "assumption" ? 0.25 : 0.5;
-      const local = Math.min(1, Math.max(0, (p - start) / 0.5));
+      let local = Math.min(1, Math.max(0, (drawn - start) / 0.5));
+
+      const traced_ = highlight?.edges.has(index) ?? false;
+      if (highlight && traced_ && !drawing) local = traced;
+
       const geometry = mesh.geometry as THREE.BufferGeometry;
       const total = geometry.index ? geometry.index.count : 0;
       geometry.setDrawRange(0, Math.floor((total * local) / 3) * 3);
+
+      // Cyan only while a path is drawing or being traced; neutral once it is done (3.2).
+      if (highlight) {
+        material.color.copy(traced_ ? tokens.cyan : tokens.path);
+        material.opacity = traced_ ? 0.95 : 0.12;
+      } else {
+        material.color.copy(drawing ? tokens.cyan : tokens.path);
+        material.opacity = drawing ? 0.9 : 0.75;
+      }
     });
   });
 
@@ -143,44 +167,46 @@ function Structure({ draw, highlight, onFrameRequest }: SceneProps) {
     <>
       {NODES.map((node, index) => {
         const lit = !highlight || highlight.nodes.has(node.id);
+        const engine = node.column === "engine";
         const colour =
           node.column === "engine"
-            ? tokens.ink
+            ? tokens.engine
             : node.column === "output"
-              ? tokens.accentSoft
+              ? tokens.output
               : node.column === "assumption"
-                ? tokens.raised
-                : tokens.surface;
+                ? tokens.assumption
+                : tokens.input;
         return (
           <mesh key={node.id} geometry={plates[index]} position={nodePosition(node)}>
+            {/* Smoked graphite for the engine, matte ceramic planes for everything else. */}
             <meshStandardMaterial
               color={colour}
-              roughness={node.column === "engine" ? 0.45 : 0.85}
-              metalness={node.column === "engine" ? 0.25 : 0}
+              roughness={engine ? 0.32 : 0.8}
+              metalness={engine ? 0.55 : 0.05}
               transparent
               opacity={lit ? 1 : 0.35}
             />
           </mesh>
         );
       })}
-      {EDGES.map((edge, index) => {
-        const lit = highlight ? highlight.edges.has(index) : true;
-        return (
-          <mesh
-            key={`${edge.from}-${edge.to}`}
-            ref={(mesh) => {
-              tubes.current[index] = mesh;
+      {EDGES.map((edge, index) => (
+        <mesh
+          key={`${edge.from}-${edge.to}`}
+          ref={(mesh) => {
+            tubes.current[index] = mesh;
+          }}
+          geometry={geometries[index]}
+        >
+          <meshBasicMaterial
+            ref={(material) => {
+              pathMaterials.current[index] = material;
             }}
-            geometry={geometries[index]}
-          >
-            <meshBasicMaterial
-              color={highlight && lit ? tokens.accent : tokens.inkSecondary}
-              transparent
-              opacity={lit ? 0.9 : 0.15}
-            />
-          </mesh>
-        );
-      })}
+            color={tokens.path}
+            transparent
+            opacity={0.75}
+          />
+        </mesh>
+      ))}
     </>
   );
 }

@@ -1,29 +1,76 @@
 /*
- * Nexora AI design tokens, from design.md (sections 3, 4, 5 and 8).
+ * Nexora AI design tokens, from design.md 2.0 (sections 3, 4, 5 and 8): dark-first spatial
+ * instrument, neon as a state language only. Light is an opt-in theme (the top-bar toggle).
  * Keep every colour, size and timing here; components reference tokens only.
- * Implementation notes and the few deliberate deviations: apps/web/DESIGN.md.
+ * Implementation notes and deliberate deviations: apps/web/DESIGN.md.
  */
 
 :root {
-  /* 3.1 Colour */
-  --canvas: #f5f4ef;
-  --surface: #ffffff;
-  --surface-subtle: #efeee8;
-  --surface-raised: #faf9f5;
-  --ink-primary: #17211f;
-  --ink-secondary: #58635f;
-  --ink-muted: #7d8782;
-  --rule: #d8dcd5;
-  --rule-strong: #b9c1b8;
-  --accent: #285c50;
-  --accent-soft: #e7efeb;
-  --alert: #a9473d;
-  --alert-soft: #f5eae7;
-  --focus-ring: #285c50;
+  color-scheme: dark;
+
+  /* 3.1 Surfaces: obsidian canvas, charcoal planes advancing one value per step forward. */
+  --canvas: #080b12;
+  --surface-1: #0e131d; /* background plane, quiet structure */
+  --surface-2: #131b28; /* main content plane */
+  --surface-3: #1a2535; /* foreground or selected plane */
+  --surface-inset: #0b1019; /* recessed areas, provisional information */
+
+  /* Role aliases the components use. */
+  --surface: var(--surface-2);
+  --surface-raised: var(--surface-1);
+  --surface-subtle: var(--surface-inset);
+
+  /* 3.1 Ink: every financial figure is off-white. */
+  --ink-primary: #f1f4f8;
+  --ink-secondary: #aab5c5;
+  --ink-muted: #7d899b; /* non-essential metadata and control edges only */
+  --rule: #293547;
+  --rule-strong: #46546a;
+  --rule-section: var(--rule-strong); /* chapter and section boundaries */
+
+  /* 3.2 Neon state language. Never on figures, axes or body text. */
+  --neon-violet: #b9a2ff; /* selection, focus, current plane, primary target */
+  --neon-cyan: #55e4f2; /* live processing, a relationship being traced */
+  --neon-mint: #67e6b3; /* backend-confirmed pass only */
+  --neon-amber: #f4c46d; /* pending, caution, incomplete evidence, provisional */
+  --alert: #ff647c; /* verified negative variance, anomaly, critical failure only */
+  --violet-soft: #1e1a33;
+  --cyan-soft: #0d2a31;
+  --mint-soft: #0e2a22;
+  --amber-soft: #2b2312;
+  --alert-soft: #2b121a;
+
+  --accent: var(--neon-violet);
+  --accent-soft: var(--violet-soft);
+  --focus-ring: var(--neon-violet);
+
+  /* Role tokens that differ between the dark default and the light opt-in. */
+  --link: var(--ink-primary); /* links read by underline, not by neon text */
+  --nav-current-ink: var(--ink-primary); /* active label stays off-white; the marker is violet */
+  --action-bg: var(--surface-3); /* primary action: restrained violet edge, never a neon fill */
+  --action-ink: var(--ink-primary);
+  --action-edge: var(--neon-violet);
+  --action-hover-bg: var(--surface-3);
+  --select-bg: var(--surface-3);
+  --select-ink: var(--ink-primary);
+  --select-edge: var(--neon-violet);
+  --goal-mark: var(--ink-primary);
+  --map-input: var(--surface-3);
+  --map-assumption: var(--surface-1);
+  --map-engine: #05070c; /* smoked graphite */
+  --map-engine-ink: var(--ink-primary);
+  --map-output: var(--surface-3);
+  --map-path: var(--rule-strong);
+
+  /* 3.3: a fine top rim separates planes; one restrained shadow under the foreground only. */
+  --rim: rgb(255 255 255 / 0.06);
+  --shadow-float: 0 12px 32px rgb(0 0 0 / 0.55);
+  /* 3.2: a tight, low-opacity halo immediately outside an active indicator. Never behind a card. */
+  --halo-violet: 0 0 0 1px var(--neon-violet), 0 0 10px rgb(185 162 255 / 0.22);
 
   /*
-   * Control boundary. WCAG 1.4.11 needs 3:1 for input edges; rule-strong is 1.8:1 on
-   * surface, so form controls use ink-muted (3.7:1 on surface). See DESIGN.md.
+   * Control boundary. WCAG 1.4.11 needs 3:1 for input edges; ink-muted is 4.9:1 on the
+   * main plane, rule-strong only 2.3:1.
    */
   --control-edge: var(--ink-muted);
 
@@ -56,46 +103,67 @@
   --page-margin: clamp(1rem, 3.2vw, 4rem); /* 40-64px on desktop */
   --gutter: 1.5rem;
   --radius-control: 4px;
-  /* 3.3: only floating layers (menus, popovers) get a shadow, and a restrained one. */
-  --shadow-float: 0 6px 16px rgb(23 33 31 / 0.08);
 
   /* 8.2 Motion */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-emphasis: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-chapter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-chapter: cubic-bezier(0.16, 1, 0.3, 1); /* motion-spatial */
   --motion-instant: 100ms;
   --motion-fast: 160ms;
   --motion-standard: 240ms;
   --motion-emphasis: 360ms;
-  --motion-chapter: 520ms;
-}
-
-:root {
-  color-scheme: light;
+  --motion-chapter: 520ms; /* motion-spatial */
 }
 
 /*
- * Opt-in dark theme (docs/dark-spatial-direction.md section 2): obsidian to charcoal
- * planes, off-white figures, cool-grey metadata, lavender for focus and selection only,
- * crimson for alerts only. Light stays the default (design-spec.md section 3).
+ * Light theme, opt-in from the top-bar toggle: the warm-paper palette of design 1.0, with
+ * each neon role mapped to an ink-strength colour that keeps 4.5:1 on paper.
  */
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --canvas: #0b0c10;
-  --surface: #14161c;
-  --surface-subtle: #1b1e26;
-  --surface-raised: #111318;
-  --ink-primary: #ecebe7;
-  --ink-secondary: #a3a9b3;
-  --ink-muted: #7a808c;
-  --rule: #262a33;
-  --rule-strong: #4a505c;
-  --accent: #b9a6f2;
-  --accent-soft: #221d33;
-  --alert: #f0505f;
-  --alert-soft: #2a1418;
-  --focus-ring: #b9a6f2;
-  --shadow-float: 0 12px 32px rgb(0 0 0 / 0.5);
+:root[data-theme="light"] {
+  color-scheme: light;
+  --canvas: #f5f4ef;
+  --surface-1: #faf9f5;
+  --surface-2: #ffffff;
+  --surface-3: #ffffff;
+  --surface-inset: #efeee8;
+  --ink-primary: #17211f;
+  --ink-secondary: #58635f;
+  --ink-muted: #7d8782;
+  --rule: #d8dcd5;
+  --rule-strong: #b9c1b8;
+  --rule-section: #17211f;
+  --neon-violet: #5b3fc4;
+  --neon-cyan: #0b6f7c;
+  --neon-mint: #1d7350;
+  --neon-amber: #835400;
+  --alert: #a9473d;
+  --violet-soft: #ece8fb;
+  --cyan-soft: #e3f3f5;
+  --mint-soft: #e4f2eb;
+  --amber-soft: #f7eedb;
+  --alert-soft: #f5eae7;
+  --accent: #285c50;
+  --accent-soft: #e7efeb;
+  --focus-ring: #285c50;
+  --link: #285c50;
+  --nav-current-ink: #285c50;
+  --action-bg: #285c50;
+  --action-ink: #ffffff;
+  --action-edge: #285c50;
+  --action-hover-bg: #17211f;
+  --select-bg: #285c50;
+  --select-ink: #ffffff;
+  --select-edge: #285c50;
+  --goal-mark: #285c50;
+  --map-input: #ffffff;
+  --map-assumption: #faf9f5;
+  --map-engine: #17211f;
+  --map-engine-ink: #ffffff;
+  --map-output: #e7efeb;
+  --map-path: #58635f;
+  --rim: rgb(255 255 255 / 0);
+  --shadow-float: 0 6px 16px rgb(23 33 31 / 0.08);
+  --halo-violet: 0 0 0 1px var(--focus-ring);
 }
 
 @media (max-width: 47.9375rem) {
@@ -180,7 +248,7 @@ h3 {
 }
 
 a {
-  color: var(--accent);
+  color: var(--link);
   text-underline-offset: 0.2em;
   text-decoration-thickness: 1px;
 }

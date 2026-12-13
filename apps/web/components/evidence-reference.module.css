@@ -4,7 +4,7 @@
   min-height: 2.75rem;
   cursor: pointer;
   font-weight: 550;
-  color: var(--accent);
+  color: var(--link);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;

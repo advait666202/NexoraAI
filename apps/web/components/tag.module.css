@@ -1,3 +1,7 @@
+/*
+ * Provenance and state tags (design.md 2.0, 3.2 and 6.4). Neon marks state only, as a thin
+ * edge and a word; figures never sit inside a tag. Verified facts do not glow.
+ */
 .tag {
   display: inline-flex;
   align-items: center;
@@ -10,7 +14,7 @@
   border-radius: var(--radius-control);
   white-space: nowrap;
   color: var(--ink-secondary);
-  background: var(--surface);
+  background: var(--surface-2);
 }
 
 /* User-provided input: plain, solid edge. */
@@ -18,37 +22,46 @@
   color: var(--ink-primary);
 }
 
-/* External evidence: the accent is reserved for positive, verified commitment states. */
+/* External evidence: authority from clarity and provenance, not from light. */
 .tag[data-kind="evidence"] {
-  color: var(--accent);
-  background: var(--accent-soft);
-  border-color: var(--accent);
+  color: var(--ink-primary);
+  background: var(--surface-3);
+  border-color: var(--ink-secondary);
 }
 
-/* Model output: neutral, quiet fill. Computed, not observed. */
+/* Model output: computed, not observed. Quiet and recessed. */
 .tag[data-kind="model"] {
-  background: var(--surface-subtle);
+  background: var(--surface-inset);
 }
 
 .tag[data-kind="assumption"] {
-  background: var(--surface-raised);
+  background: var(--surface-1);
   border-color: var(--ink-muted);
 }
 
-/* Provisional is uncertainty, not danger: dashed rule, neutral surface (3.2). */
+/* Backend-confirmed pass only (mint). Never used to say a return is good. */
+.tag[data-kind="confirmed"] {
+  color: var(--neon-mint);
+  background: var(--mint-soft);
+  border-color: var(--neon-mint);
+}
+
+/* Provisional or incomplete evidence: amber, broken edge, recessed plane. */
 .tag[data-kind="provisional"] {
-  background: transparent;
+  color: var(--neon-amber);
+  background: var(--surface-inset);
   border-style: dashed;
-  border-color: var(--ink-muted);
+  border-color: var(--neon-amber);
 }
 
+/* Out of date: caution, solid amber edge and the words "Out of date". */
 .tag[data-kind="stale"] {
-  color: var(--ink-primary);
-  background: var(--surface-subtle);
-  border-color: var(--ink-primary);
-  border-style: dashed;
+  color: var(--neon-amber);
+  background: var(--amber-soft);
+  border-color: var(--neon-amber);
 }
 
+/* Failures and verified negative states only. Static: errors never flash. */
 .tag[data-kind="alert"] {
   color: var(--alert);
   background: var(--alert-soft);

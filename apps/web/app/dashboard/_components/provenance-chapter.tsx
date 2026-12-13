@@ -1,11 +1,11 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { PlanPreview } from "@/lib/api/provisional";
 import type { Goal } from "@/lib/api/types";
 import { formatAmount, formatProbability, formatRate } from "@/lib/format";
-import { MOTION_QUERIES, gsap, useGSAP } from "@/lib/gsap";
+import { MOTION, MOTION_QUERIES, gsap, useGSAP } from "@/lib/gsap";
 import { useTheme } from "@/lib/theme";
 import { COLUMNS, EDGES, NODES, PLATE, VIEW, nodePosition, pathThrough } from "./provenance-model";
 import type { DrawProgress } from "./provenance-scene";
@@ -44,6 +44,7 @@ function useWebGL(): boolean {
 export function ProvenanceChapter({ id, goal, preview }: { id: string; goal: Goal; preview: PlanPreview | null }) {
   const rootRef = useRef<HTMLElement>(null);
   const draw = useRef<DrawProgress>({ progress: 0 });
+  const trace = useRef<DrawProgress>({ progress: 1 });
   const requestFrame = useRef<(() => void) | null>(null);
   const onFrameRequest = useCallback((request: (() => void) | null) => {
     requestFrame.current = request;
@@ -71,21 +72,33 @@ export function ProvenanceChapter({ id, goal, preview }: { id: string; goal: Goa
     probability: preview ? formatProbability(preview.p_goal_real) : "Not returned yet",
   };
 
-  // Scroll moment: the paths draw once, in workflow order, as the chapter comes into view.
+  const redraw = useCallback(() => requestFrame.current?.(), []);
+
+  // Scroll moment (design.md 2.0, 8.5): the paths draw once in cyan, in workflow order, as the
+  // chapter comes into view, then settle to neutral. 520ms at most (motion-spatial, 8.2).
+  // Any pointer or key input finishes it at once (8.1).
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      const redraw = () => requestFrame.current?.();
       mm.add(MOTION_QUERIES.full, () => {
         draw.current.progress = 0;
         redraw();
-        gsap.to(draw.current, {
+        const tween = gsap.to(draw.current, {
           progress: 1,
-          duration: 1.1,
+          duration: MOTION.chapter,
           ease: "nexora-chapter",
           onUpdate: redraw,
           scrollTrigger: { trigger: rootRef.current, start: "top 70%", once: true },
         });
+        const finish = () => {
+          if (tween.isActive()) tween.progress(1);
+        };
+        window.addEventListener("pointerdown", finish, { passive: true });
+        window.addEventListener("keydown", finish);
+        return () => {
+          window.removeEventListener("pointerdown", finish);
+          window.removeEventListener("keydown", finish);
+        };
       });
       mm.add(MOTION_QUERIES.reduced, () => {
         draw.current.progress = 1;
@@ -95,6 +108,37 @@ export function ProvenanceChapter({ id, goal, preview }: { id: string; goal: Goa
     },
     { scope: rootRef },
   );
+
+  // Evidence relationship (8.4): the selected paths trace in cyan over 240ms; reduced motion
+  // shows them at once. A new selection retargets from the start.
+  const startTrace = useCallback(() => {
+    gsap.killTweensOf(trace.current);
+    if (window.matchMedia(MOTION_QUERIES.reduced).matches) {
+      trace.current.progress = 1;
+      redraw();
+      return;
+    }
+    trace.current.progress = 0;
+    gsap.to(trace.current, {
+      progress: 1,
+      duration: MOTION.standard,
+      ease: "nexora-emphasis",
+      onUpdate: redraw,
+    });
+  }, [redraw]);
+
+  // Stop a running trace if the chapter unmounts.
+  useEffect(() => {
+    const target = trace.current;
+    return () => {
+      gsap.killTweensOf(target);
+    };
+  }, []);
+
+  const select = (id: string | null) => {
+    setSelected(id);
+    if (id) startTrace();
+  };
 
   const selectedNode = NODES.find((node) => node.id === selected);
 
@@ -110,7 +154,14 @@ export function ProvenanceChapter({ id, goal, preview }: { id: string; goal: Goa
       </p>
 
       <div className={styles.map} data-webgl={webgl ? "" : undefined}>
-        <div className={styles.mapCanvas}>{webgl ? <ProvenanceScene key={theme} draw={draw} highlight={highlight} onFrameRequest={onFrameRequest} /> : null}</div>
+        <div className={styles.mapCanvas}>{webgl ? <ProvenanceScene
+              key={theme}
+              theme={theme}
+              draw={draw}
+              trace={trace}
+              highlight={highlight}
+              onFrameRequest={onFrameRequest}
+            /> : null}</div>
 
         <div className={styles.mapLayer}>
           {COLUMNS.map((column) => (
@@ -145,9 +196,9 @@ export function ProvenanceChapter({ id, goal, preview }: { id: string; goal: Goa
                       <button
                         type="button"
                         aria-pressed={active}
-                        onClick={() => setSelected(active ? null : node.id)}
+                        onClick={() => select(active ? null : node.id)}
                         onKeyDown={(event) => {
-                          if (event.key === "Escape") setSelected(null);
+                          if (event.key === "Escape") select(null);
                         }}
                       >
                         <span className={styles.mapLabel}>{node.label}</span>
