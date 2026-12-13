@@ -6,6 +6,35 @@ Viewports: laptop 1440 × 900 and phone 390 × 844, plus spot checks at 320, 768
 
 ---
 
+## Step 13: Report and Evidence pages, Dashboard chart fixes (`b/ui-report`), 2026-12-13
+
+What changed:
+- `/report` shows the approved plan from `GET /runs/{id}/report`: the decision, the goal, the range of outcomes (a fan chart and the full year-by-year table of the engine's percentiles), risk, options, checks and sources. There is a print or save-as-PDF button. Before approval it shows the API's 409 explanation.
+- `/evidence` lists every record from `GET /runs/{id}/evidence`, grouped by source, with a filter.
+- Both pages are enabled in the nav and the sidebar. Review links to them.
+- `getReport` is typed (`RunReport`). The mock answers report and evidence calls the way the API would for a mock run.
+- Dashboard fixes:
+  - narrow screens get a goal line in each bar and a legend;
+  - the axis picks a round step with at most four intervals, so tick labels no longer collide.
+
+Run as: `npm run lint` and `npx tsc --noEmit` clean; FastAPI from `a/runs-endpoint` with `USE_STUBS=1`; live-mode production build; playwright-cli.
+
+| Check | Result |
+|---|---|
+| Report before approval | Pass: "The report is written once you approve the plan." with the API's sentence and a link to the review |
+| Report after approval | Pass: "Approved on 13 Dec 2026, 11:18 UTC."; seven sections; fan chart (3 paths); 26 table rows for years 0 to 25; print button |
+| Evidence | Pass: "6 records from 4 sources."; filter "synthetic" shows 3 of 6; a filter with no match says so |
+| Dashboard axis | Pass: ticks 0, 1,000,000 to 4,000,000 with no overlapping labels at 1440 and at 800 wide (was 0 to 3,500,000 every 500,000, colliding) |
+| Dashboard goal, 800 wide | Pass: legend "Goal 1,500,000" and a goal line in each bar (was missing) |
+| 390 wide | Pass: no overflow on Report or Evidence |
+| Console | One expected 409 from the report before approval |
+
+Not tested: printing to paper or PDF, Firefox and Safari, screen readers.
+
+Screenshots: `rp-report-1440.png`, `rp-report-fan.png`, `ev-evidence-1440.png`, `db-goal-800.png`.
+
+---
+
 ## Step 12: Review screen with Approve and Request changes (`b/ui-review`), 2026-12-13
 
 What changed: a Review screen at `/review` (now in the nav and the sidebar; Analysis links to it). It shows the goal, the engine's figures, the options, the critic's findings, the data checks and the evidence, and a decision rail. Approve and Request changes are enabled only when the API's stage is `awaiting_approval` and the validation report passed. Request changes also needs the one revision to be unused. Each action asks for confirmation. A 409 is shown in the API's own words (`ApiError.serverDetail`). `postDecision` now returns `RunState`. It needs the run routes from PR #20.

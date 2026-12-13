@@ -20,6 +20,8 @@ const PAGES = [
   { href: "/setup", label: "Set up your goal" },
   { href: "/analysis", label: "Analysis" },
   { href: "/review", label: "Review" },
+  { href: "/report", label: "Report" },
+  { href: "/evidence", label: "Evidence" },
   { href: "/dashboard", label: "Dashboard" },
 ];
 
