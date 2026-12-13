@@ -6,6 +6,28 @@ Viewports: laptop 1440 × 900 and phone 390 × 844, plus spot checks at 320, 768
 
 ---
 
+## Step 3: Light and dark theme toggle (`b/ui-theme-toggle`), 2026-12-13
+
+What was built: a "Dark theme" toggle button in the top bar on every page (`aria-pressed`, drawn sun and moon icons). The dark tokens come from `docs/dark-spatial-direction.md` section 2; light stays the default. The choice is stored under one `localStorage` key, `nexora-theme`, and applied by a tiny inline script before first paint. The 3D map re-reads its colours when the theme changes. Also added: the design-direction document itself (no code).
+
+Run as: `tsc` and `lint` clean; mock-mode production build served on port 3000; playwright-cli.
+
+| Check | Result |
+|---|---|
+| Default | Pass: light, `aria-pressed="false"`, canvas `rgb(245, 244, 239)` |
+| Toggle on | Pass: `data-theme="dark"`, canvas `rgb(11, 12, 16)`, stored `dark`, `aria-pressed="true"` |
+| Reload | Pass: still dark (the boot script applied it before hydration) |
+| Toggle off | Pass: light, stored `light` |
+| 3D map in dark | Pass: plates and paths in dark tokens (screenshot) |
+| Contrast | Off-white ink 15.2:1, cool grey 7.7:1, lavender 8.4:1, crimson 5.2:1 on charcoal; control edges 4.6:1 |
+| Console | No errors (the known `THREE.Clock` warning only) |
+
+Not tested: a theme flash on slow devices (the boot script runs first, but was not measured), Firefox and Safari.
+
+Screenshots: `dashboard-dark-1440.png`, `dashboard-dark-1440-map.png`, `setup-dark-1440.png`.
+
+---
+
 ## Step 2: Dashboard (`b/ui-dashboard`), 2026-12-13
 
 What was built: `/dashboard`, desktop-first as Zedan asked, with four chapters (outcome against the goal, how the estimate is built, plan options, assumptions and freshness), a sticky "On this page" rail, GSAP motion and a three.js provenance map. The new packages, all approved by Zedan: `gsap`, `@gsap/react`, `three`, `@react-three/fiber` and `@types/three` (dev).

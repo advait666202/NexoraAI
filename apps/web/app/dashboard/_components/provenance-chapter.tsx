@@ -6,6 +6,7 @@ import type { PlanPreview } from "@/lib/api/provisional";
 import type { Goal } from "@/lib/api/types";
 import { formatAmount, formatProbability, formatRate } from "@/lib/format";
 import { MOTION_QUERIES, gsap, useGSAP } from "@/lib/gsap";
+import { useTheme } from "@/lib/theme";
 import { COLUMNS, EDGES, NODES, PLATE, VIEW, nodePosition, pathThrough } from "./provenance-model";
 import type { DrawProgress } from "./provenance-scene";
 import styles from "../dashboard.module.css";
@@ -49,6 +50,7 @@ export function ProvenanceChapter({ id, goal, preview }: { id: string; goal: Goa
   }, []);
   const [selected, setSelected] = useState<string | null>(null);
   const webgl = useWebGL();
+  const theme = useTheme();
   const highlight = useMemo(() => (selected ? pathThrough(selected) : null), [selected]);
 
   const shownGoal = preview?.goal ?? goal;
@@ -108,7 +110,7 @@ export function ProvenanceChapter({ id, goal, preview }: { id: string; goal: Goa
       </p>
 
       <div className={styles.map} data-webgl={webgl ? "" : undefined}>
-        <div className={styles.mapCanvas}>{webgl ? <ProvenanceScene draw={draw} highlight={highlight} onFrameRequest={onFrameRequest} /> : null}</div>
+        <div className={styles.mapCanvas}>{webgl ? <ProvenanceScene key={theme} draw={draw} highlight={highlight} onFrameRequest={onFrameRequest} /> : null}</div>
 
         <div className={styles.mapLayer}>
           {COLUMNS.map((column) => (

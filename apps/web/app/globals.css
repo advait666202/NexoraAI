@@ -70,6 +70,34 @@
   --motion-chapter: 520ms;
 }
 
+:root {
+  color-scheme: light;
+}
+
+/*
+ * Opt-in dark theme (docs/dark-spatial-direction.md section 2): obsidian to charcoal
+ * planes, off-white figures, cool-grey metadata, lavender for focus and selection only,
+ * crimson for alerts only. Light stays the default (design-spec.md section 3).
+ */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #0b0c10;
+  --surface: #14161c;
+  --surface-subtle: #1b1e26;
+  --surface-raised: #111318;
+  --ink-primary: #ecebe7;
+  --ink-secondary: #a3a9b3;
+  --ink-muted: #7a808c;
+  --rule: #262a33;
+  --rule-strong: #4a505c;
+  --accent: #b9a6f2;
+  --accent-soft: #221d33;
+  --alert: #f0505f;
+  --alert-soft: #2a1418;
+  --focus-ring: #b9a6f2;
+  --shadow-float: 0 12px 32px rgb(0 0 0 / 0.5);
+}
+
 @media (max-width: 47.9375rem) {
   :root {
     /* 4.2: on phones, display sizes step down once. */

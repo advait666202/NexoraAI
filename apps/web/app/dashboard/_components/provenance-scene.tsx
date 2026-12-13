@@ -19,9 +19,15 @@ interface SceneProps {
 
 /** Colours come from the CSS tokens, never literals (design.md 3.1). */
 function readTokens() {
-  const style = getComputedStyle(document.documentElement);
-  const token = (name: string) => new THREE.Color(style.getPropertyValue(name).trim() || "#000000");
-  return {
+  // Resolve each token through a probe element so the browser returns a concrete colour.
+  const probe = document.createElement("span");
+  probe.style.display = "none";
+  document.body.appendChild(probe);
+  const token = (name: string) => {
+    probe.style.color = `var(${name})`;
+    return new THREE.Color(getComputedStyle(probe).color);
+  };
+  const colours = {
     surface: token("--surface"),
     raised: token("--surface-raised"),
     subtle: token("--surface-subtle"),
@@ -31,6 +37,8 @@ function readTokens() {
     accent: token("--accent"),
     accentSoft: token("--accent-soft"),
   };
+  probe.remove();
+  return colours;
 }
 
 /**
