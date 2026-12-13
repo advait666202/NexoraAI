@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { OptionTable } from "@/app/dashboard/_components/options-chapter";
 import { Reveal } from "@/components/motion/reveal";
 import { SplitWords } from "@/components/motion/split-words";
+import { EvidenceReference, type EvidenceDetail } from "@/components/evidence-reference";
 import { Tag } from "@/components/tag";
 import { api, isAbort } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/errors";
@@ -12,6 +13,8 @@ import type { RunReport } from "@/lib/api/types";
 import { formatAmount, formatProbability, formatRate, formatUtc } from "@/lib/format";
 import { goalTypeCopy } from "@/lib/goal-types";
 import { usePlan } from "@/lib/plan-context";
+import { riskRecordEvidence } from "@/lib/risk-evidence";
+import { RISK_LABEL } from "@/lib/run-labels";
 import { OutcomeFan } from "./outcome-fan";
 import shared from "../../review/review.module.css";
 import styles from "../report.module.css";
@@ -19,8 +22,6 @@ import styles from "../report.module.css";
 type Load =
   | { key: string; status: "ready"; report: RunReport }
   | { key: string; status: "error"; error: ApiError };
-
-const RISK_LABEL = { cautious: "Cautious", balanced: "Balanced", bold: "Bold" } as const;
 
 /**
  * The report (GET /runs/{id}/report): the plan as approved, written by the API once the person
@@ -203,11 +204,20 @@ export function ReportView() {
                 <Figure
                   label="Chance of reaching the goal with the fitted model"
                   value={formatProbability(report.risk_metrics.p_goal_real)}
+                  evidence={riskRecordEvidence(report.risk_metrics, "baseline")}
                 />
-                <Figure label="Largest fall in the price history" value={formatProbability(report.risk_metrics.max_drawdown)} />
+                <Figure
+                  label="Largest fall in the price history"
+                  value={formatProbability(report.risk_metrics.max_drawdown)}
+                  evidence={riskRecordEvidence(report.risk_metrics, "max_drawdown")}
+                />
                 <Figure label="Daily loss in the worst 5% of days (CVaR 95%)" value={formatProbability(report.risk_metrics.cvar_95)} />
                 {report.risk_metrics.var_1y_95 != null ? (
-                  <Figure label="1-year value at risk, 95%" value={formatProbability(report.risk_metrics.var_1y_95)} />
+                  <Figure
+                    label="1-year value at risk, 95%"
+                    value={formatProbability(report.risk_metrics.var_1y_95)}
+                    evidence={riskRecordEvidence(report.risk_metrics, "var_1y_95")}
+                  />
                 ) : null}
               </dl>
               {report.risk_metrics.volatility_model ? (
@@ -295,11 +305,16 @@ function Fact({ label, value, num = false }: { label: string; value: string; num
   );
 }
 
-function Figure({ label, value }: { label: string; value: string }) {
+function Figure({ label, value, evidence }: { label: string; value: string; evidence?: EvidenceDetail }) {
   return (
     <div className={shared.figure}>
       <dt>{label}</dt>
       <dd className={`${shared.figureValue} num`}>{value}</dd>
+      {evidence ? (
+        <dd>
+          <EvidenceReference subject={label.toLowerCase()} detail={evidence} />
+        </dd>
+      ) : null}
     </div>
   );
 }

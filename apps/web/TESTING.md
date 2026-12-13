@@ -6,6 +6,46 @@ Viewports: laptop 1440 × 900 and phone 390 × 844, plus spot checks at 320, 768
 
 ---
 
+## Step 17: Evidence opened from a figure (`b/ui-evidence-links`), 2026-12-13
+
+What changed (design-spec 7.4):
+- **From a figure to its record.** When a figure has its own record in the run's evidence, its Evidence disclosure links to `/evidence?record=<source_id>&from=<figure>`. These are the `risk:*` records:
+  - Dashboard: the volatility model, 1-year VaR, 1-year CVaR, largest fall and the baseline comparison;
+  - Review: the fitted-model goal probability and the largest fall;
+  - Report: the same two, plus the 1-year VaR.
+
+  The URL carries the record id and the figure's label only, never a figure or a goal input.
+- **New on Review and Report.** These risk figures now carry their own evidence, as on the Dashboard. A figure gets one only when the run returned the record for that exact figure. Plan simulation figures, the volatility used and the daily CVaR have no record in the run yet (handoff A3), so they are unchanged. Preview figures have no link: the Evidence page lists a run's records only.
+- **Evidence page.**
+  - Opened from a figure, it starts with "The evidence for", the figure's name and its record; the record is also marked in the list.
+  - A record the run does not hold is reported as missing.
+  - Each record is tagged by origin: External source (it has a link) or Produced by Nexora (no link).
+  - A "Show" filter appears only when the run has both kinds of record, and combines with the text filter.
+  - The page is still prerendered; the record in the URL is read in a Suspense boundary.
+
+Run as:
+- `npm run lint` and `npx tsc --noEmit` clean; `npm run build` with and without `NEXT_PUBLIC_USE_MOCKS=1`; `/evidence` stays static.
+- Live-mode build served by `next start`, behind the proxy, against FastAPI with `USE_STUBS=1` and no `DATABASE_URL` (in-memory store).
+- Headless Chromium 1255 driven by a playwright-core script.
+
+| Check | Result |
+|---|---|
+| Review → Evidence | Pass: largest fall's disclosure links to `record=risk:max_drawdown`; the page opens on "The evidence for / Largest fall in the price history" with the engine's record (20.9% over 500 trading days of STUB-SYNTHETIC); that record is marked in the list |
+| Dashboard → Evidence | Pass: 1-year VaR opens `risk:var_1y_95` under "The 1-year value at risk", source "Nexora engine: Monte Carlo simulation (10,000 paths, seed 42)" |
+| Report → Evidence | Pass after approving: the fitted-model probability, largest fall and 1-year VaR each have a disclosure; VaR opens its record |
+| Missing record | Pass (forced: the API's list without `risk:max_drawdown`): "This run has no record risk:max_drawdown." with where it was opened from |
+| Origin tags | Pass: all 6 records of a stub run read "Produced by Nexora"; no "Show" filter, since there is one kind |
+| Origin filter | Pass (forced: one labelled external test record added to the API's 6): All 7 / External 1 / Produced by Nexora 6; with "value at risk" typed, 2 and 0 ("No record matches"); arrow keys move between options |
+| 390 wide, reduced motion | Pass: no horizontal overflow |
+| Dark theme | Pass: no overflow; selection edge in lavender |
+| Console | No errors |
+
+Not tested: mock mode in the browser (mock runs return no evidence), a real external record from the API (none exists yet), Firefox and Safari, screen readers, the Vercel preview.
+
+Screenshots: `ev-focus-1440.png`, `ev-focus-390.png`, `ev-focus-1440-dark.png`, `ev-filter-1440.png` (the forced test record), `rv-figure-evidence-1440.png`.
+
+---
+
 ## Step 16: Analysis states and step detail (`b/ui-analysis-steps`), 2026-12-13
 
 What changed (design-spec 7.3 and 10):
