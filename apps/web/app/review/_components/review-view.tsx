@@ -6,7 +6,7 @@ import { useRunPolling } from "@/app/analysis/_components/use-run-polling";
 import { OptionTable } from "@/app/dashboard/_components/options-chapter";
 import { DotField } from "@/components/dots/dot-field";
 import { stageIcons } from "@/components/dots/shapes";
-import { EvidenceReference } from "@/components/evidence-reference";
+import { EvidenceReference, type EvidenceDetail } from "@/components/evidence-reference";
 import { Reveal } from "@/components/motion/reveal";
 import { SplitWords } from "@/components/motion/split-words";
 import { Tag } from "@/components/tag";
@@ -14,6 +14,7 @@ import type { AgentName, Evidence, RunState } from "@/lib/api/types";
 import { formatAmount, formatProbability, formatRate, formatUtc } from "@/lib/format";
 import { goalTypeCopy } from "@/lib/goal-types";
 import { usePlan } from "@/lib/plan-context";
+import { riskRecordEvidence } from "@/lib/risk-evidence";
 import { ISSUE_LABEL, RISK_LABEL } from "@/lib/run-labels";
 import { STAGE_LABEL } from "@/lib/stages";
 import { WORKFLOW } from "@/lib/workflow";
@@ -178,6 +179,7 @@ export function ReviewView() {
                         label="Chance of reaching the goal with the fitted volatility model"
                         value={formatProbability(run.risk_metrics.p_goal_real)}
                         note={run.risk_metrics.volatility_model?.model ?? undefined}
+                        evidence={riskRecordEvidence(run.risk_metrics, "baseline")}
                       />
                       <Figure
                         label="Volatility the risk agent used"
@@ -187,6 +189,7 @@ export function ReviewView() {
                         label="Largest fall in the price history"
                         value={formatProbability(run.risk_metrics.max_drawdown)}
                         note={run.risk_metrics.volatility_model?.series ? `Series ${run.risk_metrics.volatility_model.series}.` : undefined}
+                        evidence={riskRecordEvidence(run.risk_metrics, "max_drawdown")}
                       />
                     </>
                   ) : null}
@@ -350,12 +353,28 @@ function Fact({ label, value, num = false }: { label: string; value: string; num
   );
 }
 
-function Figure({ label, value, note }: { label: string; value: string; note?: string }) {
+function Figure({
+  label,
+  value,
+  note,
+  evidence,
+}: {
+  label: string;
+  value: string;
+  note?: string;
+  /** The figure's own evidence, when the run returned a record for it. */
+  evidence?: EvidenceDetail;
+}) {
   return (
     <div className={styles.figure}>
       <dt>{label}</dt>
       <dd className={`${styles.figureValue} num`}>{value}</dd>
       {note ? <dd className={styles.figureNote}>{note}</dd> : null}
+      {evidence ? (
+        <dd>
+          <EvidenceReference subject={label.toLowerCase()} detail={evidence} />
+        </dd>
+      ) : null}
     </div>
   );
 }
