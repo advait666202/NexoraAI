@@ -11,8 +11,8 @@
 
 import { ApiError, kindForStatus, readFieldProblems } from "./errors";
 import { USE_MOCKS } from "./mode";
-import type { PlanPreview, StartRunResponse } from "./provisional";
-import type { DecisionRequest, Evidence, Goal, Health, RunState } from "./types";
+import type { StartRunResponse } from "./provisional";
+import type { DecisionRequest, Evidence, Goal, Health, PlanPreview, RunState } from "./types";
 
 export interface NexoraApi {
   getHealth(signal?: AbortSignal): Promise<Health>;

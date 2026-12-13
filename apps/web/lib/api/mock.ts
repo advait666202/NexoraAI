@@ -4,8 +4,11 @@
  * Every figure here is a FIXED mock API output: the base case from
  * docs/Nexora_AI_Tech_Stack.md, section 6.1. Nothing is calculated. The mock does not
  * know how to price other inputs, so the preview always answers for the base-case
- * amounts and echoes them back in `goal`; the screen then shows that the figures do not
- * match the inputs on screen, exactly as it would for a real stale response.
+ * amounts (the "example goal") and echoes them back in `goal`. Screens compare that echo
+ * with the person's goal and label every figure as the example goal's when they differ
+ * (figuresFor in app/dashboard/_components/use-dashboard-data.ts). The mock never
+ * presents the example figures as the person's own, and never computes figures to fill
+ * the gap: only the real API prices other goals.
  *
  * For testing the data states in a browser, add ?mock=<scenario> to the page URL:
  *   slow     every call takes 4 seconds (loading state)
@@ -17,8 +20,8 @@
 
 import { ApiError } from "./errors";
 import type { NexoraApi } from "./client";
-import type { PlanPreview, StartRunResponse } from "./provisional";
-import type { DecisionRequest, Evidence, Goal, Health, RunState } from "./types";
+import type { StartRunResponse } from "./provisional";
+import type { DecisionRequest, Evidence, Goal, Health, PlanPreview, RunState } from "./types";
 
 const BASE_CASE = {
   target_amount: 1_000_000,
@@ -33,6 +36,7 @@ const BASE_CASE_PREVIEW = {
   real_value: 951_708,
   required_monthly_saving: 2_648,
   p_goal_real: 0.36,
+  p_goal_nominal: 0.82,
 } as const;
 
 type Scenario = "normal" | "slow" | "error" | "offline" | "invalid";
@@ -119,6 +123,9 @@ export const mockApi: NexoraApi = {
         goal: { ...goal, ...BASE_CASE },
         ...BASE_CASE_PREVIEW,
         assumptions: { ...BASE_CASE_PREVIEW.assumptions },
+        // The mock computes nothing, so it has no computation time and no engine records.
+        computed_at: null,
+        evidence: [],
       }),
       { signal, post: true },
     ),

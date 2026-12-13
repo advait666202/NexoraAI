@@ -5,9 +5,8 @@ import { api, isAbort } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/errors";
 import { USE_MOCKS } from "@/lib/api/mode";
 import { MOCK_EXAMPLE_GOAL } from "@/lib/api/mock-example";
-import type { PlanPreview } from "@/lib/api/provisional";
-import type { Goal, RunState } from "@/lib/api/types";
-import { sameGoal } from "@/lib/goal-form";
+import type { Goal, PlanPreview, RunState } from "@/lib/api/types";
+import { type FiguresFor, figuresFor as whoseFigures } from "@/lib/figures-for";
 import { usePlan } from "@/lib/plan-context";
 
 /** The answer to one request, tagged with the key it was made for. */
@@ -18,6 +17,7 @@ interface Settled<T> {
 }
 
 export type GoalSource = "setup" | "mock-example" | "none";
+export type { FiguresFor };
 
 export interface DashboardData {
   goal: Goal | null;
@@ -27,7 +27,12 @@ export interface DashboardData {
     loading: boolean;
     data: PlanPreview | null;
     error: ApiError | null;
-    /** The figures were returned for different inputs from the current goal. */
+    /**
+     * Which goal the figures on screen belong to (lib/figures-for.ts). Every label says so
+     * when it is not the person's own goal.
+     */
+    figuresFor: FiguresFor;
+    /** The figures belong to earlier inputs and are kept while a new answer loads or failed. */
     stale: boolean;
   };
   run: { loading: boolean; data: RunState | null; error: ApiError | null };
@@ -87,6 +92,11 @@ export function useDashboardData(): DashboardData {
   const shownPreview = previewCurrent?.data ?? preview?.data ?? null;
   const runCurrent = run?.key === runRequestKey ? run : null;
 
+  // With no goal from Setup, mock mode shows the example goal itself, so its figures are the
+  // example goal's even though they match the goal in the header.
+  const figuresFor: FiguresFor =
+    goalSource === "mock-example" ? "example-goal" : shownPreview ? whoseFigures(shownPreview.goal, goal) : "your-goal";
+
   return {
     goal,
     goalSource,
@@ -95,7 +105,8 @@ export function useDashboardData(): DashboardData {
       loading: Boolean(goalKey) && !previewCurrent,
       data: shownPreview,
       error: previewCurrent?.error ?? null,
-      stale: Boolean(shownPreview && goal && !sameGoal(shownPreview.goal, goal)),
+      figuresFor,
+      stale: figuresFor === "other-goal",
     },
     run: {
       loading: Boolean(runKey) && !runCurrent,

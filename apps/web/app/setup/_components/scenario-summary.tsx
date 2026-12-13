@@ -1,11 +1,13 @@
 "use client";
 
+import type { EvidenceDetail } from "@/components/evidence-reference";
 import { Tag } from "@/components/tag";
 import type { ApiError } from "@/lib/api/errors";
-import type { PlanPreview } from "@/lib/api/provisional";
-import type { Goal } from "@/lib/api/types";
+import type { Goal, PlanPreview } from "@/lib/api/types";
+import { figuresFor as whoseFigures, GOAL_NOUN } from "@/lib/figures-for";
 import { formatAmount, formatProbability } from "@/lib/format";
-import { type GoalField, type GoalFormValues, sameGoal } from "@/lib/goal-form";
+import type { GoalField, GoalFormValues } from "@/lib/goal-form";
+import { previewEvidence } from "@/lib/preview-evidence";
 import styles from "../setup.module.css";
 
 export type PreviewStatus = "idle" | "loading" | "ready" | "error";
@@ -93,7 +95,7 @@ export function ScenarioSummary({ values, preview, status, error, currentGoal, o
         {preview ? (
           <PreviewFigures
             preview={preview}
-            stale={!currentGoal || !sameGoal(preview.goal, currentGoal)}
+            currentGoal={currentGoal}
             updating={updating}
             error={status === "error" ? error : null}
             onRetry={onRetry}
@@ -169,18 +171,24 @@ function InputRow({
 
 function PreviewFigures({
   preview,
-  stale,
+  currentGoal,
   updating,
   error,
   onRetry,
 }: {
   preview: PlanPreview;
-  stale: boolean;
+  currentGoal: Goal | null;
   updating: boolean;
   error: ApiError | null;
   onRetry: () => void;
 }) {
   const { goal } = preview;
+  // Which goal these figures belong to: every label says so when it is not the person's own.
+  const figuresFor = whoseFigures(goal, currentGoal);
+  const example = figuresFor === "example-goal";
+  const stale = figuresFor === "other-goal";
+  const noun = GOAL_NOUN[figuresFor];
+  const forGoal = figuresFor === "your-goal" ? "" : ` for ${noun}`;
 
   return (
     <>
@@ -196,6 +204,12 @@ function PreviewFigures({
               Try again
             </button>
           </div>
+        ) : example ? (
+          <p>
+            <Tag kind="provisional">Example goal</Tag> Mock mode only has figures for one example goal,
+            so these figures are not for your inputs. With the live API, Nexora returns figures for
+            your own goal.
+          </p>
         ) : stale ? (
           <p>
             <Tag kind="stale">Out of date</Tag> These figures were returned for different inputs
@@ -206,7 +220,8 @@ function PreviewFigures({
 
       <div className={styles.figures} data-stale={stale || updating ? "" : undefined}>
         <p className={styles.computedFor}>
-          Returned for a goal of <span className="num">{formatAmount(goal.target_amount)}</span>{" "}
+          Returned for {example ? "the example goal" : stale ? "your earlier goal" : "a goal"} of{" "}
+          <span className="num">{formatAmount(goal.target_amount)}</span>{" "}
           over <span className="num">{goal.years}</span> years, with{" "}
           <span className="num">{formatAmount(goal.current_savings)}</span> today and{" "}
           <span className="num">{formatAmount(goal.monthly_saving)}</span> a month.
@@ -215,31 +230,47 @@ function PreviewFigures({
         <dl className={styles.figureList}>
           <Figure
             id="future-value"
-            label={`Estimated value after ${goal.years} years`}
+            label={`Estimated value after ${goal.years} years${forGoal}`}
             note="Nominal, before inflation"
             value={formatAmount(preview.future_value)}
-            method="Current savings plus monthly contributions, grown at the expected return with monthly compounding."
+            detail={previewEvidence(
+              preview,
+              "future_value",
+              "Current savings plus monthly contributions, grown at the expected return with monthly compounding.",
+            )}
           />
           <Figure
             id="real-value"
-            label="Today's-money value"
+            label={`Today's-money value${forGoal}`}
             note="The same estimate, adjusted for inflation"
             value={formatAmount(preview.real_value)}
-            method="The nominal estimate above, adjusted to today's money using the inflation assumption."
+            detail={previewEvidence(
+              preview,
+              "real_value",
+              "The nominal estimate above, adjusted to today's money using the inflation assumption.",
+            )}
           />
           <Figure
             id="probability"
-            label="Probability of reaching the goal"
+            label={`Probability of reaching ${noun === "your goal" ? "the goal" : noun}`}
             note="In today's money, across simulated market paths"
             value={formatProbability(preview.p_goal_real)}
-            method="Monte Carlo simulation: the share of simulated paths, at the volatility assumption, that end at or above the goal in today's money. An estimate, not a forecast."
+            detail={previewEvidence(
+              preview,
+              "p_goal_real",
+              "Monte Carlo simulation: the share of simulated paths, at the volatility assumption, that end at or above the goal in today's money. An estimate, not a forecast.",
+            )}
           />
           <Figure
             id="required-monthly"
-            label="Monthly contribution needed"
+            label={`Monthly contribution needed${forGoal}`}
             note="To reach the goal in today's money"
             value={formatAmount(preview.required_monthly_saving)}
-            method="The end-of-month amount that reaches the goal in today's money at the expected return and inflation assumptions."
+            detail={previewEvidence(
+              preview,
+              "required_monthly_saving",
+              "The end-of-month amount that reaches the goal in today's money at the expected return and inflation assumptions.",
+            )}
           />
         </dl>
       </div>
@@ -252,13 +283,13 @@ function Figure({
   label,
   note,
   value,
-  method,
+  detail,
 }: {
   id: string;
   label: string;
   note: string;
   value: string;
-  method: string;
+  detail: EvidenceDetail;
 }) {
   return (
     <div className={styles.figure}>
@@ -275,21 +306,27 @@ function Figure({
           <dl className={styles.evidenceList} id={`${id}-evidence`}>
             <div>
               <dt>Source</dt>
-              <dd>Nexora engine, from your inputs and the planning assumptions.</dd>
+              <dd>{detail.source}</dd>
             </div>
             <div>
               <dt>Method</dt>
-              <dd>{method}</dd>
+              <dd>{detail.method}</dd>
             </div>
             <div>
               <dt>Date</dt>
-              <dd>
-                <Tag kind="provisional">Not provided by the API</Tag>
-              </dd>
+              <dd>{detail.date ?? <Tag kind="provisional">Not provided by the API</Tag>}</dd>
             </div>
             <div>
               <dt>Link</dt>
-              <dd>None. The engine computed this figure; there is no external source.</dd>
+              <dd>
+                {detail.url ? (
+                  <a href={detail.url} target="_blank" rel="noopener noreferrer">
+                    Open the source<span className="visually-hidden"> (opens in a new tab)</span>
+                  </a>
+                ) : (
+                  "None. The engine computed this figure; there is no external source."
+                )}
+              </dd>
             </div>
             <div>
               <dt>Status</dt>

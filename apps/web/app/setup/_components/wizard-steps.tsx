@@ -1,8 +1,7 @@
 "use client";
 
 import { Tag } from "@/components/tag";
-import type { PreviewAssumptions } from "@/lib/api/provisional";
-import type { RiskLevel } from "@/lib/api/types";
+import type { PlanAssumptions, RiskLevel } from "@/lib/api/types";
 import { formatRate } from "@/lib/format";
 import type { GoalErrors, GoalField, GoalFormValues } from "@/lib/goal-form";
 import styles from "../setup.module.css";
@@ -153,7 +152,7 @@ export function RiskStep({ values, errors, onChange, onBlur }: FieldProps) {
 }
 
 /** Planning assumptions supplied with the preview: read-only (request A9 would make them inputs). */
-export function Assumptions({ assumptions }: { assumptions: PreviewAssumptions | null }) {
+export function Assumptions({ assumptions }: { assumptions: PlanAssumptions | null }) {
   return (
     <section className={styles.assumptions} aria-labelledby="assumptions-heading">
       <div className={styles.sectionHead}>

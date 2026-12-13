@@ -3,14 +3,14 @@
 import { EvidenceReference } from "@/components/evidence-reference";
 import { Tag } from "@/components/tag";
 import type { ApiError } from "@/lib/api/errors";
-import type { PlanPreview } from "@/lib/api/provisional";
-import type { RunState } from "@/lib/api/types";
-import { formatRate } from "@/lib/format";
+import type { PlanPreview, RunState } from "@/lib/api/types";
+import { type FiguresFor, GOAL_NOUN } from "@/lib/figures-for";
+import { formatRate, formatUtc } from "@/lib/format";
 import styles from "../dashboard.module.css";
 
 interface AssumptionsChapterProps {
   id: string;
-  preview: { data: PlanPreview | null; error: ApiError | null; stale: boolean };
+  preview: { data: PlanPreview | null; error: ApiError | null; figuresFor: FiguresFor; stale: boolean };
   run: RunState | null;
 }
 
@@ -35,7 +35,10 @@ export function AssumptionsChapter({ id, preview, run }: AssumptionsChapterProps
 
       {assumptions ? (
         <table className={styles.table}>
-          <caption>Planning assumptions behind every estimate</caption>
+          <caption>
+            Planning assumptions behind every estimate
+            {preview.figuresFor === "your-goal" ? null : `, as used for ${GOAL_NOUN[preview.figuresFor]}`}
+          </caption>
           <thead>
             <tr>
               <th scope="col">Assumption</th>
@@ -53,7 +56,7 @@ export function AssumptionsChapter({ id, preview, run }: AssumptionsChapterProps
                     subject={`the ${row.label.toLowerCase()} assumption`}
                     detail={{
                       source: "Supplied by Nexora with the preview response.",
-                      date: null,
+                      date: preview.data?.computed_at ? formatUtc(preview.data.computed_at) : null,
                       url: null,
                       status: { kind: "assumption", label: "Supplied by Nexora" },
                     }}
@@ -80,7 +83,11 @@ export function AssumptionsChapter({ id, preview, run }: AssumptionsChapterProps
           <div>
             <dt>Estimate date</dt>
             <dd>
-              <Tag kind="provisional">Not provided by the API</Tag>
+              {preview.data?.computed_at ? (
+                <>Computed by the engine on {formatUtc(preview.data.computed_at)}</>
+              ) : (
+                <Tag kind="provisional">Not provided by the API</Tag>
+              )}
             </dd>
           </div>
           <div>
@@ -88,8 +95,15 @@ export function AssumptionsChapter({ id, preview, run }: AssumptionsChapterProps
             <dd>
               {!preview.data ? (
                 "No estimate yet"
+              ) : preview.figuresFor === "example-goal" ? (
+                <>
+                  <Tag kind="provisional">Example goal</Tag> No. Mock mode only has figures for the example
+                  goal.
+                </>
               ) : preview.stale ? (
-                <Tag kind="stale">Out of date</Tag>
+                <>
+                  <Tag kind="stale">Out of date</Tag> No. These figures were returned for your earlier goal.
+                </>
               ) : (
                 <Tag kind="input">Yes, returned for your current goal</Tag>
               )}

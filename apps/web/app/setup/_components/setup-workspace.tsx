@@ -6,12 +6,13 @@ import { DotField } from "@/components/dots/dot-field";
 import { goalTarget, horizonSteps, positionBlocks, riskBands, stageIcons } from "@/components/dots/shapes";
 import { api, isAbort } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/errors";
-import type { PlanPreview } from "@/lib/api/provisional";
+import type { PlanPreview } from "@/lib/api/types";
 import {
   EMPTY_GOAL_FORM,
   type GoalErrors,
   type GoalField,
   type GoalFormValues,
+  goalToForm,
   validateGoal,
 } from "@/lib/goal-form";
 import { usePlan } from "@/lib/plan-context";
@@ -55,10 +56,15 @@ function toServerErrors(error: unknown): GoalErrors {
  * shape only; every figure on the review step comes from POST /plan/preview.
  */
 export function SetupWorkspace() {
-  const [step, setStep] = useState(0);
+  const plan = usePlan();
+  // Coming back to edit a goal (for example from the Dashboard's "Edit your goal"): start from
+  // that goal on the review step, where every input has its own Edit button.
+  const [step, setStep] = useState(() => (plan.goal ? REVIEW : 0));
   /** Forward slides new content in from the right; Back from the left (choreograph skill). */
   const [direction, setDirection] = useState<"forward" | "back">("forward");
-  const [values, setValues] = useState<GoalFormValues>(EMPTY_GOAL_FORM);
+  const [values, setValues] = useState<GoalFormValues>(() =>
+    plan.goal ? goalToForm(plan.goal) : EMPTY_GOAL_FORM,
+  );
   const [touched, setTouched] = useState<Partial<Record<GoalField, boolean>>>({});
   const [serverErrors, setServerErrors] = useState<GoalErrors>({});
 
@@ -72,7 +78,7 @@ export function SetupWorkspace() {
   const questionRef = useRef<HTMLHeadingElement>(null);
   const firstRender = useRef(true);
   const retryNow = useRef(false);
-  const { setGoal: setPlanGoal, setRunId: setPlanRunId } = usePlan();
+  const { setGoal: setPlanGoal, setRunId: setPlanRunId } = plan;
 
   function retryPreview() {
     retryNow.current = true;
