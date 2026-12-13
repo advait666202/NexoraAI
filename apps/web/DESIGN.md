@@ -71,6 +71,10 @@ Every tag carries its word; no state is shown by colour alone.
 | premium-website-workflow | Structure, then motion, then polish, checked in the browser | Lenis smooth scroll (spec 8.4: native scrolling) |
 | gsap-react | `useGSAP` with scope, `contextSafe` patterns, `matchMedia` for reduced motion, cleanup | ScrollTrigger pinning and scrub |
 
+## Dark theme
+
+An opt-in dark theme (the toggle in the top bar) overrides the colour tokens under `:root[data-theme="dark"]`, using the surfaces and inks in `docs/dark-spatial-direction.md` section 2. Light remains the default required by design-spec section 3. In dark, lavender takes the accent's job (focus, selection, primary action) and crimson is the alert colour; financial figures stay off-white. The showcase's purple atmospheric field and spatial drift are not used in the app.
+
 ## Brand mark
 
 Spec section 9 describes an original N monogram, but no approved mark file exists yet. The shell shows the wordmark as text and the favicon is intentionally empty.

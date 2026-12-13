@@ -45,6 +45,56 @@
   gap: var(--space-md);
 }
 
+.topbarTools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-left: auto;
+}
+
+.themeToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 2.75rem;
+  padding: 0 var(--space-sm);
+  font-weight: 550;
+  font-size: var(--type-body);
+  color: var(--ink-primary);
+  background: var(--surface);
+  border: 1px solid var(--control-edge);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  transition:
+    border-color var(--motion-fast) var(--ease-standard),
+    transform var(--motion-instant) var(--ease-standard);
+}
+
+.themeToggle[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.themeIcon {
+  flex: none;
+}
+
+.themeToggle:active {
+  transform: scale(0.98);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .themeToggle:hover {
+    border-color: var(--ink-primary);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .themeToggle:active {
+    transform: none;
+  }
+}
+
 .mockBadge {
   font-size: var(--type-label);
   font-weight: 550;
@@ -232,9 +282,6 @@
     justify-content: flex-end;
   }
 
-  .topbar:not(:has(.mockBadge)) {
-    display: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

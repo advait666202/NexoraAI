@@ -3,6 +3,7 @@ import { USE_MOCKS } from "@/lib/api/mode";
 import { PlanProvider } from "@/lib/plan-context";
 import { ApiStatus } from "./api-status";
 import { NavList } from "./nav-list";
+import { ThemeToggle } from "./theme-toggle";
 import styles from "./shell.module.css";
 
 const DISCLAIMER = "Decision support only. Not regulated financial advice.";
@@ -36,11 +37,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </nav>
             </details>
           </div>
-          {USE_MOCKS ? (
-            <p className={styles.mockBadge}>
-              Mock data<span className="visually-hidden">: figures are fixed examples, not live results</span>
-            </p>
-          ) : null}
+          <div className={styles.topbarTools}>
+            {USE_MOCKS ? (
+              <p className={styles.mockBadge}>
+                Mock data<span className="visually-hidden">: figures are fixed examples, not live results</span>
+              </p>
+            ) : null}
+            <ThemeToggle />
+          </div>
         </header>
 
         <main id="main" tabIndex={-1} className={styles.main}>
