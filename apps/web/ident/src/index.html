@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Nexora ident generator</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #080b12;
+        color: #eef1f6;
+        font: 14px/1.4 system-ui, sans-serif;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 16 / 9;
+      }
+      p {
+        margin: 12px 16px;
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "/vendor/three/build/three.module.js",
+          "three/addons/": "/vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas width="1920" height="1080"></canvas>
+    <p id="status">Loading.</p>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

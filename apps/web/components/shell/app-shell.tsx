@@ -2,6 +2,8 @@ import Link from "next/link";
 import { USE_MOCKS } from "@/lib/api/mode";
 import { PlanProvider } from "@/lib/plan-context";
 import { Advisor } from "@/components/advisor/advisor";
+import { LaunchIdent } from "@/components/ident/launch-ident";
+import { ReplayIntroButton } from "@/components/ident/replay-intro-button";
 import { ApiStatus } from "./api-status";
 import { ControlSidebar } from "./control-sidebar";
 import { MotionToggle } from "./motion-toggle";
@@ -22,7 +24,8 @@ const GUARDRAILS = [
 /**
  * Interactive direction: a white top header (wordmark, destinations, mock badge, theme),
  * the content canvas, and a footer with the guardrails and the mandatory disclaimer. The
- * Ask Nexora launcher sits over every page and reads the same plan as the screens.
+ * Ask Nexora launcher sits over every page and reads the same plan as the screens. The launch
+ * introduction plays over the home page once per page load; the footer can replay it.
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
@@ -75,11 +78,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <p className={styles.disclaimer}>{DISCLAIMER}</p>
             <div className={styles.footerMeta}>
               <ApiStatus />
-              <MotionToggle />
+              <div className={styles.footerActions}>
+                <ReplayIntroButton className={styles.motionToggle} />
+                <MotionToggle />
+              </div>
             </div>
           </div>
         </footer>
         <Advisor />
+        <LaunchIdent />
       </div>
     </PlanProvider>
   );
