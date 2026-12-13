@@ -34,6 +34,18 @@ export const EMPTY_GOAL_FORM: GoalFormValues = {
 
 export type GoalErrors = Partial<Record<GoalField, string>>;
 
+/** The form as it was for a goal Setup already accepted, so the person can edit it. */
+export function goalToForm(goal: Goal): GoalFormValues {
+  return {
+    target_amount: String(goal.target_amount),
+    years: String(goal.years),
+    current_savings: String(goal.current_savings),
+    monthly_saving: String(goal.monthly_saving),
+    risk_comfort: goal.risk_comfort,
+    exclusions: goal.exclusions.join(", "),
+  };
+}
+
 /** Accepts "1,000,000", "1 000 000" or "1000000". Returns null when not a finite number. */
 function readNumber(raw: string): number | null {
   const cleaned = raw.replace(/[\s,]/g, "");

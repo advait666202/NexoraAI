@@ -16,6 +16,7 @@ from nexora.schemas.common import (
     RiskLevel,
 )
 from nexora.schemas.goal import Goal, InvestorProfile
+from nexora.schemas.plan import PlanAssumptions, PlanPreview
 from nexora.schemas.quant import (
     MonteCarloResult,
     RiskMetrics,
@@ -53,6 +54,8 @@ __all__ = [
     "MarketResearch",
     "MonteCarloResult",
     "NexoraModel",
+    "PlanAssumptions",
+    "PlanPreview",
     "PriceSeries",
     "RiskLevel",
     "RiskMetrics",

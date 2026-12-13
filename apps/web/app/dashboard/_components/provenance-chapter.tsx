@@ -2,8 +2,8 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import type { PlanPreview } from "@/lib/api/provisional";
-import type { Goal } from "@/lib/api/types";
+import type { Goal, PlanPreview } from "@/lib/api/types";
+import { type FiguresFor, INPUTS_TITLE } from "@/lib/figures-for";
 import { formatAmount, formatProbability, formatRate } from "@/lib/format";
 import { MOTION, MOTION_QUERIES, gsap, useGSAP } from "@/lib/gsap";
 import { useTheme } from "@/lib/theme";
@@ -41,7 +41,17 @@ function useWebGL(): boolean {
  * estimate. The HTML layer is the real content (labels, values, keyboard control) and stays
  * complete without WebGL; the 3D layer underneath draws the plates and paths.
  */
-export function ProvenanceChapter({ id, goal, preview }: { id: string; goal: Goal; preview: PlanPreview | null }) {
+export function ProvenanceChapter({
+  id,
+  goal,
+  preview,
+  figuresFor,
+}: {
+  id: string;
+  goal: Goal;
+  preview: PlanPreview | null;
+  figuresFor: FiguresFor;
+}) {
   const rootRef = useRef<HTMLElement>(null);
   const draw = useRef<DrawProgress>({ progress: 0 });
   const trace = useRef<DrawProgress>({ progress: 1 });
@@ -149,8 +159,15 @@ export function ProvenanceChapter({ id, goal, preview }: { id: string; goal: Goa
         <p className={styles.scope}>Amounts in AED</p>
       </div>
       <p className={styles.chapterLead}>
-        Every estimate comes from your inputs and the planning assumptions, passed through the Nexora
-        engine. Select any item to trace what feeds it and what it feeds.
+        {figuresFor === "your-goal" ? (
+          <>Every estimate comes from your inputs and the planning assumptions, passed through the Nexora engine.</>
+        ) : (
+          <>
+            Every estimate here comes from the {figuresFor === "example-goal" ? "example goal's" : "earlier goal's"}{" "}
+            inputs, not yours, and the planning assumptions, passed through the Nexora engine.
+          </>
+        )}{" "}
+        Select any item to trace what feeds it and what it feeds.
       </p>
 
       <div className={styles.map} data-webgl={webgl ? "" : undefined}>
@@ -171,7 +188,7 @@ export function ProvenanceChapter({ id, goal, preview }: { id: string; goal: Goa
                 className={styles.mapColumnTitle}
                 style={{ left: `${(([-4.5, -1.5, 1.5, 4.5][COLUMNS.indexOf(column)] + VIEW.width / 2) / VIEW.width) * 100}%` }}
               >
-                {column.title}
+                {column.id === "input" ? INPUTS_TITLE[figuresFor] : column.title}
               </h3>
               <ul>
                 {NODES.filter((node) => node.column === column.id).map((node) => {

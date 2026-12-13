@@ -6,6 +6,32 @@ Viewports: laptop 1440 × 900 and phone 390 × 844, plus spot checks at 320, 768
 
 ---
 
+## Step 7: Outcome mismatch fix (`b/dashboard-goal-mismatch`), 2026-12-13
+
+What changed: the mock preview always answers for the example goal (the base case, 1,000,000 AED over 20 years) and echoes it, so for any other Setup goal the Dashboard header showed the person's goal while the outcome, provenance and assumptions chapters showed the example goal's figures under labels such as "against your goal" and "Your input". Now `use-dashboard-data.ts` reports `figuresFor` (`your-goal`, `example-goal` in mock mode, `other-goal` for an earlier answer kept while reloading). When it is not `your-goal`, a panel above the chapters names both goals side by side with "Edit your goal" (and "Ask again" with the real API), and every figure label names the goal it belongs to. Setup's quick preview does the same, with an "Example goal" tag instead of "Out of date" in mock mode. The API now has `POST /api/v1/plan/preview`, so with the real API the figures match any goal; its per-figure evidence records give the evidence date. "Edit your goal" reopens Setup on the review step with the goal's inputs.
+
+Run as: `npm run lint` and `npx tsc --noEmit` clean; `npm run build` with and without `NEXT_PUBLIC_USE_MOCKS=1`, served by `next start` on port 3000. Real-API runs: FastAPI on port 8000 (`uvicorn main:app`) behind a local proxy on port 3100 that mirrors the `vercel.json` rewrites (`/api/v1/*` to the API, everything else to Next). Playwright MCP in headless Chromium at 1440 × 900 and 390 × 844. API: `pytest` 180 passed (14 Postgres tests skipped without `TEST_DATABASE_URL`), `ruff check` clean.
+
+| Check | Result |
+|---|---|
+| Mock, Setup review with 500,000 / 15 years | Pass: "Example goal" tag and "Mock mode only has figures for one example goal"; labels read "Estimated value after 20 years for the example goal", "Probability of reaching the example goal"; no "Out of date" tag; figures not faded |
+| Mock, Dashboard with that goal | Pass: header "A goal of 500,000 AED in 15 years"; panel "These figures are for a different goal" with Your goal (500,000, 15 years) beside Example goal (1,000,000, 20 years), differing rows marked "Differs"; "Edit your goal" only, no "Ask again" |
+| Mock, outcome labels | Pass: "Estimated value at year 20 against the example goal", goal mark "Example goal 1,000,000", "Monthly contribution needed for the example goal" with no "You entered … a month", Time horizon card "Horizon these figures use 20 years … Your own horizon is 15 years" with an Example goal tag |
+| Mock, provenance and assumptions | Pass: input column titled "Example inputs"; caption "… as used for the example goal"; "Matches your goal: Example goal. No. Mock mode only has figures for the example goal." |
+| Edit your goal | Pass: Setup opens on "Review your plan" with 500000 / 15 / 20000 / 1500 / Cautious kept |
+| Mock, phone 390 | Pass: the two goal cards stack; no horizontal overflow |
+| Real API, same goal | Pass: no mock badge; Setup and Dashboard show the engine's figures for 500,000 / 15 years (585,196 / 375,615 / 18% / 2,060); "against your goal", "Goal 500,000", "You entered 1,500 a month"; no panel; Evidence shows "Nexora engine: time value of money. Published by Nexora AI." dated "13 Dec 2026, 08:04 UTC"; Freshness "Computed by the engine on 13 Dec 2026, 08:04 UTC" |
+| Real API, earlier answer | Pass (the response's echoed goal was changed in the browser to 800,000 / 12 years to force it): panel names Your goal and Earlier goal (Out of date) with "Ask again"; outcome reads "against your earlier goal", goal mark "Earlier goal 800,000", figures faded; "Ask again" fetched the real answer and the panel went away |
+| Console | No errors (the known `THREE.Clock` deprecation and a CSS preload warning from Next only) |
+
+Seen, not changed: on the phone the Menu panel stays open after choosing a destination (the existing `<details>` menu; DESIGN.md already notes base-ui would fix its Escape handling).
+
+Not tested: Firefox and Safari, screen readers, the Vercel preview.
+
+Screenshots: `g-setup-example-goal-1440.png`, `g-setup-example-goal-390.png`, `g-dashboard-example-goal-1440.png`, `g-dashboard-example-goal-full.png`, `g-dashboard-outcome-example-1440.png`, `g-dashboard-example-goal-390.png`, `g-setup-api-own-goal-1440.png`, `g-dashboard-api-own-goal-1440.png`, `g-dashboard-api-earlier-goal-1440.png`.
+
+---
+
 ## Step 6: Motion pass (`b/ui-interactive`), 2026-12-13
 
 What changed: Zedan found the motion too limited and the Home intro not working. Diagnosis: the hero text was fully on screen from the first frame and the dots only grew in place for half a second, so nothing read as an intro. DataVendor's dot fields turned out to be halftone renderings of moving 3D scenes, so the dot engine was rebuilt to render procedural scenes of Nexora's own every frame, with particle intros, particle morphs and a pointer lens. Choreography follows the choreograph and gsap-scrolltrigger skills.

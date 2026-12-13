@@ -4,11 +4,13 @@ What the frontend (Part B) needs from the API that `docs/Nexora_AI_Tech_Stack.md
 
 The frontend builds on stand-in types for these (`apps/web/lib/api/provisional.ts`) and on mock data (`NEXT_PUBLIC_USE_MOCKS=1`). When a contract is published, only `lib/api/` changes; the screens do not.
 
-Last updated with: `b/ui-dashboard` (Dashboard).
+Last updated with: `b/dashboard-goal-mismatch` (A1 done; A3 done for the preview).
 
 ---
 
 ## A1. `[for A] Document the POST /api/v1/plan/preview response`
+
+**Status: done in `b/dashboard-goal-mismatch`.** The route is in `apps/api/main.py`, the response model is `PlanPreview` in `nexora/schemas/plan.py`, and the example is in `docs/api-examples.md`. It returns every field below plus `p_goal_nominal`, `computed_at` and one evidence record per figure. The frontend type moved from `lib/api/provisional.ts` to `lib/api/types.ts`. The original request is kept below for the record.
 
 - **Why:** The Setup screen shows the live preview. Section 7 says the route returns "instant TVM and Monte Carlo" figures, but no schema or example defines the response, so the frontend cannot type it.
 - **Screen:** Setup, Plan preview panel.
@@ -33,6 +35,8 @@ Last updated with: `b/ui-dashboard` (Dashboard).
 - **Part C dependency:** no.
 
 ## A3. `[for A] Evidence for engine-computed figures`
+
+**Status: done for the preview in `b/dashboard-goal-mismatch`.** `POST /plan/preview` returns an `Evidence` record per figure (`source_id` `preview:<field>`, `url` null, `retrieved_at` the computation time); Setup and the Dashboard show its source and date. Still open for `RiskMetrics`, `MonteCarloResult` and `StrategyCandidates` in a run.
 
 - **Why:** Every financial figure must lead to its evidence (source, date, link) from the screen it appears on. The schema allows `Evidence.url = null` for figures the engine computed itself, but no output links a figure to an `Evidence` record: the preview response, `RiskMetrics`, `MonteCarloResult` and `StrategyCandidates` carry no `source_id`. Today the Setup screen can only say "Nexora engine, no external data" and shows the date as "Not provided by the API".
 - **Screens:** Setup now; Review, Evidence and Report later.

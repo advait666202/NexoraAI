@@ -655,6 +655,118 @@
   color: var(--ink-secondary);
 }
 
+/*
+ * Goal mismatch: the figures on screen belong to another goal. A dashed amber edge, the same
+ * signal as the provisional and stale tags, plus words; never colour alone.
+ */
+.mismatch {
+  display: grid;
+  gap: var(--space-md);
+  margin-bottom: var(--space-xl);
+  padding: var(--space-lg);
+  background: var(--surface-raised);
+  border: 1px dashed var(--neon-amber);
+  border-radius: var(--radius-control);
+  box-shadow: inset 0 1px 0 var(--rim);
+}
+
+.mismatch[data-kind="other-goal"] {
+  border-style: solid;
+}
+
+.mismatchHead {
+  display: grid;
+  gap: var(--space-xs);
+  max-width: 62ch;
+}
+
+.mismatchTitle {
+  font-size: var(--type-h2);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.mismatchLead {
+  color: var(--ink-body);
+  line-height: 1.55;
+}
+
+.goalPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gutter);
+}
+
+.goalCard {
+  display: grid;
+  align-content: start;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  background: var(--surface);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-control);
+}
+
+.goalCardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+
+.goalCardHead h3 {
+  font-size: var(--type-h3);
+  font-weight: 600;
+}
+
+.goalCardList > div {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) minmax(0, 1.2fr);
+  gap: var(--space-sm);
+  padding: var(--space-2xs) 0;
+  border-top: 1px solid var(--rule);
+}
+
+.goalCardList dt {
+  color: var(--ink-secondary);
+}
+
+.goalCardList dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-xs);
+}
+
+/* A quiet word, not a link: the two goals differ on this input. */
+.differs {
+  font-size: var(--type-label);
+  font-weight: 550;
+  line-height: 1.35;
+  padding: 0 var(--space-2xs);
+  color: var(--ink-secondary);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-control);
+}
+
+.goalCardNote {
+  color: var(--ink-secondary);
+  font-size: var(--type-body);
+}
+
+.mismatchActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.secondaryButton:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
 /* Narrower windows: the page stays usable without horizontal scrolling. */
 @media (max-width: 74.9375rem) {
   .chapters {
@@ -746,6 +858,10 @@
   .table {
     display: block;
     overflow-x: auto;
+  }
+
+  .goalPair {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

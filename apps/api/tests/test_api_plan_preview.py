@@ -1,0 +1,110 @@
+"""POST /api/v1/plan/preview. Part A: Advait. The engine figures themselves are tested by
+test_engine_tvm.py and test_engine_monte_carlo.py (Part C); this checks the route."""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime
+
+import pytest
+from fastapi.testclient import TestClient
+
+from main import app
+from nexora.plan import DEFAULT_ASSUMPTIONS, preview_plan
+from nexora.schemas import Goal
+
+client = TestClient(app)
+
+BASE_CASE = {
+    "target_amount": 1_000_000,
+    "years": 20,
+    "current_savings": 50_000,
+    "monthly_saving": 2_500,
+    "risk_comfort": "balanced",
+    "exclusions": [],
+}
+
+
+def test_base_case_reproduces_section_6_1():
+    response = client.post("/api/v1/plan/preview", json=BASE_CASE)
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["goal"] == BASE_CASE
+    assert body["assumptions"] == {"annual_rate": 0.08, "inflation": 0.03, "volatility": 0.15}
+    assert round(body["future_value"]) == 1_718_891
+    assert round(body["real_value"]) == 951_708
+    assert round(body["required_monthly_saving"]) == 2_648
+    assert body["p_goal_real"] == pytest.approx(0.3603, abs=0.0005)
+    assert body["p_goal_nominal"] == pytest.approx(0.8183, abs=0.0005)
+
+
+def test_other_goals_get_their_own_figures_and_echo():
+    goal = {**BASE_CASE, "target_amount": 500_000, "years": 15, "monthly_saving": 1_500}
+
+    body = client.post("/api/v1/plan/preview", json=goal).json()
+
+    assert body["goal"] == goal
+    assert round(body["future_value"]) != 1_718_891
+    assert body["required_monthly_saving"] > 0
+    assert 0 <= body["p_goal_real"] <= 1
+
+
+def test_same_goal_gives_the_same_figures():
+    first = client.post("/api/v1/plan/preview", json=BASE_CASE).json()
+    second = client.post("/api/v1/plan/preview", json=BASE_CASE).json()
+
+    for field in ("future_value", "real_value", "required_monthly_saving", "p_goal_real"):
+        assert first[field] == second[field]
+
+
+def test_every_figure_has_an_engine_evidence_record():
+    at = datetime(2026, 12, 13, 9, 30, tzinfo=UTC)
+    preview = preview_plan(Goal.model_validate(BASE_CASE), now=at)
+
+    ids = {record.source_id for record in preview.evidence}
+    assert ids == {
+        "preview:future_value",
+        "preview:real_value",
+        "preview:required_monthly_saving",
+        "preview:p_goal_real",
+        "preview:p_goal_nominal",
+    }
+    assert preview.computed_at == at
+    for record in preview.evidence:
+        assert record.url is None
+        assert record.retrieved_at == at
+    future = next(r for r in preview.evidence if r.source_id == "preview:future_value")
+    assert future.claim == "Nominal value after 20 years: AED 1,718,891"
+
+
+def test_savings_already_enough_needs_no_monthly_saving():
+    goal = {**BASE_CASE, "target_amount": 10_000, "current_savings": 50_000, "monthly_saving": 0}
+
+    body = client.post("/api/v1/plan/preview", json=goal).json()
+
+    assert body["required_monthly_saving"] == 0
+    assert body["p_goal_real"] > 0.9
+
+
+def test_assumptions_are_the_platform_defaults():
+    body = client.post("/api/v1/plan/preview", json={**BASE_CASE, "risk_comfort": "bold"}).json()
+
+    assert body["assumptions"] == DEFAULT_ASSUMPTIONS.model_dump()
+
+
+@pytest.mark.parametrize(
+    "change, field",
+    [
+        ({"target_amount": 0}, "target_amount"),
+        ({"years": 0}, "years"),
+        ({"years": 51}, "years"),
+        ({"current_savings": -1}, "current_savings"),
+        ({"risk_comfort": "reckless"}, "risk_comfort"),
+        ({"unknown_field": 1}, "unknown_field"),
+    ],
+)
+def test_invalid_goals_get_fastapi_422_naming_the_field(change, field):
+    response = client.post("/api/v1/plan/preview", json={**BASE_CASE, **change})
+
+    assert response.status_code == 422
+    assert any(problem["loc"][-1] == field for problem in response.json()["detail"])

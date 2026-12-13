@@ -7,6 +7,7 @@ import { Tag } from "@/components/tag";
 import { formatAmount } from "@/lib/format";
 import { AssumptionsChapter } from "./assumptions-chapter";
 import { ChapterNav, type Chapter } from "./chapter-nav";
+import { GoalMismatch } from "./goal-mismatch";
 import { OptionsChapter } from "./options-chapter";
 import { OutcomeChapter } from "./outcome-chapter";
 import { ProvenanceChapter } from "./provenance-chapter";
@@ -28,6 +29,8 @@ const CHAPTERS: Chapter[] = [
 export function DashboardView() {
   const data = useDashboardData();
   const { goal, goalSource } = data;
+  const { figuresFor } = data.preview;
+  const figuresGoal = data.preview.data?.goal ?? null;
 
   if (!goal) {
     return (
@@ -76,8 +79,18 @@ export function DashboardView() {
 
       <div className={styles.layout}>
         <div className={styles.chapters}>
+          {goalSource === "setup" && figuresGoal && figuresFor !== "your-goal" ? (
+            <GoalMismatch
+              yourGoal={goal}
+              figuresGoal={figuresGoal}
+              figuresFor={figuresFor}
+              loading={data.preview.loading}
+              error={data.preview.error}
+              onRetry={data.retry}
+            />
+          ) : null}
           <OutcomeChapter id="outcome" goal={goal} preview={data.preview} onRetry={data.retry} />
-          <ProvenanceChapter id="build" goal={goal} preview={data.preview.data} />
+          <ProvenanceChapter id="build" goal={goal} preview={data.preview.data} figuresFor={figuresFor} />
           <OptionsChapter id="options" runId={data.runId} run={data.run} onRetry={data.retry} />
           <AssumptionsChapter id="assumptions" preview={data.preview} run={data.run.data} />
         </div>

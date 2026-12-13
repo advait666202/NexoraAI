@@ -230,6 +230,40 @@ export interface RunState {
   validation_report: ValidationReport | null;
 }
 
+/** Planning assumptions the engine used for one preview (schemas/plan.py). Rates are decimals. */
+export interface PlanAssumptions {
+  /** Expected annual return, compounded monthly (0.08 = 8% a year). */
+  annual_rate: number;
+  /** Annual inflation, compounded yearly (0.03 = 3% a year). */
+  inflation: number;
+  /** Annual volatility used by the simulation (0.15 = 15% a year). */
+  volatility: number;
+}
+
+/** Response of POST /api/v1/plan/preview (schemas/plan.py, docs/api-examples.md). */
+export interface PlanPreview {
+  /** The goal these figures were computed for, echoed back unchanged by the API. */
+  goal: Goal;
+  assumptions: PlanAssumptions;
+  /** Nominal value of the plan at the horizon, in AED (engine.future_value). */
+  future_value: number;
+  /** future_value in today's money, in AED (engine.real_value). */
+  real_value: number;
+  /** Monthly saving that reaches the goal in today's money, in AED (engine.required_monthly_saving). */
+  required_monthly_saving: number;
+  /** Share of simulated paths that reach the goal in today's money, 0 to 1. */
+  p_goal_real: number;
+  /** Share of simulated paths that reach the goal amount before inflation, 0 to 1. */
+  p_goal_nominal: number;
+  /**
+   * When the engine computed the figures (UTC). The API always sends it; only the mock
+   * adapter, which computes nothing, sends null.
+   */
+  computed_at: IsoDateTime | null;
+  /** One engine record per figure, source_id "preview:<field>" (url is null). */
+  evidence: Evidence[];
+}
+
 /** GET /api/v1/health, from docs/api-examples.md. */
 export interface Health {
   status: string;

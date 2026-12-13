@@ -20,6 +20,8 @@ export interface ProvenanceEdge {
 }
 
 export const COLUMNS: { id: Column; title: string }[] = [
+  // Shown as "Example inputs" or "Earlier inputs" when the figures belong to another goal
+  // (INPUTS_TITLE in lib/figures-for.ts).
   { id: "input", title: "Your inputs" },
   { id: "assumption", title: "Planning assumptions" },
   { id: "engine", title: "Nexora engine" },

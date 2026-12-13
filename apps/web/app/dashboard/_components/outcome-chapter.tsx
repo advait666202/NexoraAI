@@ -1,12 +1,13 @@
 "use client";
 
 import { useRef } from "react";
-import { EvidenceReference, type EvidenceDetail } from "@/components/evidence-reference";
+import { EvidenceReference } from "@/components/evidence-reference";
 import { Tag } from "@/components/tag";
 import type { ApiError } from "@/lib/api/errors";
-import type { PlanPreview } from "@/lib/api/provisional";
-import type { Goal } from "@/lib/api/types";
+import type { Goal, PlanPreview } from "@/lib/api/types";
+import { type FiguresFor, GOAL_NAME, GOAL_NOUN } from "@/lib/figures-for";
 import { formatAmount, formatProbability, formatRate } from "@/lib/format";
+import { previewEvidence } from "@/lib/preview-evidence";
 import { DotField } from "@/components/dots/dot-field";
 import type { DotShape } from "@/components/dots/shapes";
 import { MOTION, MOTION_QUERIES, gsap, useGSAP } from "@/lib/gsap";
@@ -15,14 +16,14 @@ import styles from "../dashboard.module.css";
 interface OutcomeChapterProps {
   id: string;
   goal: Goal;
-  preview: { loading: boolean; data: PlanPreview | null; error: ApiError | null; stale: boolean };
+  preview: {
+    loading: boolean;
+    data: PlanPreview | null;
+    error: ApiError | null;
+    figuresFor: FiguresFor;
+    stale: boolean;
+  };
   onRetry: () => void;
-}
-
-const ENGINE = "Nexora engine, from your inputs and the planning assumptions.";
-
-function engineEvidence(method: string): EvidenceDetail {
-  return { source: ENGINE, method, date: null, url: null, status: { kind: "model", label: "Model output" } };
 }
 
 /**
@@ -91,10 +92,16 @@ export function OutcomeChapter({ id, goal, preview, onRetry }: OutcomeChapterPro
 
       <div className={styles.notice} aria-live="polite">
         {preview.loading && data ? <p>Updating the estimate for your goal…</p> : null}
+        {preview.figuresFor === "example-goal" ? (
+          <p>
+            <Tag kind="provisional">Example goal</Tag> Every figure in this chapter is for the example
+            goal, not for the goal you set up.
+          </p>
+        ) : null}
         {!preview.loading && preview.stale ? (
           <p>
-            <Tag kind="stale">Out of date</Tag> These figures were returned for different inputs
-            from your current goal.
+            <Tag kind="stale">Out of date</Tag> These figures were returned for your earlier goal, not
+            for your current goal.
           </p>
         ) : null}
         {preview.error && data ? (
@@ -108,7 +115,12 @@ export function OutcomeChapter({ id, goal, preview, onRetry }: OutcomeChapterPro
       </div>
 
       {data ? (
-        <OutcomeFigures goal={goal} data={data} stale={preview.stale || preview.loading} />
+        <OutcomeFigures
+          goal={goal}
+          data={data}
+          figuresFor={preview.figuresFor}
+          stale={preview.stale || preview.loading}
+        />
       ) : preview.error ? (
         <div className={styles.stateBlock} role="alert">
           <p>
@@ -131,7 +143,19 @@ export function OutcomeChapter({ id, goal, preview, onRetry }: OutcomeChapterPro
   );
 }
 
-function OutcomeFigures({ goal, data, stale }: { goal: Goal; data: PlanPreview; stale: boolean }) {
+function OutcomeFigures({
+  goal,
+  data,
+  figuresFor,
+  stale,
+}: {
+  goal: Goal;
+  data: PlanPreview;
+  figuresFor: FiguresFor;
+  stale: boolean;
+}) {
+  const ownGoal = figuresFor === "your-goal";
+  const noun = GOAL_NOUN[figuresFor];
   const target = data.goal.target_amount;
   const max = axisMax([target, data.future_value, data.real_value]);
   const position = (value: number) => `${(value / max) * 100}%`;
@@ -144,7 +168,9 @@ function OutcomeFigures({ goal, data, stale }: { goal: Goal; data: PlanPreview; 
       note: "Nominal, before inflation",
       value: data.future_value,
       tone: "nominal",
-      evidence: engineEvidence(
+      evidence: previewEvidence(
+        data,
+        "future_value",
         "Current savings plus monthly contributions, grown at the expected return with monthly compounding.",
       ),
     },
@@ -154,7 +180,11 @@ function OutcomeFigures({ goal, data, stale }: { goal: Goal; data: PlanPreview; 
       note: `After ${formatRate(data.assumptions.inflation)} inflation a year`,
       value: data.real_value,
       tone: "real",
-      evidence: engineEvidence("The nominal estimate, adjusted to today's money using the inflation assumption."),
+      evidence: previewEvidence(
+        data,
+        "real_value",
+        "The nominal estimate, adjusted to today's money using the inflation assumption.",
+      ),
     },
   ];
 
@@ -162,7 +192,7 @@ function OutcomeFigures({ goal, data, stale }: { goal: Goal; data: PlanPreview; 
     <div className={styles.figuresBlock} data-stale={stale ? "" : undefined}>
       <figure className={styles.instrument} data-instrument data-reveal aria-labelledby="instrument-title">
         <figcaption id="instrument-title" className={styles.instrumentTitle}>
-          Estimated value at year {data.goal.years} against your goal
+          Estimated value at year {data.goal.years} against {noun}
         </figcaption>
 
         <div className={styles.instrumentBody}>
@@ -205,7 +235,9 @@ function OutcomeFigures({ goal, data, stale }: { goal: Goal; data: PlanPreview; 
             <span />
             <div className={styles.goalTrack}>
               <span className={styles.goalMark} data-goal-mark style={{ left: position(target) }}>
-                <span className={`${styles.goalLabel} num`}>Goal {formatAmount(target)}</span>
+                <span className={`${styles.goalLabel} num`}>
+                  {GOAL_NAME[figuresFor]} {formatAmount(target)}
+                </span>
               </span>
             </div>
           </div>
@@ -219,45 +251,78 @@ function OutcomeFigures({ goal, data, stale }: { goal: Goal; data: PlanPreview; 
 
       <dl className={styles.keyFigures}>
         <div className={styles.keyFigure} data-reveal>
-          <dt>Probability of reaching the goal</dt>
+          <dt>Probability of reaching {noun}</dt>
           <dd className={`${styles.keyValue} num`}>{formatProbability(data.p_goal_real)}</dd>
           <dd className={styles.keyNote}>
-            Share of simulated market paths that end at or above the goal in today&apos;s money. An
+            Share of simulated market paths that end at or above {noun} in today&apos;s money. An
             estimate, not a forecast.
           </dd>
           <dd>
             <EvidenceReference
-              subject="probability of reaching the goal"
-              detail={engineEvidence(
+              subject={`probability of reaching ${noun}`}
+              detail={previewEvidence(
+                data,
+                "p_goal_real",
                 `Monte Carlo simulation at ${formatRate(data.assumptions.volatility)} volatility a year.`,
               )}
             />
           </dd>
         </div>
         <div className={styles.keyFigure} data-reveal>
-          <dt>Monthly contribution needed</dt>
+          <dt>Monthly contribution needed{ownGoal ? null : ` for ${noun}`}</dt>
           <dd className={`${styles.keyValue} num`}>{formatAmount(data.required_monthly_saving)}</dd>
           <dd className={styles.keyNote}>
-            To reach the goal in today&apos;s money. You entered{" "}
-            <span className="num">{formatAmount(goal.monthly_saving)}</span> a month.
+            {ownGoal ? (
+              <>
+                To reach the goal in today&apos;s money. You entered{" "}
+                <span className="num">{formatAmount(goal.monthly_saving)}</span> a month.
+              </>
+            ) : (
+              <>To reach {noun} in today&apos;s money.</>
+            )}
           </dd>
           <dd>
             <EvidenceReference
-              subject="monthly contribution needed"
-              detail={engineEvidence(
+              subject={`monthly contribution needed for ${noun}`}
+              detail={previewEvidence(
+                data,
+                "required_monthly_saving",
                 "The end-of-month amount that reaches the goal in today's money at the expected return and inflation assumptions.",
               )}
             />
           </dd>
         </div>
-        <div className={styles.keyFigure} data-reveal>
-          <dt>Time horizon</dt>
-          <dd className={`${styles.keyValue} num`}>{data.goal.years} years</dd>
-          <dd className={styles.keyNote}>Your input. Every estimate on this page is for this horizon.</dd>
-          <dd>
-            <Tag kind="input">User-provided</Tag>
-          </dd>
-        </div>
+        {ownGoal ? (
+          <div className={styles.keyFigure} data-reveal>
+            <dt>Time horizon</dt>
+            <dd className={`${styles.keyValue} num`}>{data.goal.years} years</dd>
+            <dd className={styles.keyNote}>Your input. Every estimate on this page is for this horizon.</dd>
+            <dd>
+              <Tag kind="input">User-provided</Tag>
+            </dd>
+          </div>
+        ) : (
+          <div className={styles.keyFigure} data-reveal>
+            <dt>Horizon these figures use</dt>
+            <dd className={`${styles.keyValue} num`}>{data.goal.years} years</dd>
+            <dd className={styles.keyNote}>
+              The horizon of {noun}. Every estimate on this page is for it.
+              {goal.years !== data.goal.years || figuresFor !== "example-goal" ? (
+                <>
+                  {" "}
+                  Your own horizon is <span className="num">{goal.years}</span> years.
+                </>
+              ) : null}
+            </dd>
+            <dd>
+              {figuresFor === "example-goal" ? (
+                <Tag kind="provisional">Example goal</Tag>
+              ) : (
+                <Tag kind="stale">Out of date</Tag>
+              )}
+            </dd>
+          </div>
+        )}
       </dl>
     </div>
   );
