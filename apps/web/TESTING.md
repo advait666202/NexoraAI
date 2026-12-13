@@ -6,6 +6,44 @@ Viewports: laptop 1440 × 900 and phone 390 × 844, plus spot checks at 320, 768
 
 ---
 
+## Step 15: Quality sweep, accessibility and data states (`b/ui-quality-sweep`), 2026-12-13
+
+What was checked: every page, live and in mock mode. In each case: structure, text contrast, focus visibility, and what happens when the API is slow, fails, is offline, rejects an input, or stops in the middle of a session.
+
+Method:
+- An in-page audit run through playwright-cli on 11 page states, light and dark: one `h1`, no skipped heading levels, a name on every control and link, landmarks, labelled navigation, no duplicate ids, names for `svg role=img`, and WCAG AA contrast for every visible text node.
+- Tabbing through Home, Setup, the Dashboard and Review.
+- The mock scenarios `?mock=slow`, `error`, `offline` and `invalid`.
+- Stopping the FastAPI process during a live session.
+
+Found and fixed:
+
+| Issue | Fix |
+|---|---|
+| Setup review step: a 422 said "Check the highlighted fields" but nothing was highlighted (the fields are on earlier steps) | The rejected row is marked with an edge and the API's message; its button reads "Fix ...", and following it jumps to that question with the error on the field |
+| Footer said "API: ok" after the API had stopped (checked once on load) | Health is re-checked on every page change and every 30 seconds while the tab is visible |
+| Review said "The agents are still working: step 1 of 9" when it could not read the run | It now says "The run could not be read." beside the error |
+
+Checked and passing:
+
+| Check | Result |
+|---|---|
+| Structure | All 11 page states: one `h1`, no skipped levels, every control named, landmarks, no duplicate ids, chart alternatives |
+| Contrast | No failures in light or dark. One false positive: the map's engine labels sit on dark WebGL plates the audit cannot see |
+| Focus | Every tab stop on Home (22), Setup (12), Dashboard (13) and Review (13) shows a visible ring |
+| Slow | Dashboard shows "Loading the estimate", then the figures |
+| Error and offline | Dashboard "Estimate unavailable" with a reason and Try again; Setup "Preview failed" with Try again, and Start analysis shows the reason; Analysis keeps the last state and adds "Update failed" |
+| API stopped mid-session | Review, Report, Evidence and Dashboard each show their error with Try again where it applies; the footer says "API: unreachable" |
+| Console | No errors besides the expected failed requests |
+
+Not changed (in PR #22's files, to avoid adding conflicts): the Analysis page shares Review's old "step 1 of 9" wording when the first read fails.
+
+Not tested: screen readers, Firefox and Safari.
+
+Screenshots: `qs-dashboard-error.png`, `qs-dashboard-offline.png`, `qs-setup-error.png`, `qs-setup-invalid.png`, `qs-report-api-down.png`.
+
+---
+
 ## Step 14: "Try a change" explorer on the Dashboard (`b/ui-what-if`), 2026-12-13
 
 What changed: a Dashboard chapter, "Try a change", with sliders and number fields for the monthly contribution, horizon, savings today and goal. Changes go to `POST /plan/preview` 400 ms after the last move, and older requests are cancelled. The engine's figures for the changed plan appear beside your plan's figures. "Use this as my plan" makes the change the tab's plan. The browser computes nothing; in mock mode the explorer says it cannot estimate changes. Frontend only, and none of the files PR #22 touches.

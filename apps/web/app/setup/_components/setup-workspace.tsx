@@ -301,6 +301,7 @@ export function SetupWorkspace() {
                 error={previewError}
                 currentGoal={goal}
                 onRetry={retryPreview}
+                fieldErrors={visibleErrors}
                 onEdit={(field) => {
                   setDirection("back");
                   setStep(STEPS.findIndex((s, i) => i < REVIEW && s.fields.includes(field)));

@@ -7,7 +7,7 @@ import type { Goal, PlanPreview } from "@/lib/api/types";
 import { figuresFor as whoseFigures, GOAL_NOUN } from "@/lib/figures-for";
 import { formatAmount, formatProbability } from "@/lib/format";
 import { GOAL_TYPES } from "@/lib/goal-types";
-import type { GoalField, GoalFormValues } from "@/lib/goal-form";
+import type { GoalErrors, GoalField, GoalFormValues } from "@/lib/goal-form";
 import { previewEvidence } from "@/lib/preview-evidence";
 import styles from "../setup.module.css";
 
@@ -23,6 +23,8 @@ interface ScenarioSummaryProps {
   onRetry: () => void;
   /** Sends the person back to the step that asks for this field. */
   onEdit?: (field: GoalField) => void;
+  /** Problems with the inputs, such as the API's 422 field messages, shown on their rows. */
+  fieldErrors?: GoalErrors;
 }
 
 const RISK_LABEL: Record<Goal["risk_comfort"], string> = {
@@ -35,7 +37,7 @@ const RISK_LABEL: Record<Goal["risk_comfort"], string> = {
  * design.md 7.1: a concise summary of the entered scenario, kept visible on desktop, plus
  * the quick preview the API returns. User inputs and model outputs are labelled apart.
  */
-export function ScenarioSummary({ values, preview, status, error, currentGoal, onRetry, onEdit }: ScenarioSummaryProps) {
+export function ScenarioSummary({ values, preview, status, error, currentGoal, onRetry, onEdit, fieldErrors }: ScenarioSummaryProps) {
   const updating = status === "loading" && currentGoal !== null;
 
   return (
@@ -61,15 +63,30 @@ export function ScenarioSummary({ values, preview, status, error, currentGoal, o
             plain
             field="goal_type"
             onEdit={onEdit}
+            error={fieldErrors?.goal_type}
           />
-          <InputRow label="Savings goal" value={values.target_amount} field="target_amount" onEdit={onEdit} />
-          <InputRow label="Time horizon" value={values.years} suffix="years" field="years" onEdit={onEdit} />
+          <InputRow
+            label="Savings goal"
+            value={values.target_amount}
+            field="target_amount"
+            onEdit={onEdit}
+            error={fieldErrors?.target_amount}
+          />
+          <InputRow
+            label="Time horizon"
+            value={values.years}
+            suffix="years"
+            field="years"
+            onEdit={onEdit}
+            error={fieldErrors?.years}
+          />
           <InputRow
             label="Current savings"
             value={values.current_savings}
             fallback="0"
             field="current_savings"
             onEdit={onEdit}
+            error={fieldErrors?.current_savings}
           />
           <InputRow
             label="Monthly contribution"
@@ -77,6 +94,7 @@ export function ScenarioSummary({ values, preview, status, error, currentGoal, o
             fallback="0"
             field="monthly_saving"
             onEdit={onEdit}
+            error={fieldErrors?.monthly_saving}
           />
           <InputRow
             label="Risk comfort"
@@ -84,6 +102,7 @@ export function ScenarioSummary({ values, preview, status, error, currentGoal, o
             plain
             field="risk_comfort"
             onEdit={onEdit}
+            error={fieldErrors?.risk_comfort}
           />
         </dl>
       </section>
@@ -145,6 +164,7 @@ function InputRow({
   plain = false,
   field,
   onEdit,
+  error,
 }: {
   label: string;
   value: string;
@@ -153,10 +173,11 @@ function InputRow({
   plain?: boolean;
   field: GoalField;
   onEdit?: (field: GoalField) => void;
+  error?: string;
 }) {
   const shown = value.trim() || fallback || "";
   return (
-    <div>
+    <div data-invalid={error ? "" : undefined}>
       <dt>{label}</dt>
       <dd className={plain ? undefined : "num"}>
         {shown ? (
@@ -169,10 +190,12 @@ function InputRow({
         )}
         {onEdit ? (
           <button type="button" className={styles.editButton} onClick={() => onEdit(field)}>
-            Edit<span className="visually-hidden"> {label.toLowerCase()}</span>
+            {error ? "Fix" : "Edit"}
+            <span className="visually-hidden"> {label.toLowerCase()}</span>
           </button>
         ) : null}
       </dd>
+      {error ? <dd className={styles.rowError}>{error}</dd> : null}
     </div>
   );
 }
