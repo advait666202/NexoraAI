@@ -82,15 +82,11 @@ def test_plan_simulation_matches_the_preview():
     assert run.monte_carlo_result.p_goal_nominal == preview.p_goal_nominal
 
 
-def test_synthetic_prices_are_labelled_as_synthetic():
+def test_prices_come_from_dfm_and_nothing_is_synthetic():
     run = start_run(BASE_CASE)
     research = run.market_research
-    assert [series.symbol for series in research.benchmarks] == [market.SYNTHETIC_SYMBOL]
-    assert any("not market data" in gap for gap in research.coverage_gaps)
-    record = next(e for e in research.evidence if e.source_id == "market:synthetic-series")
-    assert "synthetic" in record.source_name.lower()
-    assert record.url is None
-    assert "synthetic" in " ".join(run.data_quality_report.licence_notes).lower()
+    assert [series.symbol for series in research.benchmarks] == ["DFMGI"]
+    assert "synthetic" not in run.model_dump_json().lower()
 
 
 def test_approve_finishes_the_report():
@@ -210,7 +206,7 @@ def test_an_agent_that_is_not_built_fails_the_run(monkeypatch):
 def test_evidence_is_saved_in_the_store():
     run = start_run(BASE_CASE)
     stored = {record.source_id for record in get_store().list_evidence(run.run_id)}
-    assert "market:synthetic-series" in stored
+    assert "market:dfm:dfmgi" in stored
     assert get_store().load_goal(run.run_id) == BASE_CASE
     nodes = [entry.node for entry in get_store().list_audit_entries(run.run_id)]
     assert {

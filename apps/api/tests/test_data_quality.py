@@ -1,6 +1,6 @@
 """Quality gate tests. No key, no network.
 
-A real run's data passes, with a licence note per source and the synthetic series named.
+A real run's data passes, with a licence note per source and the DFM file named.
 Missing history, percentage returns and future-dated prices fail the gate; out-of-date data,
 non-UTC timestamps and a percentage inflation rate are recorded without failing it, and the
 critic lists them as known limits.
@@ -92,10 +92,11 @@ def test_a_real_run_passes_with_a_licence_note_per_source(state):
     report = quality.check_quality(state)
 
     assert report.passed is True
-    assert report.stale_series == []
+    # The DFM file is a dated snapshot, so it is marked out of date once it is a week old.
+    assert all(entry.startswith("DFMGI") for entry in report.stale_series)
     assert report.missing_values == []
     assert report.currency_issues == []
-    assert report.licence_notes[0] == quality.SYNTHETIC_NOTE
+    assert report.licence_notes[0] == quality.DFM_NOTE
     assert quality.WORLD_BANK_NOTE in report.licence_notes
     assert quality.CMA_NOTE in report.licence_notes
     assert quality.NEWS_NOTE not in report.licence_notes  # no news without NEWS_API_KEY

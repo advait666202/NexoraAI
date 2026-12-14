@@ -66,7 +66,7 @@ vercel dev         # or `vercel dev --local` to run without logging in
 
 Open http://localhost:3000. The page should say `API health: ok, version 0.1.0`.
 
-**Agent runs use the real agents.** Every agent is built, so a run reaches Review with evidence from every agent (how many records depends on which keys are set). `USE_STUBS` no longer changes anything and can be removed from `apps/api/.env.local` and Vercel. Market Research has no open ADX or DFM price feed, so its price history is one synthetic series, `SYNTHETIC-SERIES`, and its evidence and the quality gate's licence note say so; UAE inflation comes from the World Bank, and Fundamental Research reports the Capital Market Authority's yearly totals (no per-company data exists; [docs/data-sources.md](docs/data-sources.md)).
+**Agent runs use the real agents.** Every agent is built, so a run reaches Review with evidence from every agent (how many records depends on which keys are set). `USE_STUBS` no longer changes anything and can be removed from `apps/api/.env.local` and Vercel. Market Research reads DFM General Index daily closes from a file downloaded from DFM (real, not live; no ADX prices); UAE inflation comes from the World Bank, and Fundamental Research reports the Capital Market Authority's yearly totals (no per-company data exists; [docs/data-sources.md](docs/data-sources.md)).
 
 **Windows, path with a space:** if `vercel dev` stops with `No dev server available for service "api"`, run it again with `--debug`. If the log says `Found uv at "C:\Users\Your Name\..." but could not run "uv --version"`, Vercel's Python builder is tripping over the space in the path. In PowerShell, put the short (no-space) form of uv's folder first on `PATH` for that session, then start `vercel dev` again:
 

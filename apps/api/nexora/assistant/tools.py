@@ -224,13 +224,13 @@ DATASET_CATALOGUE: tuple[DatasetEntry, ...] = (
         "Real-time market data",
         "Abu Dhabi Securities Exchange (ADX), via Bayanat",
         "Market Research, Risk",
-        "not available as open data; a labelled synthetic series is used instead",
+        "not connected: no free source with price history was found",
     ),
     DatasetEntry(
         "Real-time market data",
-        "Dubai Financial Market (DFM), via Bayanat",
+        "Dubai Financial Market (DFM)",
         "Market Research, Risk",
-        "not available as open data; a labelled synthetic series is used instead",
+        "General Index daily closes from a file downloaded from DFM; not a live feed",
     ),
     DatasetEntry(
         "Licensed companies, revoked licences, legal actions and violations",

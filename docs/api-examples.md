@@ -295,7 +295,7 @@ data: {}
 A run takes a goal through every agent: profiling, then market, fundamental and news research in parallel, the quality gate, risk, portfolio and the critic (which may ask for one revision), and then it **stops for human review**. `POST /runs` runs the graph until that stop, as section 7 says, so the response comes back when the run is waiting for a person or has failed. `POST /runs/{id}/decision` resumes it.
 
 - **Figures come only from `nexora.engine`** through the agents; no node writes a number of its own. `monte_carlo_result` is the plan's own simulation at the planning assumptions, the same figures as `/plan/preview`.
-- **Every agent is real.** Market Research serves one synthetic price series (`SYNTHETIC-SERIES`, fixed seed; no open ADX or DFM feed exists), and its evidence, coverage gaps and the quality gate's licence note say it is synthetic, plus World Bank UAE inflation. Fundamental Research reports CMA's yearly totals as evidence and no companies, because no dataset names one. News reports `unavailable` unless fallback sources are on and `NEWS_API_KEY` is set; FinBERT scores the headlines when Hugging Face answers, otherwise VADER. The quality gate checks dates, units, missing values and licences, and stops the run only when the risk agent cannot use the price data. Risk is GARCH on the series; Portfolio tests three fixed mixes of the series and cash, and its `fallback_note` says why. The Validation & Critic agent recomputes the engine figures, checks the evidence, the weights and the exclusions, and lists the known limits (synthetic prices, unavailable news, data marked out of date) as notes.
+- **Every agent is real.** Market Research serves DFM General Index daily closes (`DFMGI`) from a downloaded file, not a live feed, plus World Bank UAE inflation. Fundamental Research reports CMA's yearly totals as evidence and no companies, because no dataset names one. News reports `unavailable` unless fallback sources are on and `NEWS_API_KEY` is set; FinBERT scores the headlines when Hugging Face answers, otherwise VADER. The quality gate checks dates, units, missing values and licences, and stops the run only when the risk agent cannot use the price data. Risk is GARCH on the series when it has 500 daily returns, otherwise historical volatility; Portfolio tests three fixed mixes of the series and cash, and its `fallback_note` says why. The Validation & Critic agent recomputes the engine figures, checks the evidence, the weights and the exclusions, and lists the known limits (prices not live, unavailable news, data marked out of date) as notes.
 - **`USE_STUBS`** no longer changes anything: no stand-in is left. An agent that returns nothing still fails the run with `error: "... agent is not built yet: it returned nothing."`.
 - **Checkpoints:** in memory, or in Postgres when `DATABASE_URL` is set. In memory, runs last as long as the process, so a serverless deployment needs `DATABASE_URL`.
 - **Errors:** every 404 and 409 body is FastAPI's `{"detail": "<plain sentence>"}`; 422 is FastAPI's validation body.
@@ -323,14 +323,14 @@ Body: a `Goal`, the same as `/plan/preview`. Response `201`:
   "error": null,
   "goal": { "goal_type": "retirement", "target_amount": 1500000.0, "years": 25, "...": "..." },
   "investor_profile": { "risk_band": "balanced", "volatility_assumption": 0.15, "...": "..." },
-  "market_research": { "benchmarks": [{ "symbol": "SYNTHETIC-SERIES", "...": "..." }], "inflation_rate": 0.0125, "coverage_gaps": ["ADX and DFM prices are not available as open data: ..."], "evidence": [{ "source_id": "market:synthetic-series", "...": "..." }, { "source_id": "market:inflation:ARE:2025", "...": "..." }] },
+  "market_research": { "benchmarks": [{ "symbol": "DFMGI", "...": "..." }], "inflation_rate": 0.0125, "coverage_gaps": ["No ADX price history is connected: ..."], "evidence": [{ "source_id": "market:dfm:dfmgi", "...": "..." }, { "source_id": "market:inflation:ARE:2025", "...": "..." }] },
   "fundamental_analysis": { "issuers": [], "coverage_gaps": ["No company-level facts: ..."], "evidence": [{ "source_id": "fundamental:cma:licensed:2025", "...": "..." }, { "source_id": "fundamental:cma:revoked:2025", "...": "..." }] },
   "sentiment_evidence": { "status": "unavailable", "items": [], "evidence": [] },
-  "data_quality_report": { "passed": true, "licence_notes": ["SYNTHETIC-SERIES is synthetic development data, ..."], "...": "..." },
+  "data_quality_report": { "passed": true, "licence_notes": ["Dubai Financial Market (DFM): index closes downloaded from DFM's website. ..."], "...": "..." },
   "risk_metrics": { "volatility_used": 0.1565, "p_goal_real": 0.4413, "volatility_model": { "model": "GARCH(1,1) with Student-t errors", "...": "..." }, "...": "..." },
   "monte_carlo_result": { "p_goal_real": 0.4488, "p_goal_nominal": 0.8952, "mean_real": 1661865.0, "median_real": 1391981.0, "percentiles_by_year": ["..."] },
-  "strategy_candidates": { "options": ["..."], "saving_options": ["..."], "benchmark": {}, "fallback_note": "Fixed allocations: the run has only one price series, SYNTHETIC-SERIES (synthetic data, not market data), so an optimiser would have nothing to choose between. Three fixed long-only mixes of the series and cash are tested instead (30%, 60% and 90% in the series). ... The benchmark is an equal 50/50 mix." },
-  "validation_report": { "passed": true, "issues": [{ "type": "other", "detail": "Known limit: SYNTHETIC-SERIES is synthetic development data, not licensed market data.", "agent_to_rerun": null }], "revision_requested": false }
+  "strategy_candidates": { "options": ["..."], "saving_options": ["..."], "benchmark": {}, "fallback_note": "Fixed allocations: the run has only one price series, DFMGI, so an optimiser would have nothing to choose between. Three fixed long-only mixes of the series and cash are tested instead (30%, 60% and 90% in the series). ... The benchmark is an equal 50/50 mix." },
+  "validation_report": { "passed": true, "issues": [{ "type": "other", "detail": "Known limit: DFM prices come from a file downloaded from DFM, not a live feed, ...", "agent_to_rerun": null }], "revision_requested": false }
 }
 ```
 
@@ -356,7 +356,7 @@ Body: `{"decision": "approve" | "changes", "note": ""}`. `decided_at` is set by 
   "approval": { "decision": "approve", "note": "", "decided_at": "..." },
   "investor_profile": {}, "risk_metrics": {}, "monte_carlo_result": {},
   "strategy_candidates": {}, "validation_report": {}, "data_quality_report": {},
-  "evidence": [{ "source_id": "stub:market:synthetic-series", "...": "..." }]
+  "evidence": [{ "source_id": "market:dfm:dfmgi", "...": "..." }]
 }
 ```
 

@@ -2,10 +2,9 @@
 
 What it can and cannot get (checked 14 December 2026, docs/data-sources.md):
 
-- **ADX and DFM prices: not available as open data.** Bayanat's Real-Time Data page only
-  links to the ADX home page and to DFM's list of licensed (paid) market-data providers. There
-  is no open price feed to read, so the risk agent gets ONE synthetic series from a fixed seed,
-  and every place that shows it says so: the symbol, a coverage gap and its evidence record.
+- **DFM General Index: from a downloaded file** (nexora.data.dfm), real daily closes but not a
+  live feed. Without the file there is no price series: nothing is generated in its place.
+- **ADX prices: none.** No free source with price history is connected.
 - **UAE inflation: available.** The World Bank's annual consumer-price inflation for the UAE,
   the source Bayanat lists as "UAE Data – the world bank" (CC BY 4.0). If the API cannot be
   reached, inflation_rate is None and a coverage gap says why; the plan's assumption is used.
@@ -16,53 +15,40 @@ No language model is used, and nothing here is a number an LLM wrote.
 
 from __future__ import annotations
 
-from datetime import UTC, date, datetime
-
-import numpy as np
+from datetime import date
 
 from nexora.assumptions import planning_basis
-from nexora.data import worldbank
+from nexora.data import dfm, worldbank
 from nexora.schemas import Evidence, MarketResearch, PriceSeries, RunState
 
-SYNTHETIC_SYMBOL = "SYNTHETIC-SERIES"
-SYNTHETIC_LENGTH = 500
-SYNTHETIC_SEED = 20261213
-SYNTHETIC_PUBLISHER = "Nexora AI (synthetic data, not market data)"
-
-NO_PRICES_GAP = (
-    "ADX and DFM prices are not available as open data: Bayanat links only to the exchanges' "
-    "sites and to licensed market-data providers. The price history is synthetic."
-)
-SYNTHETIC_GAP = (
-    f"{SYNTHETIC_SYMBOL} is a synthetic series made from a fixed seed "
-    f"({SYNTHETIC_SEED}), not market data."
+NO_ADX_GAP = "No ADX price history is connected: no free source for it was found."
+NOT_LIVE_GAP = (
+    "DFM prices come from a file downloaded from DFM, not a live feed, so they are only as "
+    "new as the last download."
 )
 NO_RISK_FREE_GAP = "No open source for a UAE risk-free rate is connected."
 
 
-def synthetic_series(today: date) -> PriceSeries:
-    """500 synthetic daily returns from a fixed seed. Never market data, and labelled as such."""
-    rng = np.random.default_rng(SYNTHETIC_SEED)
-    returns = rng.normal(loc=0.0003, scale=0.0095, size=SYNTHETIC_LENGTH)
-    prices = 100.0 * np.cumprod(1.0 + returns)
+def price_series(data: dfm.DailyCloses) -> PriceSeries:
     return PriceSeries(
-        symbol=SYNTHETIC_SYMBOL,
-        last_price=float(prices[-1]),
-        data_date=today,
-        daily_returns=[float(r) for r in returns],
+        symbol=dfm.SYMBOL,
+        last_price=data.closes[-1],
+        data_date=data.days[-1],
+        daily_returns=data.returns,
     )
 
 
-def synthetic_evidence(series: PriceSeries, at: datetime) -> Evidence:
+def price_evidence(data: dfm.DailyCloses) -> Evidence:
     return Evidence(
-        source_id="market:synthetic-series",
-        claim=f"{SYNTHETIC_SYMBOL}: {SYNTHETIC_LENGTH} synthetic daily returns "
-        f"(seed {SYNTHETIC_SEED}). Not market data: no open ADX or DFM price feed exists.",
-        source_name="Synthetic price series",
-        publisher=SYNTHETIC_PUBLISHER,
-        url=None,
-        retrieved_at=at,
-        data_date=series.data_date,
+        source_id="market:dfm:dfmgi",
+        claim=f"{dfm.SYMBOL} closed at {data.closes[-1]:,.2f} points on "
+        f"{data.days[-1].isoformat()}; {len(data.closes)} daily closes from "
+        f"{data.days[0].isoformat()}, downloaded from DFM.",
+        source_name=dfm.NAME,
+        publisher=dfm.PUBLISHER,
+        url=dfm.PAGE,
+        retrieved_at=data.read_at,
+        data_date=data.days[-1],
     )
 
 
@@ -81,10 +67,17 @@ def inflation_evidence(value: worldbank.AnnualValue) -> Evidence:
 
 def run_market(state: RunState) -> MarketResearch:
     del state  # The same market data for every goal.
-    at = datetime.now(UTC)
-    series = synthetic_series(at.date())
-    gaps = [NO_PRICES_GAP, SYNTHETIC_GAP]
-    evidence = [synthetic_evidence(series, at)]
+    benchmarks: list[PriceSeries] = []
+    gaps = [NO_ADX_GAP]
+    evidence: list[Evidence] = []
+    try:
+        data = dfm.daily_closes()
+    except dfm.DfmDataUnavailableError as exc:
+        gaps.append(f"No DFM price history: {exc}.")
+    else:
+        benchmarks.append(price_series(data))
+        evidence.append(price_evidence(data))
+        gaps.append(NOT_LIVE_GAP)
 
     inflation: float | None = None
     try:
@@ -107,7 +100,7 @@ def run_market(state: RunState) -> MarketResearch:
     gaps.append(NO_RISK_FREE_GAP)
     return MarketResearch(
         assets=[],
-        benchmarks=[series],
+        benchmarks=benchmarks,
         inflation_rate=inflation,
         risk_free_rate=None,
         coverage_gaps=gaps,
