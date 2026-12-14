@@ -12,6 +12,8 @@ psycopg[binary,pool]==3.3.10
 cryptography==51.0.1
 openai==3.68.0
 python-dotenv==1.2.4
+# News sentiment without a key or credit (data/vader.py)
+vaderSentiment==3.3.2
 
 # Tests and lint, used by CI and by everyone locally
 pytest==9.2.0

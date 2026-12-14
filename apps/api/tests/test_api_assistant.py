@@ -142,7 +142,7 @@ def test_datasets_and_news_never_invent_data() -> None:
     news = ask("Is there any news about the market?")
     assert news["topic"] == "news"
     assert news["figures"] == [] and news["citations"] == []
-    assert "No news source is connected yet" in news["text"]
+    assert "This chat does not fetch news" in news["text"]
 
 
 def test_agent_evaluations_without_a_run_say_there_is_none() -> None:

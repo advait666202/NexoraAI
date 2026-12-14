@@ -4,12 +4,12 @@ One stand-in per agent, with the same name as the real function in
 docs/Nexora_AI_Tech_Stack.md, section 6.1, so the whole graph runs before the real agents and
 data are ready. They never pass themselves off as real data:
 
-- Fundamental and news report nothing and say why (coverage gaps, 'unavailable').
+- Fundamental reports nothing and says why (coverage gaps).
 - Every figure in the portfolio stand-in comes from nexora.engine (risk metrics already in the
   state, TVM and the seeded Monte Carlo); nothing is invented.
 - The critic stand-in passes the plan and records, as an issue, that it is a stand-in.
 
-Profiling and market research have no stand-in: their real agents always run. Profiling
+Profiling, market research and news have no stand-in: their real agents always run. Profiling
 needs no data; market research serves its own labelled synthetic price series (no open ADX or
 DFM feed exists) and World Bank inflation (agents/market.py).
 """
@@ -27,7 +27,6 @@ from nexora.schemas import (
     FundamentalAnalysis,
     RunState,
     SavingOption,
-    SentimentEvidence,
     StrategyCandidates,
     StrategyOption,
     ValidationIssue,
@@ -47,12 +46,6 @@ def run_fundamental(state: RunState) -> FundamentalAnalysis:
     """No issuer data without Bayanat: an empty result that says so."""
     del state
     return FundamentalAnalysis(issuers=[], coverage_gaps=[STUB_NOTE], evidence=[])
-
-
-def run_news(state: RunState) -> SentimentEvidence:
-    """No news source is connected: 'unavailable', as the tech stack document prescribes."""
-    del state
-    return SentimentEvidence(status="unavailable", items=[], evidence=[])
 
 
 def check_quality(state: RunState) -> DataQualityReport:
