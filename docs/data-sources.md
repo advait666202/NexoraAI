@@ -52,7 +52,8 @@ Checked 14 December 2026. Bayanat lists no news dataset, so this is a fallback s
 - **Free plan:** 200 credits a day (the API's own limit headers), no card. `content` and the AI fields are locked; only the headline, link, source and date are used. NewsData's blog says free-plan news is delayed 12 hours.
 - **Terms:** NewsData.io's terms ask for attribution; every evidence record carries it. Whether the free plan allows commercial use was not confirmed: check before any commercial use.
 - **Query:** English headlines naming the Abu Dhabi Securities Exchange or the Dubai Financial Market. Matches are by words, so some are only loosely about UAE markets.
-- **Scores:** FinBERT (`ProsusAI/finbert`) on Hugging Face Inference Providers, `HF_API_TOKEN`. Hugging Face's pricing page lists a small monthly credit for free accounts, but the live call with our token on 14 December 2026 returned HTTP 402 ("Purchase pre-paid credits"). Until the account has credit, the agent reports `unavailable`. No credit was bought.
+- **Scores:** FinBERT (`ProsusAI/finbert`) on Hugging Face Inference Providers, `HF_API_TOKEN`. Hugging Face's pricing page lists a small monthly credit for free accounts, but the live call with our token on 14 December 2026 returned HTTP 402 ("Purchase pre-paid credits"). No credit was bought.
+- **Fallback scorer:** VADER (`vaderSentiment`, MIT), a general English word-list scorer that runs inside the app with no key or network. It is used whenever FinBERT cannot be, and each evidence record names the scorer. It is less accurate than FinBERT on financial wording. The schema still describes the fields as FinBERT's label and confidence: with VADER the score is how strongly the wording leans.
 
 ## Decisions needed
 

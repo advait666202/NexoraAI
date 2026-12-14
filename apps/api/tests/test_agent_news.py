@@ -52,7 +52,7 @@ def _finbert_answers(body: object) -> None:
     finbert.transport = httpx.MockTransport(lambda r: httpx.Response(200, content=json.dumps(body)))
 
 
-def test_without_keys_it_is_unavailable(monkeypatch):
+def test_without_a_news_key_it_is_unavailable(monkeypatch):
     monkeypatch.setenv("ENABLE_FALLBACK_SOURCES", "1")
     get_settings.cache_clear()
     result = run_news(STATE)
@@ -79,7 +79,7 @@ def test_headlines_are_scored_and_sourced(switched_on):
     first = result.evidence[0]
     assert first.source_id == "news:a1" and first.url == ROW["link"]
     assert first.data_date == date(2026, 12, 14)
-    assert "NewsData.io" in first.claim
+    assert "NewsData.io" in first.claim and "FinBERT reads it as" in first.claim
     assert seen[0].headers["X-ACCESS-KEY"] == "test-news-key"
     assert "test-news-key" not in str(seen[0].url)
 
@@ -91,10 +91,28 @@ def test_the_other_finbert_nesting_is_read(switched_on):
 
 
 @pytest.mark.parametrize("body", [{"error": "x"}, [], [[{"label": "other", "score": 1}]]])
-def test_a_bad_finbert_answer_is_unavailable(switched_on, body):
+def test_a_bad_finbert_answer_falls_back_to_vader(switched_on, body):
     _news_answers([ROW])
     _finbert_answers(body)
-    assert run_news(STATE).status == "unavailable"
+    result = run_news(STATE)
+    assert result.status == "ok"
+    assert "VADER reads it as" in result.evidence[0].claim
+
+
+def test_without_a_hugging_face_token_vader_scores(switched_on, monkeypatch):
+    monkeypatch.setenv("HF_API_TOKEN", "")
+    get_settings.cache_clear()
+    _news_answers(
+        [
+            {**ROW, "title": "Great results: profits soar and investors are delighted"},
+            {**SECOND, "title": "Terrible losses as shares crash in a disaster"},
+            {**ROW, "article_id": "a3", "title": "The exchange is in Dubai"},
+        ]
+    )
+    result = run_news(STATE)
+    assert [i.label for i in result.items] == ["positive", "negative", "neutral"]
+    assert all(0 <= i.score <= 1 for i in result.items)
+    assert all("VADER" in e.claim and "FinBERT" not in e.claim for e in result.evidence)
 
 
 def test_a_news_outage_is_unavailable(switched_on):
