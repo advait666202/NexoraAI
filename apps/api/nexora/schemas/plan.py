@@ -8,6 +8,7 @@ from pydantic import AwareDatetime, Field
 
 from nexora.schemas.common import Evidence, NexoraModel, NonNegativeRate, Probability, Rate
 from nexora.schemas.goal import Goal
+from nexora.schemas.quant import MonteCarloResult
 
 
 class PlanAssumptions(NexoraModel):
@@ -52,6 +53,12 @@ class PlanPreview(NexoraModel):
     )
     p_goal_nominal: Probability = Field(
         description="Share of simulated paths that reach the goal amount before inflation."
+    )
+    monte_carlo: MonteCarloResult | None = Field(
+        default=None,
+        description="The full simulation behind p_goal_real and p_goal_nominal (engine.simulate, "
+        "10,000 paths, seed 42): mean and median value at the horizon and the 10th to 90th "
+        "percentiles for every year, in today's AED. None only from clients that predate it.",
     )
     computed_at: AwareDatetime = Field(description="When the engine computed these figures (UTC).")
     evidence: list[Evidence] = Field(

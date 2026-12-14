@@ -13,7 +13,10 @@ export type PreviewFigure =
   | "real_value"
   | "required_monthly_saving"
   | "p_goal_real"
-  | "p_goal_nominal";
+  | "p_goal_nominal"
+  | "mean_real"
+  | "median_real"
+  | "percentiles_by_year";
 
 const ENGINE_FALLBACK = "Nexora engine, from the inputs and the planning assumptions.";
 

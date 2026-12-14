@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { EvidenceReference } from "@/components/evidence-reference";
 import { EngineWorkings } from "./engine-workings";
+import { RangeOfOutcomes } from "./range-of-outcomes";
 import { Tag } from "@/components/tag";
 import type { ApiError } from "@/lib/api/errors";
 import type { Goal, PlanPreview } from "@/lib/api/types";
@@ -136,6 +137,7 @@ export function OutcomeChapter({ id, goal, preview, onRetry }: OutcomeChapterPro
             figuresFor={preview.figuresFor}
             stale={preview.stale || preview.loading}
           />
+          <RangeOfOutcomes data={data} figuresFor={preview.figuresFor} />
           <EngineWorkings data={data} />
         </>
       ) : preview.error ? (

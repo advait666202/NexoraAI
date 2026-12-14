@@ -6,6 +6,14 @@ Viewports: laptop 1440 × 900 and phone 390 × 844, plus spot checks at 320, 768
 
 ---
 
+## Step 19: Full Monte Carlo result on the Dashboard (`a/preview-monte-carlo`), 2026-12-14
+
+The preview API now returns `monte_carlo` (mean, median, yearly percentiles) with evidence; the Dashboard shows "Range of outcomes" (fan chart and yearly table, shared with the Report). Analysis says "The run could not be read." when its first read fails.
+
+API: 361 passed, 14 skipped; ruff clean. Frontend lint and type-check clean. Live browser (base case): median 839,280, mean 955,745, 21 yearly rows, no console errors. Not tested: mock mode, phone width, Firefox, Safari.
+
+---
+
 ## Step 18: Launch introduction (`b/ui-launch-ident`), 2026-12-13
 
 What changed (design-spec 9):

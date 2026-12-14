@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Nexora AI brief</title>
+<style>body{font:13px/1.5 Arial,sans-serif;margin:32px;color:#14130f}h1{font-size:24px}h2{font-size:16px;margin-top:20px;border-bottom:1px solid #ccc}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:4px 6px;text-align:left;vertical-align:top}th{background:#f2f0ec}</style></head><body>
+<h1>Nexora AI: models, outcomes and status</h1><p>13–14 Dec 2026. Decision support only. Not regulated financial advice.</p>
+<h2>1. Deep learning in Nexora (honest status)</h2>
+<table><tr><th>Model</th><th>Type</th><th>Used for</th><th>Status today</th></tr>
+<tr><td>FinBERT (via Hugging Face Inference API)</td><td>Transformer (BERT fine-tuned on financial text)</td><td>News &amp; Sentiment agent: labels announcements positive / negative / neutral with a confidence score</td><td>Designed in, not running: no HF_API_TOKEN and no news source connected; agent reports “unavailable”</td></tr>
+<tr><td>Large language model (via Vercel AI Gateway, LLM_MODEL)</td><td>Transformer LLM</td><td>Wording only: agent summaries, one explanatory paragraph in Ask Nexora. Never produces a number</td><td>Not running: AI_GATEWAY_API_KEY empty, placeholder text is used</td></tr></table>
+<p>No deep-learning model computes any figure. All numbers come from classical, tested Python code.</p>
+<h2>2. Quantitative engine (what actually produces the outcomes)</h2>
+<table><tr><th>Method</th><th>Outputs</th></tr>
+<tr><td>Time value of money (monthly compounding)</td><td>Future value, value in today's money, monthly saving needed</td></tr>
+<tr><td>Monte Carlo, 10,000 seeded paths, lognormal monthly returns</td><td>Chance of reaching the goal (today's money and before inflation), mean, median, 10th–90th percentile by year</td></tr>
+<tr><td>GARCH(1,1) with Student-t errors</td><td>Current and long-run volatility, used for the first 1–3 simulated years; constant-volatility fallback under 500 daily returns</td></tr>
+<tr><td>Risk measures</td><td>Max drawdown, CVaR 95%, 1-year VaR/CVaR</td></tr></table>
+<h2>3. Example outcome (base case: 1,000,000 AED goal, 20 yrs, 50,000 now, 2,500/month, 8% return, 3% inflation, 15% vol)</h2>
+<table><tr><td>Future value</td><td>1,718,891 AED</td></tr><tr><td>Today's money</td><td>951,708 AED</td></tr><tr><td>Monthly needed</td><td>2,648 AED</td></tr><tr><td>Chance (today's money / nominal)</td><td>36% / 82%</td></tr><tr><td>Median / mean at year 20 (today's money)</td><td>839,280 / 955,745 AED</td></tr></table>
+<h2>4. Product status</h2>
+<p>Merged: Setup wizard with goal types, Dashboard (formulas, Try a change, chart fixes), Analysis, Review (approve / request changes), Report, Evidence, control sidebar, advisor chat, agent run API (#20) with labelled development stubs, quality sweep (#25).<br>
+In progress, not committed: preview returns full Monte Carlo result + Dashboard “Range of outcomes” (branch a/preview-monte-carlo; API tests 361 passed).</p>
+<h2>5. What is still needed</h2>
+<ul><li>API keys (server side only): AI_GATEWAY_API_KEY, BAYANAT_BASE_URL/API_KEY, HF_API_TOKEN, DATABASE_URL + GOAL_ENCRYPTION_KEY.</li>
+<li>Real agents: market, fundamental, news, profiling, quality check (Part A); portfolio optimiser and critic (Part C). Today they are stubs with a synthetic price series, labelled as such.</li>
+<li>Per-step run statuses (A4); Postgres checkpointer untested; Vercel needs DATABASE_URL.</li></ul>
+</body></html>

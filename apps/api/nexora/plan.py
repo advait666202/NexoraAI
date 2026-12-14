@@ -111,6 +111,24 @@ def preview_plan(goal: Goal, *, now: datetime | None = None) -> PlanPreview:
             MC_SOURCE,
             at,
         ),
+        _engine_evidence(
+            "median_real",
+            f"Median value after {years} in today's money: {_aed(simulation.median_real)}",
+            MC_SOURCE,
+            at,
+        ),
+        _engine_evidence(
+            "mean_real",
+            f"Mean value after {years} in today's money: {_aed(simulation.mean_real)}",
+            MC_SOURCE,
+            at,
+        ),
+        _engine_evidence(
+            "percentiles_by_year",
+            f"10th to 90th percentile values for years 0 to {goal.years}, in today's money",
+            MC_SOURCE,
+            at,
+        ),
     ]
 
     return PlanPreview(
@@ -121,6 +139,7 @@ def preview_plan(goal: Goal, *, now: datetime | None = None) -> PlanPreview:
         required_monthly_saving=required,
         p_goal_real=simulation.p_goal_real,
         p_goal_nominal=simulation.p_goal_nominal,
+        monte_carlo=simulation,
         computed_at=at,
         evidence=evidence,
     )
