@@ -94,3 +94,58 @@ def latest_inflation() -> AnnualValue:
         raise WorldBankUnavailableError(str(exc) or type(exc).__name__) from exc
     _cache[key] = (time.monotonic(), value)
     return value
+
+
+# --- UAE share index, annual returns ------------------------------------------------------
+
+INDEX_INDICATOR = "CM.MKT.INDX.ZG"
+INDEX_NAME = "S&P Global Equity Indices (annual % change)"
+INDEX_PAGE = f"https://data.worldbank.org/indicator/{INDEX_INDICATOR}?locations={COUNTRY}"
+
+
+@dataclass(frozen=True)
+class AnnualSeries:
+    points: tuple[tuple[int, float], ...]  # (year, percentage), oldest first; gaps are skipped
+    retrieved_at: datetime
+
+
+_series_cache: dict[str, tuple[float, AnnualSeries]] = {}
+
+
+def index_returns() -> AnnualSeries:
+    """Yearly price change of the UAE share index (S&P Global BMI, in USD), every year the
+    World Bank publishes. The dirham is pegged to the dollar, so the return is the same in AED.
+    Dividends are not included.
+
+    Cached and served stale like latest_inflation. Raises WorldBankUnavailableError when there
+    is neither an answer nor a saved one.
+    """
+    saved = _series_cache.get(INDEX_INDICATOR)
+    if saved and time.monotonic() - saved[0] < CACHE_SECONDS:
+        return saved[1]
+    try:
+        with _client() as client:
+            response = client.get(
+                f"/country/{COUNTRY}/indicator/{INDEX_INDICATOR}",
+                params={"format": "json", "per_page": 70},
+            )
+            response.raise_for_status()
+            body = response.json()
+        if not isinstance(body, list) or len(body) < 2 or not isinstance(body[1], list):
+            raise WorldBankUnavailableError("unexpected World Bank response")
+        points = tuple(
+            sorted(
+                (int(row["date"]), float(row["value"]))
+                for row in body[1]
+                if isinstance(row, dict) and row.get("value") is not None
+            )
+        )
+        if not points:
+            raise WorldBankUnavailableError("the World Bank returned no values")
+    except (httpx.HTTPError, ValueError, KeyError, TypeError, WorldBankUnavailableError) as exc:
+        if saved:
+            return saved[1]
+        raise WorldBankUnavailableError(str(exc) or type(exc).__name__) from exc
+    series = AnnualSeries(points=points, retrieved_at=datetime.now(UTC))
+    _series_cache[INDEX_INDICATOR] = (time.monotonic(), series)
+    return series

@@ -95,7 +95,11 @@ def test_without_the_world_bank_inflation_is_none_and_the_gap_says_why():
     research = market.run_market(STATE)
     assert research.inflation_rate is None
     assert any("World Bank inflation could not be read" in gap for gap in research.coverage_gaps)
-    assert [e.source_id for e in research.evidence] == ["market:synthetic-series"]
+    assert [e.source_id for e in research.evidence] == [
+        "market:synthetic-series",
+        "market:assumption:return",
+    ]
+    assert any("platform default" in gap for gap in research.coverage_gaps)
 
 
 def test_every_figure_has_evidence():

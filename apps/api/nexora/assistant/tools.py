@@ -22,7 +22,7 @@ TIMING_SOURCE = (
     f"Nexora engine: timing comparison ({DEFAULT_PATHS:,} paths, seed {DEFAULT_SEED}, "
     "the same paths for every option)"
 )
-ASSUMPTIONS_SOURCE = "Nexora planning assumptions (platform defaults)"
+ASSUMPTIONS_SOURCE = "Planning assumptions from World Bank UAE data"
 BAYANAT_REAL_TIME_DATA_URL = "https://bayanat.ae/en/Real-Time-Data"
 MAX_CROSSING_YEARS = 50
 
@@ -53,10 +53,10 @@ def engine_evidence(source_id: str, claim: str, source_name: str, at: datetime) 
 def assumptions_evidence(assumptions: PlanAssumptions, at: datetime) -> Evidence:
     return engine_evidence(
         "assistant:assumptions",
-        f"Planning assumptions: {percent(assumptions.annual_rate, 1)} a year expected return, "
-        f"{percent(assumptions.inflation, 1)} a year inflation, "
-        f"{percent(assumptions.volatility, 1)} annual volatility "
-        "(docs/Nexora_AI_Tech_Stack.md, section 6.1)",
+        f"Planning assumptions: {percent(assumptions.annual_rate, 2)} a year expected return "
+        f"and {percent(assumptions.volatility, 2)} annual volatility (UAE share index history), "
+        f"{percent(assumptions.inflation, 2)} a year inflation (latest UAE figure). "
+        "Past returns do not predict future returns.",
         ASSUMPTIONS_SOURCE,
         at,
     )

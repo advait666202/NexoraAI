@@ -73,3 +73,17 @@ Checked 14 December 2026. Bayanat lists no news dataset, so this is a fallback s
 
 1. **Inflation in the engine.** The World Bank puts UAE inflation at 1.25% for 2025. The plan assumes 3%. Keep 3% (it matches the interim report's base case and every test), or move the run to the World Bank figure? Moving it changes every headline figure and must be agreed with Alex.
 2. **Market prices.** No open ADX or DFM price history exists. The tech stack's fallback sources (section 3A.3) are off by default and each needs its own key and your approval. Without one, the demo runs on the labelled synthetic series.
+
+## Planning assumptions (checked 14 December 2026)
+
+| Figure | Series | Licence | Used as |
+|---|---|---|---|
+| Expected return, volatility | World Bank `CM.MKT.INDX.ZG`, S&P Global Equity Indices, UAE, yearly % change | CC BY 4.0 (World Bank indicator metadata) | Compound average and sample standard deviation of the last 10 published years (2016 to 2025: 4.18%, 16.09%) |
+| Inflation | World Bank `FP.CPI.TOTL.ZG`, UAE | CC BY 4.0 | Latest year (2025: 1.25%) |
+
+Limits: yearly, not live; price only (no dividends); USD change (the dirham is pegged); 2008 has no value.
+
+### Daily prices: still synthetic
+
+The risk agent's GARCH model, drawdown and CVaR need at least 500 daily closes. The World Bank series is yearly, ADX and DFM publish no open feed, and the free plans of Twelve Data and Tiingo are for internal use, not display (their pages, as found on 14 December 2026; read the current terms before relying on this).
+
