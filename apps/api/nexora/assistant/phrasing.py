@@ -1,7 +1,8 @@
 """Optional language-model explanation for an advisor reply. Part A: Advait.
 
-The model never sees the person's amounts and never writes a number: it gets the question,
-the topic and the names of the options, and writes a short plain-words explanation. Its
+The model never sees the person's amounts and never writes a number: it gets the question
+with every figure replaced by [number], the topic and the names of the options, and writes
+a short plain-words explanation. Its
 text is thrown away (and the template answer used alone) if it contains a digit, a
 magnitude word, a recommendation or a promise, or if the call fails.
 """
@@ -39,6 +40,31 @@ BANNED = re.compile(
 
 Complete = Callable[..., str]
 
+# Removed from the person's question before it goes to the model, so the model never sees
+# an amount, a rate or a horizon even when the person typed one.
+AMOUNT = re.compile(
+    r"(?:\b(?:aed|dhs?|dirhams?|usd)\s*)?"  # currency before the figure
+    r"\d[\d,._ ]*(?:\s*(?:%|percent|per cent|k|m|mn|bn|million|thousand|billion|lakhs?))?"
+    r"(?:\s*(?:aed|dhs?|dirhams?|usd)\b)?",  # currency after the figure
+    re.IGNORECASE,
+)
+NUMBER_WORDS = re.compile(
+    r"\b(?:zero|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|"
+    r"fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|"
+    r"seventy|eighty|ninety|hundred|thousand|million|billion|lakhs?|half|quarter|percent|"
+    r"per cent|aed|dhs?|dirhams?|usd)\b",
+    re.IGNORECASE,
+)
+REDACTED = "[number]"
+
+
+def redact(question: str) -> str:
+    """The question with every figure, number word and currency replaced by [number]."""
+    text = AMOUNT.sub(f"{REDACTED} ", question)
+    text = NUMBER_WORDS.sub(REDACTED, text)
+    text = re.sub(rf"(?:{re.escape(REDACTED)}[\s-]*)+", f"{REDACTED} ", text)
+    return re.sub(r"\s+", " ", text).replace(f"{REDACTED} ?", f"{REDACTED}?").strip()
+
 
 def acceptable(text: str) -> bool:
     """True if model text is short, non-empty and free of numbers and recommendations."""
@@ -67,7 +93,7 @@ def explain(
             return None
         complete = llm.complete
     options = f"\nOptions being compared: {', '.join(option_titles)}." if option_titles else ""
-    prompt = f"Topic: {topic.replace('_', ' ')}.{options}\nThe person asked: {question}"
+    prompt = f"Topic: {topic.replace('_', ' ')}.{options}\nThe person asked: {redact(question)}"
     try:
         text = complete(prompt, system=SYSTEM_PROMPT, max_tokens=220)
     except Exception:  # Any model or network failure falls back to the template answer.
