@@ -10,7 +10,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 import main
-from nexora.assistant import SlidingWindowLimiter, answer, client_key, route
+from nexora.assistant import SlidingWindowLimiter, answer, basics, client_key, route
 from nexora.assistant.phrasing import acceptable, explain, redact
 from nexora.assistant.tools import read_run
 from nexora.config import Settings
@@ -506,3 +506,15 @@ UI_SUGGESTIONS = [
 @pytest.mark.parametrize(("question", "topic"), UI_SUGGESTIONS)
 def test_ui_suggested_questions_reach_the_right_tools(question: str, topic: str) -> None:
     assert route(question) == topic
+
+
+@pytest.mark.parametrize("message", ["hi", "Hello!", "What is inflation?", "what is volatility"])
+def test_greetings_and_basic_terms_get_a_fixed_answer(message):
+    assert route(message) == "general"
+    text = basics.reply_for(message)
+    assert text and not any(character.isdigit() for character in text)
+
+
+@pytest.mark.parametrize("message", ["hi, which stock should I buy?", "what is my chance?"])
+def test_fixed_answers_only_match_the_whole_message(message):
+    assert basics.reply_for(message) is None
