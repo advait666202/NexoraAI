@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from datetime import UTC, datetime
 
 import pytest
@@ -10,7 +11,7 @@ from fastapi.testclient import TestClient
 
 import main
 from nexora.assistant import SlidingWindowLimiter, answer, client_key, route
-from nexora.assistant.phrasing import acceptable, explain
+from nexora.assistant.phrasing import acceptable, explain, redact
 from nexora.assistant.tools import read_run
 from nexora.config import Settings
 from nexora.plan import preview_plan
@@ -240,6 +241,34 @@ def test_model_never_sees_the_amounts() -> None:
     answer(request_for("Invest now or wait?"), complete=record, now=NOW)
     amounts = ("1,000,000", "1000000", "50,000", "50000", "2,500", "2500", "20 years")
     assert seen and not any(amount in seen[0] for amount in amounts)
+
+
+def test_model_never_sees_amounts_the_person_typed() -> None:
+    seen: list[str] = []
+
+    def record(prompt: str, **_kwargs: object) -> str:
+        seen.append(prompt)
+        return "Compounding means growth earns growth over time."
+
+    question = "Can I reach AED 750,000 by 2040 if I save 3.5k dirhams a month at 7%?"
+    answer(request_for(question), complete=record, now=NOW)
+    assert seen and not re.search(r"\d", seen[0])
+    assert "dirham" not in seen[0].lower() and "aed" not in seen[0].lower()
+
+
+@pytest.mark.parametrize(
+    ("question", "redacted"),
+    [
+        ("Can I reach AED 500,000 by 2035?", "Can I reach [number] by [number]?"),
+        ("I save 2.5k dirhams a month at 8%", "I save [number] a month at [number]"),
+        ("What if I put in fifty thousand dhs?", "What if I put in [number]?"),
+        ("I have 3m AED and USD 20000", "I have [number] and [number]"),
+        ("Which one is better, invest now or wait?", "Which one is better, invest now or wait?"),
+        ("What is compounding?", "What is compounding?"),
+    ],
+)
+def test_redact_removes_every_figure(question: str, redacted: str) -> None:
+    assert redact(question) == redacted
 
 
 @pytest.mark.parametrize(
