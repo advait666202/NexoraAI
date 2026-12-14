@@ -623,6 +623,34 @@
 
 /* Tables (6.6): aligned columns, amounts on the right. */
 
+/* Wide tables scroll inside their own frame on narrow screens, never the page. */
+.tableScroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.tableScroll + .tableScroll {
+  margin-top: var(--space-lg);
+}
+
+/* On a phone the table keeps readable columns and scrolls; its caption stays in view. */
+@media (max-width: 40rem) {
+  .tableScroll .table {
+    min-width: 36rem;
+  }
+
+  .tableScroll .table caption {
+    position: sticky;
+    left: 0;
+    max-width: calc(100vw - 2.5rem);
+  }
+}
+
+.tableScroll:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
 .table {
   width: 100%;
   border-collapse: collapse;

@@ -716,3 +716,100 @@ The launch introduction opens on the Nexora mark ("Click to start, with sound").
 
 - Checked: `npm run lint`, `npx tsc --noEmit`, production build; headless Chromium: focus on the logo button, Enter starts playback unmuted.
 - Not checked: reduced motion with this change, footer replay, phone width, Firefox, Safari, audible output.
+
+## End-to-end check and honesty fixes, 2026-12-14 (`b/ui-honesty`)
+
+Playwright (the `playwright-cli` skill, headless Chromium) drove the whole flow: setup, start the analysis, follow progress, open the evidence, request changes once, approve, read the report and ask the chat a question. It ran at desktop and phone widths, in dark mode and with reduced motion.
+
+### Where it ran
+
+**Not on the Vercel preview.** There is no Nexora project on my Vercel account, and the pull requests show no Vercel check, so the preview URL lives on Advait's account and I could not reach it. The check ran on the same parts `vercel dev` would serve:
+
+- the production build of this branch (`next build`, mocks off, `next start` on port 3000, `/api/*` rewritten to the API);
+- the real FastAPI app from `b/portfolio-agent` ([PR #38](https://github.com/advait666202/NexoraAI/pull/38)), so the Portfolio Strategy agent is the real one, with `USE_STUBS=1` for the fundamental, quality and critic stand-ins;
+- no `NEWS_API_KEY`, so News and Sentiment reports `unavailable` (see "News credit" below).
+
+Base case: retirement, AED 1,000,000 in 20 years, AED 50,000 today, AED 2,500 a month, Balanced.
+
+### The flow, 1440 × 900
+
+| Step | Result |
+|---|---|
+| Setup | Pass. The intro opens on the logo; Escape closes it. Preview: 1,718,891 nominal, 951,708 real, 36% chance, 2,648 a month (the base case). |
+| Start analysis | Pass. `POST /runs` returns when the run reaches review: "Waiting for your review" and the run ID. |
+| Watch progress | Pass, with a limit. The API runs the whole graph inside `POST /runs`, so by the time Analysis opens it already shows step 8 of 9, "Your review", with steps 1 to 7 finished. Live step-by-step progress needs per-step statuses from the API (handoff item A4). |
+| Evidence | Pass. Five sources: the synthetic series (tagged "Synthetic data"), World Bank UAE inflation, GARCH, Monte Carlo (3 records) and historical risk measures. |
+| Review | Pass. Three options (Cautious, Balanced, Bold) plus the equal-weight benchmark, the fallback note, two saving options in a table, the critic's finding with its type, and two "Synthetic data" labels. |
+| Request changes once | Pass. After confirming, the run is back at review with 1 of 1 revision used, and "Request changes" is disabled. |
+| Approve | Pass. "You approved this plan." |
+| Report | Pass. Decision, goal, outcomes, risk, options with saving options, checks (critic finding with its type, quality-gate licence note) and sources. Two "Synthetic data" labels. |
+| Dashboard, Plan options | Pass. Synthetic label on the options and on the volatility model. |
+| Ask Nexora | Pass. "How much would I need to save each month?" gets AED 2,648 from the engine, with two evidence records. |
+| Console errors | None. |
+
+### Variants
+
+Each variant ran the flow again: Setup, Review, approve, Report, Dashboard.
+
+| Variant | Sideways scroll | Hidden text | Theme | Synthetic labels (Review, Report) | Errors |
+|---|---|---|---|---|---|
+| Phone 390 × 844, light | None | 0 | Light | 2, 2 | None |
+| Desktop, dark | None | 0 | Dark (background `rgb(8, 11, 18)`) | 2, 2 | None |
+| Desktop, reduced motion | None | 0 | Light | 2, 2 | None |
+| Phone, dark, reduced motion | None | 0 | Dark | 2, 2 | None |
+
+- "Hidden text" counts headings, paragraphs and tables in `main` that take up space but have an opacity below 0.5. It is 0 in every pass, so no reveal leaves content hidden, with or without reduced motion.
+- Dark mode is the theme toggle; light is the default. A system dark setting alone does not switch the app (by design: `lib/theme-boot.ts`), so the dark passes used the toggle.
+
+### News credit
+
+Without a key the API has no headlines, so this check rewrote the run and evidence responses **in the browser only** with two headlines marked "injected by the test (not real news)", linked to example.com. Nothing was sent to the API.
+
+- Review lists the headlines with label, score and date, then "News data by NewsData.io", linking to https://newsdata.io. Each news evidence record carries the same credit: 3 links on Review.
+- Evidence page: 2 credits, one per news record.
+- Analysis shows the credit in the research step's details when that step has scored headlines. This was not checked in the run, because Analysis opens on the review step.
+
+### Bugs found and fixed here
+
+- **The phone menu stayed open over the next page** after you picked a destination. It is a native `<details>` element and nothing closed it. `components/shell/compact-menu.tsx` now closes it when the route changes, on Escape (focus goes back to "Menu") and on a click outside. Checked: closed after every navigation in both phone passes.
+- **Saving options repeated the horizon on Review.** The list said "… for 20 years … for 20 years". It is now the same table as the Dashboard, and Report has it too (it had none).
+- **Report dropped the critic's finding type**, and never said "no findings" when there were none. It now matches Review, and also lists the quality gate's licence notes.
+- **Phone tables** squeezed the option names into a narrow column. They now keep a 36rem minimum and scroll inside their own frame, with the caption kept in view.
+
+### For Advait ([for A], drafted, not posted)
+
+1. **Vercel preview access.** The pull requests show no Vercel check, and I cannot see the project, so end-to-end runs on the preview are not possible from my side. Please share the preview URL for #38 and the frontend PR, or add me to the Vercel project.
+2. **Per-step statuses (A4).** `POST /runs` returns only after the run reaches review, so the Analysis page cannot show progress while agents work.
+3. **`docs/api-examples.md` is out of date.** The route table still says "Not added yet" for the five run routes. The runs section says the portfolio `fallback_note` "says the optimiser is not built yet", but after #38 it explains the fixed allocations.
+
+### Checks
+
+- `npm run lint`: no problems.
+- `npx tsc --noEmit`: passed.
+- `npm run build` (mocks off): passed.
+
+### Not tested
+
+- The Vercel preview (see above), and real headlines from NewsData.io.
+- Firefox, Safari, real phones and screen readers.
+
+### Screenshots (`testing/screenshots/`)
+
+- `e2e-01-setup-review.png` to `e2e-09-chat.png`: the desktop flow in order.
+- `e2e-phone-review.png`, `e2e-phone-report.png`: phone, light.
+- `e2e-dark-review.png`, `e2e-dark-report.png`: desktop, dark.
+- `e2e-reduced-review.png`: desktop, reduced motion.
+- `e2e-phone-dark-reduced-review.png`: phone, dark, reduced motion.
+- `e2e-news-credit-review.png`: the injected test headlines with the NewsData.io credit.
+
+### Honesty fixes in this branch
+
+- **Workflow copy** (`lib/workflow.ts`): the news role now says "with FinBERT when it can be reached, otherwise with VADER, and names the scorer". That is true in both cases. Market Research no longer claims Bayanat prices: it names the synthetic series and World Bank inflation. Fundamental says it reports a coverage gap where no dataset provides facts.
+- **Home page**: the FAQ answer and the evidence lens no longer promise ADX and DFM prices. They name the synthetic series, World Bank inflation, NewsData.io headlines and Bayanat as planned.
+- **Synthetic label** (`components/data-notes.tsx`, `lib/data-sources.ts`): a visible "Synthetic data" tag with one sentence wherever figures from the synthetic series appear:
+  - Review: the risk figures and the options;
+  - Report: Risk and Options;
+  - Dashboard: Plan options and the volatility model;
+  - Evidence: the series record.
+- **Licence notes**: the Dashboard's freshness list shows the quality gate's licence notes.
+- **NewsData.io credit**: on the Review headline list, on every news evidence record (Review and Evidence) and on the Analysis research step.

@@ -115,7 +115,7 @@ export function AssumptionsChapter({ id, preview, run, goal }: AssumptionsChapte
             </dd>
           </div>
           <div>
-            <dt>Market data quality</dt>
+            <dt>Data quality</dt>
             <dd>
               {quality ? (
                 quality.passed ? (
@@ -128,6 +128,18 @@ export function AssumptionsChapter({ id, preview, run, goal }: AssumptionsChapte
               )}
             </dd>
           </div>
+          {quality && quality.licence_notes.length > 0 ? (
+            <div>
+              <dt>Licence notes</dt>
+              <dd>
+                <ul>
+                  {quality.licence_notes.map((note) => (
+                    <li key={note}>{note}</li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+          ) : null}
           {quality && quality.stale_series.length > 0 ? (
             <div>
               <dt>Stale series</dt>

@@ -1,7 +1,8 @@
 /**
  * The agent workflow, from Zedan's Nexora_AI_Agent_Workflow.html and the tech stack
- * (sections 1, 6 and 7). Content only: stage names, roles and outputs. Data sources follow
- * the tech stack (Bayanat), which governs where the workflow file names other providers.
+ * (sections 1, 6 and 7). Content only: stage names, roles and outputs. Data sources say what
+ * the API actually uses today (docs/data-sources.md): a labelled synthetic price series, World
+ * Bank inflation, and NewsData.io headlines scored by FinBERT or VADER.
  */
 import type { Stage } from "./api/types";
 
@@ -89,19 +90,19 @@ export const AGENTS: Agent[] = [
   {
     name: "Market Research",
     group: "Research, in parallel",
-    role: "Prices, benchmarks and macro series from Bayanat, each with its date.",
+    role: "Price history and UAE inflation, each with its date. The prices are one synthetic series, labelled as such: there is no open ADX or DFM feed.",
     output: "MarketResearch",
   },
   {
     name: "Fundamental Research",
     group: "Research, in parallel",
-    role: "The company facts Bayanat provides: listing, sector, licence status, violations.",
+    role: "Company facts from Bayanat (listing, sector, licence status, violations) where a dataset provides them, and a coverage gap where none does.",
     output: "FundamentalAnalysis",
   },
   {
     name: "News and Sentiment",
     group: "Research, in parallel",
-    role: "Scores announcements with FinBERT. One piece of evidence, never a buy or sell signal.",
+    role: "Scores news headlines with FinBERT when it can be reached, otherwise with VADER, and names the scorer. One piece of evidence, never a buy or sell signal.",
     output: "SentimentEvidence",
   },
   {
@@ -113,7 +114,7 @@ export const AGENTS: Agent[] = [
   {
     name: "Portfolio Strategy",
     group: "Quantitative layer",
-    role: "Builds long-only allocation options under your constraints and tests each one.",
+    role: "Builds long-only allocation options that respect your exclusions and tests each one against the goal.",
     output: "StrategyCandidates",
   },
   {

@@ -7,13 +7,13 @@ import { gsap } from "@/lib/gsap";
 import { useMotionPaused, useReducedMotion } from "@/lib/motion-pref";
 import styles from "./home.module.css";
 
-/** The kinds of evidence the research agents save (tech stack document, Bayanat sources). */
+/** The kinds of evidence a run saves today (docs/data-sources.md); none is shown as live prices. */
 const SOURCES = [
-  { label: "ADX exchange prices", x: 0.13, y: 0.34 },
-  { label: "SCA regulator records", x: 0.35, y: 0.7 },
-  { label: "Economic series", x: 0.52, y: 0.3 },
-  { label: "DFM exchange prices", x: 0.69, y: 0.68 },
-  { label: "Company announcements", x: 0.87, y: 0.36 },
+  { label: "Synthetic price series", x: 0.13, y: 0.34 },
+  { label: "World Bank inflation", x: 0.35, y: 0.7 },
+  { label: "Engine calculations", x: 0.52, y: 0.3 },
+  { label: "NewsData.io headlines", x: 0.69, y: 0.68 },
+  { label: "Bayanat records, planned", x: 0.87, y: 0.36 },
 ];
 
 const HOLD = 1.7;
