@@ -8,7 +8,7 @@ import httpx
 import pytest
 
 from nexora.config import get_settings
-from nexora.data import finbert, newsdata, worldbank
+from nexora.data import cma, finbert, newsdata, worldbank
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -54,3 +54,26 @@ def no_real_keys(monkeypatch):
     yield
     newsdata._cache.clear()
     get_settings.cache_clear()
+
+
+CMA_FIXTURES = {
+    cma.BY_EMIRATE_FILE: "number-of-licensed-companies-by-emirate.xlsx",
+    cma.REVOKED_PAGE: "number-of-companies-with-revoked-licenses.html",
+}
+
+
+def cma_fixture(request: httpx.Request) -> httpx.Response:
+    """Answers CMA calls from tests/fixtures/cma/ (the real files of 14 December 2026)."""
+    name = CMA_FIXTURES.get(str(request.url))
+    if name is None:
+        return httpx.Response(404, text="no fixture")
+    return httpx.Response(200, content=(FIXTURES / "cma" / name).read_bytes())
+
+
+@pytest.fixture(autouse=True)
+def offline_cma(monkeypatch):
+    """Every test reads CMA open data from fixtures, with an empty cache."""
+    monkeypatch.setattr(cma, "transport", httpx.MockTransport(cma_fixture))
+    cma._cache.clear()
+    yield
+    cma._cache.clear()
