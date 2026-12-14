@@ -64,7 +64,9 @@ def test_three_fixed_long_only_allocations_of_the_series_and_cash():
 
 def test_every_option_figure_comes_from_the_engine():
     state = _state(with_risk=True)
-    volatility = state.risk_metrics.volatility_used
+    # The published index volatility, not the synthetic series' own.
+    volatility = ASSUMPTIONS.volatility
+    assert volatility != state.risk_metrics.volatility_used
     result = run_portfolio(state)
 
     for option in [*result.options, result.benchmark]:
@@ -94,7 +96,7 @@ def test_more_of_the_series_means_more_return_and_more_risk():
     assert volatilities == sorted(volatilities) and len(set(volatilities)) == 3
 
 
-def test_without_risk_metrics_the_profile_then_the_plan_volatility_is_used():
+def test_the_plan_volatility_is_used_without_risk_metrics_too():
     result = run_portfolio(_state())
     bold = result.options[2]
     assert bold.volatility == pytest.approx(0.9 * ASSUMPTIONS.volatility)

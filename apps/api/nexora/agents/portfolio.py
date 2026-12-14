@@ -16,10 +16,9 @@ says why the allocations are fixed.
 
 Where the numbers come from:
 
-- The series is assumed to return the plan's ``annual_rate`` (nexora.plan, the same
-  assumption the preview and the risk agent use) with the risk agent's ``volatility_used``
-  (GARCH on the series). Without risk metrics, the profile's volatility assumption is used,
-  then the plan's.
+- The series is assumed to return the plan's ``annual_rate`` with the plan's
+  ``volatility`` (nexora.plan: both from the published UAE share index, the same figures the
+  preview uses). The synthetic series' own volatility is not used.
 - Cash earns nothing and does not move, so a mix with weight ``w`` in the series has an
   expected return of ``w * annual_rate`` and a volatility of ``w * volatility``. The mix is
   taken as rebalanced every month.
@@ -87,14 +86,6 @@ def _series(state: RunState) -> PriceSeries | None:
     if not usable:
         return None
     return max(usable, key=lambda series: len(series.daily_returns))
-
-
-def _series_volatility(state: RunState, default: float) -> float:
-    if state.risk_metrics is not None:
-        return state.risk_metrics.volatility_used
-    if state.investor_profile is not None:
-        return state.investor_profile.volatility_assumption
-    return default
 
 
 def _percent(weight: float) -> str:
@@ -209,15 +200,15 @@ def _fallback_note(inputs: _Inputs, cash_allowed: bool) -> str:
         return (
             f"Cash is excluded, so the only allocation is 100% {inputs.symbol}. No optimiser is "
             f"used: there is only one price series. It is assumed to return {rate} a year "
-            f"(the plan's assumption) with {volatility} volatility."
+            f"(from the UAE share index) with {volatility} volatility."
         )
     return (
         f"Fixed allocations: the run has only one price series, {inputs.symbol} (synthetic data, "
         "not market data), so an optimiser would have nothing to choose between. Three fixed "
         "long-only mixes of the series and cash are tested instead (30%, 60% and 90% in the "
-        f"series). The series is assumed to return {rate} a year (the plan's assumption) with "
-        f"{volatility} volatility; cash is assumed to earn 0% and not to move. The benchmark "
-        "is an equal 50/50 mix."
+        f"series). The series is assumed to return {rate} a year with "
+        f"{volatility} volatility (both from the UAE share index); cash is assumed to earn 0% "
+        "and not to move. The benchmark is an equal 50/50 mix."
     )
 
 
@@ -239,7 +230,7 @@ def run_portfolio(state: RunState) -> StrategyCandidates:
         goal=goal,
         symbol=series.symbol if series else None,
         series_return=assumptions.annual_rate,
-        series_volatility=_series_volatility(state, assumptions.volatility),
+        series_volatility=assumptions.volatility,
         inflation=assumptions.inflation,
     )
 

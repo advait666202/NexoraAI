@@ -30,7 +30,7 @@ def test_base_case_profile():
     profile = run_profiling(_state(BASE_CASE))
     assert profile.goal == BASE_CASE
     assert profile.risk_band == "balanced"
-    assert profile.volatility_assumption == planning_assumptions(BASE_CASE).volatility == 0.15
+    assert profile.volatility_assumption == planning_assumptions(BASE_CASE).volatility == 0.1609
     assert profile.currency == "AED"
     assert profile.missing_fields == []
 

@@ -4,21 +4,20 @@ Every figure comes from nexora.engine (TVM and the seeded Monte Carlo simulation
 no LLM and no market data are involved, so the answer is instant and repeatable: the same
 goal always gives the same figures.
 
-The planning assumptions are the platform defaults from docs/Nexora_AI_Tech_Stack.md,
-section 6.1 (8% return, 3% inflation, 15% volatility). They are the same for every risk
-comfort until the profiling agent maps risk bands to assumptions; the response always says
-which assumptions were used, so the screen never has to guess.
+The planning assumptions come from published UAE data (nexora.assumptions): the share
+index's compound return and volatility, and the latest inflation, with the platform defaults
+only when the data cannot be read. They are the same for every risk comfort; the response
+always says which assumptions were used and where they came from.
 """
 
 from __future__ import annotations
 
 from datetime import UTC, datetime
 
+from nexora.assumptions import planning_basis
 from nexora.engine.monte_carlo import DEFAULT_PATHS, DEFAULT_SEED, simulate
 from nexora.engine.tvm import future_value, real_value, required_monthly_saving
 from nexora.schemas import Evidence, Goal, PlanAssumptions, PlanPreview
-
-DEFAULT_ASSUMPTIONS = PlanAssumptions(annual_rate=0.08, inflation=0.03, volatility=0.15)
 
 ENGINE_PUBLISHER = "Nexora AI"
 TVM_SOURCE = "Nexora engine: time value of money"
@@ -26,9 +25,9 @@ MC_SOURCE = f"Nexora engine: Monte Carlo simulation ({DEFAULT_PATHS:,} paths, se
 
 
 def planning_assumptions(goal: Goal) -> PlanAssumptions:
-    """The assumptions the preview uses for this goal: the platform defaults for now."""
-    del goal  # Same defaults for every goal until risk bands carry their own assumptions.
-    return DEFAULT_ASSUMPTIONS.model_copy()
+    """The assumptions every calculation uses for this goal, from published UAE data."""
+    del goal  # The same for every goal until risk bands carry their own assumptions.
+    return planning_basis().assumptions.model_copy()
 
 
 def _aed(value: float) -> str:
@@ -47,7 +46,7 @@ def _engine_evidence(field: str, claim: str, source_name: str, at: datetime) -> 
 
 
 def preview_plan(goal: Goal, *, now: datetime | None = None) -> PlanPreview:
-    """Engine figures for ``goal`` with the platform's planning assumptions.
+    """Engine figures for ``goal`` with the current planning assumptions.
 
     Args:
         goal: The validated goal from the request body.
@@ -129,6 +128,7 @@ def preview_plan(goal: Goal, *, now: datetime | None = None) -> PlanPreview:
             MC_SOURCE,
             at,
         ),
+        *planning_basis().evidence("preview"),
     ]
 
     return PlanPreview(

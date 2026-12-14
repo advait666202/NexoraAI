@@ -140,14 +140,14 @@ def _goals(draft: Draft, goal: Goal, at: datetime) -> None:
         f"{tools.percent(preview.p_goal_nominal)} reach it before inflation."
     )
     draft.paragraphs.append(
-        f"At an average {tools.percent(assumptions.annual_rate)} a year, saving "
+        f"At an average {tools.percent(assumptions.annual_rate, 2)} a year, saving "
         f"{tools.aed(goal.monthly_saving)} a month on top of {tools.aed(goal.current_savings)} "
         f"grows to {tools.aed(preview.real_value)} in today's money. Reaching the goal at that "
         f"rate takes {tools.aed(preview.required_monthly_saving)} a month."
     )
     draft.paragraphs.append(
         "The chance is lower in today's money because inflation, assumed at "
-        f"{tools.percent(assumptions.inflation)} a year, raises the amount the goal will cost."
+        f"{tools.percent(assumptions.inflation, 2)} a year, raises the amount the goal will cost."
     )
 
 
@@ -157,7 +157,7 @@ def _tvm(draft: Draft, goal: Goal, question: str, at: datetime) -> None:
     preview = preview_plan(goal, now=at)
     records = _evidence_by_id(preview.evidence)
     assumptions = preview.assumptions
-    rate = tools.percent(assumptions.annual_rate)
+    rate = tools.percent(assumptions.annual_rate, 2)
 
     if focus in ("saving", "all"):
         draft.figure(
@@ -315,7 +315,8 @@ def _datasets(draft: Draft, run: tools.RunSnapshot) -> None:
     draft.paragraphs.append(
         "The figures you see today come from the Nexora engine alone: time value of money and "
         "a seeded Monte Carlo simulation, with the planning assumptions listed in the "
-        "Assumptions chapter. No market data feeds them yet."
+        "Assumptions chapter. Return, volatility and inflation come from published yearly UAE "
+        "data from the World Bank, not from live market prices."
     )
     draft.paragraphs.append(
         "The agents are planned to read these datasets, most of them through Bayanat "

@@ -7,6 +7,7 @@ from pathlib import Path
 import httpx
 import pytest
 
+from nexora import assumptions
 from nexora.config import get_settings
 from nexora.data import cma, finbert, newsdata, worldbank
 
@@ -27,8 +28,12 @@ def offline_world_bank(monkeypatch):
     """Every test reads the World Bank from fixtures, with an empty cache."""
     monkeypatch.setattr(worldbank, "transport", httpx.MockTransport(worldbank_fixture))
     worldbank._cache.clear()
+    worldbank._series_cache.clear()
+    assumptions.clear_cache()
     yield
     worldbank._cache.clear()
+    worldbank._series_cache.clear()
+    assumptions.clear_cache()
 
 
 def _no_network(request: httpx.Request) -> httpx.Response:

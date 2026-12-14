@@ -70,7 +70,8 @@ def test_goal_question_returns_preview_figures_with_evidence() -> None:
     assert values["Chance of reaching your goal in today's money"] == preview.p_goal_real
     assert values["Chance of reaching your goal before inflation"] == preview.p_goal_nominal
     assert values["Monthly saving needed for your goal"] == preview.required_monthly_saving
-    assert "36%" in reply["text"] and "82%" in reply["text"]
+    assert "25%" in reply["text"] and "43%" in reply["text"]
+    assert "4.18%" in reply["text"] and "1.25%" in reply["text"]
     assert reply["agents_used"] == ["topic_router", "engine_tvm", "engine_monte_carlo"]
     assert reply["llm_used"] is False
     assert_every_figure_is_cited(reply)
@@ -124,11 +125,11 @@ def test_required_return_is_a_rate_and_crossing_is_in_years() -> None:
     figures = {f["label"]: f for f in ask("Explain compound interest for my plan")["figures"]}
     assert figures["Annual return your goal needs with your savings"]["unit"] == "rate"
     assert figures["Annual return your goal needs with your savings"]["value"] == pytest.approx(
-        0.0837, abs=0.001
+        0.0577, abs=0.001
     )
     crossing = figures["Years until your balance first reaches the goal amount, before inflation"]
     assert crossing["unit"] == "years"
-    assert crossing["value"] == pytest.approx(14.75)
+    assert crossing["value"] == pytest.approx(19.333, abs=0.001)
 
 
 def test_datasets_and_news_never_invent_data() -> None:

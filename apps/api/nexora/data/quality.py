@@ -164,6 +164,8 @@ def check_quality(state: RunState, *, now: datetime | None = None) -> DataQualit
 
     inflation_records = [r for r in market_records if r.source_id.startswith("market:inflation")]
     _check_yearly(inflation_records, "World Bank UAE inflation", now, report)
+    index_records = [r for r in market_records if r.source_id == "market:assumption:return"]
+    _check_yearly(index_records, "World Bank UAE share index", now, report)
     cma_records = [r for r in fundamental_records if r.source_id.startswith("fundamental:cma")]
     _check_yearly(cma_records, "CMA yearly totals", now, report)
 

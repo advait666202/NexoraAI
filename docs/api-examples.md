@@ -40,6 +40,8 @@ Response `200 OK`:
 
 ## POST /api/v1/plan/preview
 
+The assumptions come from World Bank UAE data (share index return and volatility, latest inflation). The example below shows the fallback defaults (8%, 3%, 15%), used when that data cannot be read; a normal response has other figures and two more evidence records, `preview:assumption:return` and `preview:assumption:inflation`.
+
 Instant engine figures for a goal, for the Setup preview and the Dashboard. The body is a `Goal` (section 6). The figures come from `nexora.engine`: `future_value`, `real_value` and `required_monthly_saving` (TVM, monthly compounding) and `simulate` (10,000 lognormal paths, seed 42). No agents, no LLM and no market data, so the same goal always gives the same figures.
 
 - The body needs `goal_type`, one of `retirement`, `education`, `investments`, `business_expansion`, `emergency_fund` or `equipment_purchase`. It frames the wording on screen and the agents' context; the figures do not depend on it. A missing or unknown type is a `422` on `goal_type`.

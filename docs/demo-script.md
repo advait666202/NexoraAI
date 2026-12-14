@@ -51,11 +51,12 @@ The goal used throughout is the base case:
 
 **Show:** the review step with the instant preview. The engine figures for this goal are:
 
-- about **36%** of simulated paths reach the goal in today's money, and **82%** before inflation;
-- AED 2,500 a month grows to about **AED 951,708** in today's money;
-- reaching the goal takes about **AED 2,648** a month.
+- about **25%** of simulated paths reach the goal in today's money, and **43%** before inflation;
+- AED 2,500 a month grows to about **AED 819,718** in today's money;
+- reaching the goal takes about **AED 3,118** a month;
+- the assumptions are **4.18%** return and **16.09%** volatility (UAE share index, 2016 to 2025) and **1.25%** inflation (2025).
 
-**Say:** "These come from time-value-of-money maths and a seeded Monte Carlo simulation with 10,000 paths, so the same goal always gives the same figures. The gap between the two percentages is inflation."
+**Say:** "The return, volatility and inflation are published UAE figures from the World Bank, not numbers we chose. The figures come from time-value-of-money maths and a seeded Monte Carlo simulation with 10,000 paths, so the same goal always gives the same figures. The gap between the two percentages is inflation."
 
 **Click:** **Start analysis**, then **Follow the analysis**.
 
@@ -121,7 +122,9 @@ The goal used throughout is the base case:
 | Why VADER and not FinBERT? | FinBERT through Hugging Face's free service asks for paid credit. VADER runs locally for free. The code still uses FinBERT whenever a working token is set. |
 | Can the language model change a figure? | No. Figures come only from the engine. Model text is checked and dropped if it holds a digit, an amount, a percentage or a recommendation. |
 | What does the critic do if the maths is wrong? | It names the problem. If rerunning risk and portfolio can fix it, it asks for the one revision; otherwise the validation fails and the plan can't be approved. |
-| Why 3% inflation when the World Bank shows less? | The plan uses a fixed planning assumption of 3%. The World Bank figure is shown as evidence. Choosing between them is still an open decision. |
+| Where do the return and inflation come from? | World Bank data: the UAE share index's compound average and volatility over the last ten published years, and the latest inflation. They are yearly figures, not live prices, without dividends, and past returns do not predict future ones. |
+| Why is the chance lower than a plan using 8%? | 8% was a placeholder. UAE shares returned about 4.18% a year in price terms over 2016 to 2025. |
+| Is any calculation still on synthetic data? | Yes: the risk chapter's GARCH model, drawdown and CVaR need daily prices, which have no free source that allows display. |
 | Is personal data stored? | Only the goal inputs, encrypted. No names or contact details. |
 | Is this advice? | No. Decision support only, not regulated financial advice. |
 

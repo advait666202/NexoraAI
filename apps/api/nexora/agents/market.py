@@ -20,6 +20,7 @@ from datetime import UTC, date, datetime
 
 import numpy as np
 
+from nexora.assumptions import planning_basis
 from nexora.data import worldbank
 from nexora.schemas import Evidence, MarketResearch, PriceSeries, RunState
 
@@ -96,6 +97,12 @@ def run_market(state: RunState) -> MarketResearch:
     else:
         inflation = value.as_decimal
         evidence.append(inflation_evidence(value))
+
+    # The return and volatility the plan is calculated with, and where they come from.
+    basis = planning_basis()
+    evidence.append(basis.evidence("market")[0])
+    if basis.index is None:
+        gaps.append(basis.describe_return())
 
     gaps.append(NO_RISK_FREE_GAP)
     return MarketResearch(
