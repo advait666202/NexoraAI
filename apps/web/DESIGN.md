@@ -11,7 +11,8 @@ Zedan asked for the whole site to work like datavendor.ai, with Nexora's own con
 - **Dot language:** `components/dots/` draws every illustration as a halftone of Nexora's own subjects (`shapes.ts`). Dots assemble once when they come into view; Home's hero drifts slowly and has a pause button; reduced motion shows them assembled and still.
 - **Home (`/`):** hero, statement, the nine-step workflow sequence, the seven agents, two choice cards, FAQ and a closing call to action.
 - **Setup:** the estimator pattern. Back, a progress bar and Exit; one question per step; quick picks and option cards; a review step with the inputs, the quick preview with evidence, the planning assumptions and Start analysis.
-- **Analysis (`/analysis`):** the nine workflow steps (`lib/workflow.ts`), the orchestrator and seven agent cards with their output contracts, and which parts of the shared state are filled. Status comes only from `GET /runs/{run_id}`; the step a stage belongs to is the frontend's mapping until A4 lands.
+- **Analysis (`/analysis`):** the nine workflow steps (`lib/workflow.ts`), the orchestrator and seven agent cards with their output contracts, and which parts of the shared state are filled. Status comes only from `GET /runs/{run_id}`; the step a stage belongs to is the frontend's mapping until A4 lands. Selecting a step opens its detail under the sequence (`step-detail.tsx`): the outputs it returned and their evidence count, never figures. After a failure, or before the run is read, steps are described by what the run holds (`step-status.ts`), never as "Not started".
+- **Evidence (`/evidence`):** opened from a figure (`?record=<source_id>&from=<figure>`, built by `lib/evidence-link.ts`), it starts with the figure and its record, marked in the list too. Records are tagged External source or Produced by Nexora from `Evidence.url`, and the "Show" filter appears only when both kinds are present. A figure's Evidence disclosure links there only when the run holds that figure's own record (`EvidenceDetail.recordId`).
 - **Dashboard:** the outcome bars are drawn as dots, to scale on the same axis, beside the exact figures in text. The other chapters keep their structure on the new tokens.
 - **Not copied** from the reference: its colours, yellow mark, illustrations, copy or code.
 - **Motion pass (step 6):** the dot engine renders moving scenes every frame (`components/dots/shapes.ts`, `three.ts`), with converge, rise and sweep intros, particle morphs and a pointer lens. Text enters through `components/motion/` (split words, scroll reveal). One site-wide pause (`lib/motion-pref.ts`) stops every loop, from the hero or the footer. Figures from the engine never animate; only product facts (7 agents, 9 steps, 1 revision, 0 trades) roll on counter wheels.
@@ -115,3 +116,12 @@ An opt-in dark theme (the toggle in the top bar) overrides the colour tokens und
 ## Brand mark
 
 Spec section 9 describes an original N monogram, but no approved mark file exists yet. The shell shows the wordmark as text and the favicon is intentionally empty.
+
+## Launch introduction (9)
+
+The film's sources are in `ident/` (see its README); the player is `components/ident/`.
+
+- **Wordmark only.** It ends on the NEXORA AI wordmark in Geist, with no invented mark. When a mark is approved, it goes into the last scene and the film is rendered again.
+- **Stage and colour.** The stage is the dark canvas `#080b12`. The player is always dark, whatever the theme, so the letterbox is the same colour as the film. Cyan traces convergence and lavender marks the locked edge, as in the dark theme.
+- **Once per page load.** It plays on the first load of the home page only, muted. Keeping "seen" across reloads needs approval (9.5), so for now a reload of the home page replays it.
+- **Captions.** The page draws them, not the video, so they stay readable on a phone, where the film is only a band across the middle of the screen.

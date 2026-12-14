@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { DotField } from "@/components/dots/dot-field";
 import { stageIcons } from "@/components/dots/shapes";
 import { Reveal } from "@/components/motion/reveal";
@@ -11,51 +12,16 @@ import type { RunState, Stage } from "@/lib/api/types";
 import { usePlan } from "@/lib/plan-context";
 import { STAGE_LABEL } from "@/lib/stages";
 import { AGENTS, WORKFLOW } from "@/lib/workflow";
+import { StepDetail } from "./step-detail";
+import {
+  STEP_LABEL,
+  agentState,
+  currentStepIndex,
+  defaultStepIndex,
+  stepState,
+} from "./step-status";
 import { useRunPolling } from "./use-run-polling";
 import styles from "../analysis.module.css";
-
-/** The documented Stage order (RunState.stage in nexora/schemas/run.py). */
-const ORDER: Stage[] = [
-  "queued",
-  "profiling",
-  "research",
-  "quality_gate",
-  "risk",
-  "portfolio",
-  "critic",
-  "awaiting_approval",
-  "report",
-  "completed",
-];
-
-type StepState = "finished" | "running" | "waiting" | "pending";
-
-/** Where a stage sits in the order; "changes requested" is the review step. */
-function orderIndex(stage: Stage): number {
-  if (stage === "changes_requested") return ORDER.indexOf("awaiting_approval");
-  return ORDER.indexOf(stage);
-}
-
-function stepState(stepStages: Stage[], current: Stage): StepState {
-  if (current === "failed") return "pending";
-  const here = orderIndex(current);
-  const first = Math.min(...stepStages.map(orderIndex));
-  const last = Math.max(...stepStages.map(orderIndex));
-  if (current === "completed" || here > last) return "finished";
-  if (here >= first && here <= last) {
-    return current === "awaiting_approval" || current === "changes_requested"
-      ? "waiting"
-      : "running";
-  }
-  return "pending";
-}
-
-const STEP_LABEL: Record<StepState, string> = {
-  finished: "Finished",
-  running: "Running",
-  waiting: "Waiting for you",
-  pending: "Not started",
-};
 
 /** Which RunState field each agent writes (nexora/schemas/run.py). */
 const AGENT_OUTPUT: Record<string, { stage: Stage; field: keyof RunState }> = {
@@ -90,6 +56,8 @@ const STATE_FIELDS: { field: keyof RunState; label: string }[] = [
 export function AnalysisView() {
   const { runId } = usePlan();
   const { run, error, loading } = useRunPolling(runId);
+  // The step the person picked, for this run only; until then the panel follows the run.
+  const [picked, setPicked] = useState<{ runId: string; index: number } | null>(null);
 
   if (!runId) {
     return (
@@ -112,11 +80,13 @@ export function AnalysisView() {
   }
 
   const stage = run?.stage ?? "queued";
-  const stepIndex = Math.max(
-    0,
-    WORKFLOW.findIndex((step) => step.stages.includes(stage)),
-  );
+  const stepIndex = currentStepIndex(run);
   const step = WORKFLOW[stepIndex];
+  const selectedIndex =
+    picked && picked.runId === runId ? picked.index : defaultStepIndex(run);
+  const selected = WORKFLOW[selectedIndex];
+  // A first read that failed: there is no earlier state to keep on screen.
+  const unread = !run && Boolean(error);
 
   return (
     <Reveal className={styles.page}>
@@ -146,10 +116,8 @@ export function AnalysisView() {
                 )}
               </span>
             </p>
-          ) : error ? (
-            <p className={styles.statement} role="status">
-              The run could not be read.
-            </p>
+          ) : unread ? (
+            <p className={styles.statement}>The run could not be read.</p>
           ) : null}
           <dl className={styles.meta}>
             <div>
@@ -178,8 +146,18 @@ export function AnalysisView() {
           ) : null}
           {error ? (
             <p className={styles.note} role="alert">
-              <Tag kind="alert">Update failed</Tag> {error.message} The last
-              known state stays on screen while Nexora keeps trying.
+              {run ? (
+                <>
+                  <Tag kind="alert">Update failed</Tag> {error.message} The
+                  last known state stays on screen while Nexora keeps trying.
+                </>
+              ) : (
+                <>
+                  <Tag kind="alert">Not read</Tag> {error.message} Nothing
+                  about this run is shown until it can be read. Nexora keeps
+                  trying.
+                </>
+              )}
             </p>
           ) : null}
         </div>
@@ -211,14 +189,25 @@ export function AnalysisView() {
         <h2 id="steps-title" className={styles.sectionTitle}>
           The nine steps
         </h2>
+        <p className={styles.muted}>
+          Select a step to see what it returned.
+        </p>
         <ol className={styles.track} data-reveal="items">
           {WORKFLOW.map((item, index) => {
-            const state = run ? stepState(item.stages, stage) : "pending";
+            const state = stepState(item, run);
+            const isSelected = index === selectedIndex;
+            const isCurrent =
+              Boolean(run) &&
+              run?.stage !== "failed" &&
+              run?.stage !== "completed" &&
+              index === stepIndex;
             return (
               <li
                 key={item.title}
                 className={styles.trackStep}
                 data-state={state}
+                data-selected={isSelected ? "" : undefined}
+                aria-current={isCurrent ? "step" : undefined}
                 data-item=""
               >
                 <span className={styles.trackBar} aria-hidden="true">
@@ -227,7 +216,17 @@ export function AnalysisView() {
                 <p className={styles.trackNumber}>
                   <span className="num">{index + 1}</span>
                 </p>
-                <h3 className={styles.trackTitle}>{item.title}</h3>
+                <h3 className={styles.trackTitle}>
+                  <button
+                    type="button"
+                    className={styles.trackButton}
+                    aria-pressed={isSelected}
+                    aria-controls="step-detail"
+                    onClick={() => setPicked({ runId, index })}
+                  >
+                    {item.title}
+                  </button>
+                </h3>
                 <p className={styles.trackState}>
                   <span className={styles.trackMarker} aria-hidden="true" />
                   {STEP_LABEL[state]}
@@ -236,6 +235,14 @@ export function AnalysisView() {
             );
           })}
         </ol>
+        <StepDetail
+          key={selectedIndex}
+          step={selected}
+          index={selectedIndex}
+          total={WORKFLOW.length}
+          state={stepState(selected, run)}
+          run={run}
+        />
       </section>
 
       <section className={styles.section} aria-labelledby="agents-title">
@@ -284,7 +291,7 @@ export function AnalysisView() {
           <ul className={styles.agentGrid} data-reveal="items">
             {AGENTS.map((agent) => {
               const link = AGENT_OUTPUT[agent.output];
-              const state = run ? stepState([link.stage], stage) : "pending";
+              const state = agentState(link.stage, link.field, run);
               const returned = Boolean(run && run[link.field]);
               return (
                 <li
@@ -297,14 +304,18 @@ export function AnalysisView() {
                   <h3 className={styles.cardTitle}>{agent.name}</h3>
                   <p className={styles.trackState}>
                     <span className={styles.trackMarker} aria-hidden="true" />
-                    {STEP_LABEL[state === "waiting" ? "finished" : state]}
+                    {STEP_LABEL[state]}
                   </p>
                   <p className={styles.output}>
                     <code className="mono">{agent.output}</code>{" "}
-                    {returned ? (
+                    {!run ? (
+                      <Tag kind="provisional">Not read yet</Tag>
+                    ) : returned ? (
                       <Tag kind="evidence">Returned</Tag>
                     ) : (
-                      <Tag kind="model">Not returned yet</Tag>
+                      <Tag kind="model">
+                        {run.stage === "failed" ? "Not returned" : "Not returned yet"}
+                      </Tag>
                     )}
                   </p>
                 </li>
@@ -332,7 +343,7 @@ export function AnalysisView() {
                 data-item=""
               >
                 <code className="mono">{label}</code>
-                <span>{filled ? "Filled" : "Empty"}</span>
+                <span>{!run ? "Not read yet" : filled ? "Filled" : "Empty"}</span>
               </li>
             );
           })}

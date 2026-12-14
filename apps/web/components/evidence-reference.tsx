@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { evidenceHref } from "@/lib/evidence-link";
 import { Tag, type TagKind } from "./tag";
 import styles from "./evidence-reference.module.css";
 
@@ -12,6 +14,12 @@ export interface EvidenceDetail {
   url: string | null;
   /** Provenance of the figure (design.md 6.4). */
   status: { kind: TagKind; label: string };
+  /**
+   * The source_id of the run's evidence record behind the figure, when there is one: the
+   * disclosure then links to that record on the Evidence page. Preview figures have none
+   * there, because the Evidence page lists a run's records only.
+   */
+  recordId?: string | null;
 }
 
 /**
@@ -57,6 +65,16 @@ export function EvidenceReference({ subject, detail }: { subject: string; detail
             <Tag kind={detail.status.kind}>{detail.status.label}</Tag>
           </dd>
         </div>
+        {detail.recordId ? (
+          <div>
+            <dt>Record</dt>
+            <dd>
+              <Link href={evidenceHref(detail.recordId, subject)}>
+                Open it on the Evidence page<span className="visually-hidden"> for {subject}</span>
+              </Link>
+            </dd>
+          </div>
+        ) : null}
       </dl>
     </details>
   );

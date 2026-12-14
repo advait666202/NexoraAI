@@ -9,6 +9,7 @@ import { goalTypeCopy } from "@/lib/goal-types";
 import { setMotionPaused, useMotionPaused, useReducedMotion } from "@/lib/motion-pref";
 import { usePlan } from "@/lib/plan-context";
 import { setTheme, useTheme } from "@/lib/theme";
+import { ReplayIntroButton } from "@/components/ident/replay-intro-button";
 import { ApiStatus } from "./api-status";
 import styles from "./shell.module.css";
 
@@ -216,6 +217,13 @@ export function ControlSidebar() {
           >
             Ask Nexora
           </button>
+        </section>
+
+        <section className={styles.sidebarGroup} aria-labelledby="sb-about">
+          <h3 id="sb-about">About Nexora</h3>
+          <p className={styles.sidebarMuted}>The launch introduction: about eight seconds, with sound off until you turn it on.</p>
+          {/* Focus goes back to the Controls toggle, so it returns there when the film closes. */}
+          <ReplayIntroButton className={styles.sidebarButton} onBeforeReplay={() => close(true)} />
         </section>
 
         <section className={styles.sidebarGroup} aria-labelledby="sb-data">

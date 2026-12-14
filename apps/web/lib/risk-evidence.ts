@@ -5,7 +5,7 @@
  */
 
 import type { EvidenceDetail } from "@/components/evidence-reference";
-import type { VolatilityModelInfo } from "./api/types";
+import type { RiskMetrics, VolatilityModelInfo } from "./api/types";
 import { formatUtc } from "./format";
 
 export type RiskFigure = "volatility_model" | "var_1y_95" | "cvar_1y_95" | "max_drawdown" | "baseline";
@@ -21,5 +21,18 @@ export function riskEvidence(model: VolatilityModelInfo, figure: RiskFigure, met
     date: record ? formatUtc(record.retrieved_at) : null,
     url: record?.url ?? null,
     status: { kind: "model", label: "Model output" },
+    recordId: record?.source_id ?? null,
   };
+}
+
+/**
+ * A risk figure's evidence on Review and the Report, only when the run returned the record
+ * for that exact figure. Otherwise nothing is attached here: the figure keeps its section's
+ * general reference, and no record is implied.
+ */
+export function riskRecordEvidence(risk: RiskMetrics, figure: RiskFigure): EvidenceDetail | undefined {
+  const model = risk.volatility_model;
+  if (!model?.evidence.some((item) => item.source_id === `risk:${figure}`)) return undefined;
+  // The record exists, so its own claim is the method.
+  return riskEvidence(model, figure, "");
 }

@@ -1,5 +1,93 @@
 /* Evidence: every record of the run, grouped by source. Shares layout with review.module.css. */
 
+/* Opened from a figure (design-spec 7.4): the figure, then its record. Violet marks the
+   selection, as everywhere else; the words say it too. */
+.focus {
+  display: grid;
+  gap: var(--space-sm);
+  max-width: 62rem;
+  padding: var(--space-lg);
+  background: var(--surface-2);
+  border: 1px solid var(--select-edge);
+  border-radius: var(--radius-panel);
+  box-shadow: inset 0 1px 0 var(--rim);
+}
+
+.focusTitle {
+  font-size: var(--type-h3);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink-primary);
+}
+
+.focusSource {
+  font-size: var(--type-label);
+  font-weight: 550;
+  color: var(--ink-secondary);
+}
+
+.focusMissing {
+  display: grid;
+  gap: var(--space-xs);
+  max-width: 62rem;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: var(--space-md) var(--space-xl);
+}
+
+.origin {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.originOptions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.originOption {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 2.75rem;
+  padding: 0 var(--space-md);
+  font-size: var(--type-body);
+  color: var(--ink-primary);
+  background: var(--surface-2);
+  border: 1px solid var(--control-edge);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.originOption input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.originOption:has(input:checked) {
+  background: var(--select-bg);
+  border-color: var(--select-edge);
+  font-weight: 550;
+}
+
+.originOption input:focus-visible {
+  outline: none;
+}
+
+.originOption:has(input:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
 .filter {
   display: grid;
   gap: 4px;
@@ -73,6 +161,16 @@
   .record:hover {
     border-color: var(--rule-strong);
   }
+}
+
+.record[data-opened] {
+  border-color: var(--select-edge);
+}
+
+.openedNote {
+  font-size: var(--type-label);
+  font-weight: 600;
+  color: var(--ink-primary);
 }
 
 .claim {
