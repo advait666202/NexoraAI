@@ -26,6 +26,7 @@ interface AdvisorPanelProps {
   isStale: (entry: AdvisorEntry) => boolean;
   onAsk: (question: string) => void;
   onRetry: (entry: AdvisorEntry) => void;
+  onClear: () => void;
   onClose: () => void;
 }
 
@@ -68,6 +69,7 @@ export function AdvisorPanel({
   isStale,
   onAsk,
   onRetry,
+  onClear,
   onClose,
 }: AdvisorPanelProps) {
   const [orb] = useState(createAdvisorOrb);
@@ -179,6 +181,16 @@ export function AdvisorPanel({
           </>
         ) : (
           <>
+            <button
+              type="button"
+              className={styles.retry}
+              onClick={() => {
+                onClear();
+                inputRef.current?.focus(); // This button goes away with the conversation.
+              }}
+            >
+              Clear chat
+            </button>
             <ol className={styles.log} aria-label="Conversation">
               {entries.map((entry) => (
                 <li key={entry.id} className={styles.entry}>

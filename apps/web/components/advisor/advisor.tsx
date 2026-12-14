@@ -139,6 +139,13 @@ export function Advisor() {
     [busy, entries, send],
   );
 
+  // Forgets the conversation and drops any answer still on its way.
+  const clear = useCallback(() => {
+    controller.current?.abort();
+    setEntries([]);
+    setAnnouncement("Chat cleared.");
+  }, []);
+
   const isStale = useCallback(
     (entry: AdvisorEntry) => entry.goal !== null && plan.goal !== null && !sameGoal(entry.goal, plan.goal),
     [plan.goal],
@@ -172,6 +179,7 @@ export function Advisor() {
           isStale={isStale}
           onAsk={ask}
           onRetry={retry}
+          onClear={clear}
           onClose={close}
         />
       ) : null}
