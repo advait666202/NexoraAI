@@ -9,7 +9,8 @@ used instead (the in-memory checkpointer comes with the orchestrator).
     store.add_evidence(run_id, "market", research.evidence)
     store.list_evidence(run_id)
 
-Create the Postgres tables once with `python -m nexora.store.create_tables`.
+The Postgres tables are created when the store first opens (make_store). The script
+`python -m nexora.store.create_tables` does the same by hand.
 """
 
 from __future__ import annotations
@@ -24,13 +25,24 @@ from nexora.store.memory import MemoryStore
 from nexora.store.models import AuditEntry, EvidenceRecord, ToolCall
 from nexora.store.postgres import PostgresStore
 
+# Not named create_tables: that name is the script module, nexora.store.create_tables.
+from nexora.store.tables import create_tables as _create_app_tables
+
 
 def make_store(settings: Settings) -> Store:
-    """The store these settings ask for. Checks the encryption key before any connection."""
+    """The store these settings ask for. Checks the encryption key before any connection.
+
+    With Postgres, the app tables are created here if they do not exist yet, the way the
+    LangGraph checkpointer runs its own setup(). Every statement is IF NOT EXISTS, so this is
+    safe on every start, and the database password never has to leave Vercel to set it up.
+    """
     cipher = cipher_for(settings)
     if settings.use_memory_store:
         return MemoryStore(cipher)
-    return PostgresStore(open_pool(settings.database_url), cipher)
+    pool = open_pool(settings.database_url)
+    with pool.connection() as conn:
+        _create_app_tables(conn)
+    return PostgresStore(pool, cipher)
 
 
 @lru_cache(maxsize=1)
