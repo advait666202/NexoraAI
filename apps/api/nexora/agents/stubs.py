@@ -4,14 +4,12 @@ One stand-in per agent, with the same name as the real function in
 docs/Nexora_AI_Tech_Stack.md, section 6.1, so the whole graph runs before the real agents and
 data are ready. They never pass themselves off as real data:
 
-- Fundamental reports nothing and says why (coverage gaps).
 - Every figure in the portfolio stand-in comes from nexora.engine (risk metrics already in the
   state, TVM and the seeded Monte Carlo); nothing is invented.
 - The critic stand-in passes the plan and records, as an issue, that it is a stand-in.
 
-Profiling, market research and news have no stand-in: their real agents always run. Profiling
-needs no data; market research serves its own labelled synthetic price series (no open ADX or
-DFM feed exists) and World Bank inflation (agents/market.py).
+Profiling, market research, fundamental research and news have no stand-in: their real
+agents always run (see each agent's module for what data it can and cannot get).
 """
 
 from __future__ import annotations
@@ -24,7 +22,6 @@ from nexora.engine.tvm import required_monthly_saving
 from nexora.plan import planning_assumptions
 from nexora.schemas import (
     DataQualityReport,
-    FundamentalAnalysis,
     RunState,
     SavingOption,
     StrategyCandidates,
@@ -35,17 +32,10 @@ from nexora.schemas import (
 
 STUB_PUBLISHER = "Nexora AI (development stub)"
 STUB_SYMBOL = SYNTHETIC_SYMBOL  # the market agent's labelled synthetic series
-STUB_NOTE = "Development stub (USE_STUBS=1): no Bayanat data is connected."
 
 
 def _now() -> datetime:
     return datetime.now(UTC)
-
-
-def run_fundamental(state: RunState) -> FundamentalAnalysis:
-    """No issuer data without Bayanat: an empty result that says so."""
-    del state
-    return FundamentalAnalysis(issuers=[], coverage_gaps=[STUB_NOTE], evidence=[])
 
 
 def check_quality(state: RunState) -> DataQualityReport:

@@ -234,9 +234,10 @@ DATASET_CATALOGUE: tuple[DatasetEntry, ...] = (
     ),
     DatasetEntry(
         "Licensed companies, revoked licences, legal actions and violations",
-        "Securities and Commodities Authority (SCA), via Bayanat",
+        "Capital Market Authority (CMA, formerly SCA), via Bayanat",
         "Fundamental Research, Critic",
-        "not connected yet",
+        "connected for yearly totals only (licensed companies, revoked licences); "
+        "no per-company data is published",
     ),
     DatasetEntry(
         "UAE Market Intelligence",

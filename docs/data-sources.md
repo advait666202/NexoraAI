@@ -11,7 +11,7 @@ No paid plan or paid data vendor is used or proposed anywhere in this file.
 | Real-time market data | ADX | **No.** Bayanat links to the ADX home page only. | Market Research, Risk | Not available. A labelled synthetic series is used. |
 | Real-time market data | DFM | **No.** Bayanat links to DFM's list of licensed (paid) market-data providers. | Market Research, Risk | Not available. A labelled synthetic series is used. |
 | UAE data: consumer-price inflation | World Bank | **Yes.** Open API, no key, CC BY 4.0. | Market Research | **Connected** (`nexora/data/worldbank.py`). |
-| Licensed companies, revoked licences, legal actions, violations 2020–2025 | SCA | PENDING | Fundamental Research, Critic | PENDING (Fundamental Research PR) |
+| Licensed companies, revoked licences, legal actions, violations 2020–2025 | Capital Market Authority (CMA, formerly SCA) | **Yes, but yearly totals only.** Reuse allowed, citing CMA. | Fundamental Research, Critic | **Connected** for licensed-company and revoked-licence totals (`nexora/data/cma.py`). No per-company data exists. |
 | UAE Market Intelligence | Ministry of Economy | PENDING | Market Research | Not used yet |
 | Prices and Indices, Money and Banking, National Accounts | Bayanat Economy category | PENDING (the dataset catalogue returned HTTP 500 when checked) | Market Research | Not used yet |
 | News headlines | NewsData.io (fallback source) | Not Bayanat: no news dataset is listed there. Free plan. | News and Sentiment | **Connected** (`nexora/data/newsdata.py`), with FinBERT for the scores |
@@ -41,9 +41,23 @@ Checked 14 December 2026.
 - **How it is used:** `MarketResearch.inflation_rate`, as a decimal, with an evidence record (`market:inflation:ARE:<year>`). If the API fails, the last good value from the past day is served; with none, `inflation_rate` is `None` and a coverage gap says why. Tests use the saved response in `apps/api/tests/fixtures/worldbank/` and never call the API.
 - **Not yet used by the engine:** the TVM and Monte Carlo figures still use the planning assumption of 3% inflation (`nexora/plan.py`). See *Decisions needed*.
 
-### SCA company data
+### SCA company data: now the Capital Market Authority (CMA)
 
-PENDING: checked in the Fundamental Research PR.
+Checked 14 December 2026. Bayanat's Real-Time Data page links six SCA pages under `www.sca.gov.ae/en/open-data/numbers-and-statistics/graphs-and-statistics/`. They are now served by the **Capital Market Authority (CMA)**, which replaced the SCA.
+
+| Page | What it really has | Read by Nexora? |
+|---|---|---|
+| The number of licensed companies | **Gone**: the page says "Page Not Found". | No |
+| Licensed companies by emirate | A spreadsheet (`.xlsx`) of yearly counts per emirate and in total, 2020–2025. Last updated 1 January 2026. | **Yes**: the yearly totals (254 in 2025, 361 in 2024) |
+| Licensed companies by classification | A spreadsheet of yearly counts per type of licence (fund management, financial advice …). | No (not needed for the plan) |
+| Companies whose licences were revoked | Yearly counts in the page text (5 in 2025, 12 in 2020). The spreadsheet holds only an infographic. | **Yes** |
+| Legal actions against licensed companies | An image only; the spreadsheet holds only an infographic. | No: nothing to read |
+| Violation classification data 2020–2025 | An image only, as above. | No |
+
+- **No dataset names a company.** None gives a licence status, violations or financial statements for any company. So `FundamentalAnalysis.issuers` is always empty, and a coverage gap says why. Nothing about any company is invented.
+- **Terms:** CMA's Open Data Policy: "Open data may be used, reused, and republished by any natural person or corporate or government body", and users "are obliged to cite CMA as the source of the data". Every evidence record says "Source: Capital Market Authority (CMA) open data".
+- **How it is read:** `nexora/data/cma.py` downloads the spreadsheet and the revoked-licence page, caches them for a day, and serves the last good copy if the site fails. Tests use the real files saved in `apps/api/tests/fixtures/cma/`.
+- **Not used:** CMA's site also lists licensed and registered companies by name ("Licensed Companies", "Registered Companies"). These are financial firms licensed by CMA, not the listed companies a portfolio would hold, and they are not on the plan.
 
 ### News: NewsData.io (fallback source) and FinBERT
 

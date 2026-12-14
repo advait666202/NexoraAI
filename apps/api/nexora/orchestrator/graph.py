@@ -130,7 +130,6 @@ def _agent(name: str) -> Callable[[RunState], Any]:
         "critic": critic.run_critic,
     }
     stand_ins: dict[str, Callable[[RunState], Any]] = {
-        "fundamental": stubs.run_fundamental,
         "quality": stubs.check_quality,
         "portfolio": stubs.run_portfolio,
         "critic": stubs.run_critic,

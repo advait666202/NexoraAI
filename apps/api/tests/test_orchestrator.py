@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import pytest
 
-from nexora.agents import market, stubs
+from nexora.agents import fundamental, market, stubs
 from nexora.config import get_settings
 from nexora.orchestrator import (
     DecisionRejectedError,
@@ -183,7 +183,7 @@ def test_a_failing_research_branch_fails_the_run(monkeypatch):
     def broken(state):
         raise RuntimeError("Bayanat timed out")
 
-    monkeypatch.setattr(stubs, "run_fundamental", broken)
+    monkeypatch.setattr(fundamental, "run_fundamental", broken)
     run = start_run(BASE_CASE)
     assert run.stage == "failed"
     assert "Fundamental Research: Bayanat timed out" in run.error
