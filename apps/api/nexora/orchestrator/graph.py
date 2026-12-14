@@ -131,7 +131,6 @@ def _agent(name: str) -> Callable[[RunState], Any]:
     }
     stand_ins: dict[str, Callable[[RunState], Any]] = {
         "quality": stubs.check_quality,
-        "critic": stubs.run_critic,
     }
     if get_settings().use_stubs and name in stand_ins:
         return stand_ins[name]

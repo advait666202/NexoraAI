@@ -4,10 +4,12 @@ One stand-in per agent, with the same name as the real function in
 docs/Nexora_AI_Tech_Stack.md, section 6.1, so the whole graph runs before the real agents and
 data are ready. They never pass themselves off as real data:
 
-- The critic stand-in passes the plan and records, as an issue, that it is a stand-in.
+- The quality stand-in passes when there is a price series with history, and notes that the
+  series is synthetic.
 
-Profiling, market research, fundamental research, news, risk and portfolio have no stand-in:
-their real agents always run (see each agent's module for what data it can and cannot get).
+Profiling, market research, fundamental research, news, risk, portfolio and the critic have no
+stand-in: their real agents always run (see each agent's module for what data it can and cannot
+get).
 """
 
 from __future__ import annotations
@@ -18,8 +20,6 @@ from nexora.agents.market import SYNTHETIC_SYMBOL
 from nexora.schemas import (
     DataQualityReport,
     RunState,
-    ValidationIssue,
-    ValidationReport,
 )
 
 STUB_PUBLISHER = "Nexora AI (development stub)"
@@ -41,21 +41,4 @@ def check_quality(state: RunState) -> DataQualityReport:
         missing_values=[] if usable else ["No price series with daily returns."],
         currency_issues=[],
         licence_notes=[f"{STUB_SYMBOL} is synthetic development data, not licensed market data."],
-    )
-
-
-def run_critic(state: RunState) -> ValidationReport:
-    """Passes the plan, and records that no real critique was done."""
-    del state
-    return ValidationReport(
-        passed=True,
-        issues=[
-            ValidationIssue(
-                type="other",
-                detail="Development stub: the Validation and Critic agent is not built yet, so "
-                "claims were not checked against the evidence.",
-                agent_to_rerun=None,
-            )
-        ],
-        revision_requested=False,
     )

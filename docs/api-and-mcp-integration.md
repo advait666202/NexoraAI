@@ -398,7 +398,7 @@ For each agent you finish, in `_agent()` in [orchestrator/graph.py](../apps/api/
 1. Delete its line from `stand_ins` (and its function from `stubs.py`, if nothing else uses it).
 2. Run `pytest`: the orchestrator tests use `USE_STUBS=1` and monkeypatch `stubs.*`, so update any test that patched the stand-in you removed to patch the real agent or the connector instead.
 
-When every agent of yours is real, `USE_STUBS` only covers Alex's portfolio and critic. Once those land too, remove `USE_STUBS` from `.env.local` and Vercel.
+When every agent of yours is real, `USE_STUBS` only covers the quality gate (the critic is real now). Once that lands too, remove `USE_STUBS` from `.env.local` and Vercel.
 
 ## 1.9 The frontend on the real API
 

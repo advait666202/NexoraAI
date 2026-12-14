@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import pytest
 
-from nexora.agents import fundamental, market, stubs
+from nexora.agents import critic, fundamental, market
 from nexora.config import get_settings
 from nexora.orchestrator import (
     DecisionRejectedError,
@@ -149,7 +149,7 @@ def test_critic_gets_at_most_one_revision(monkeypatch):
             revision_requested=True,
         )
 
-    monkeypatch.setattr(stubs, "run_critic", always_wants_a_revision)
+    monkeypatch.setattr(critic, "run_critic", always_wants_a_revision)
     run = start_run(BASE_CASE)
     assert calls == [0, 1]
     assert run.revision_count == 1
@@ -160,7 +160,7 @@ def test_critic_gets_at_most_one_revision(monkeypatch):
 
 def test_validation_that_did_not_pass_cannot_be_approved(monkeypatch):
     monkeypatch.setattr(
-        stubs,
+        critic,
         "run_critic",
         lambda state: ValidationReport(passed=False, issues=[], revision_requested=False),
     )
