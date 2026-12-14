@@ -11,11 +11,11 @@ Each route's example is added here in the same pull request that adds the route.
 | `GET /api/v1/health` | [Below](#get-apiv1health) |
 | `POST /api/v1/plan/preview` | [Below](#post-apiv1planpreview) |
 | `POST /api/v1/assistant/messages` | [Below](#post-apiv1assistantmessages) |
-| `POST /api/v1/runs` | Not added yet |
-| `GET /api/v1/runs/{run_id}` | Not added yet |
-| `POST /api/v1/runs/{run_id}/decision` | Not added yet |
-| `GET /api/v1/runs/{run_id}/report` | Not added yet |
-| `GET /api/v1/runs/{run_id}/evidence` | Not added yet |
+| `POST /api/v1/runs` | [Below](#post-apiv1runs) |
+| `GET /api/v1/runs/{run_id}` | [Below](#get-apiv1runsrun_id) |
+| `POST /api/v1/runs/{run_id}/decision` | [Below](#post-apiv1runsrun_iddecision) |
+| `GET /api/v1/runs/{run_id}/report` | [Below](#get-apiv1runsrun_idreport) |
+| `GET /api/v1/runs/{run_id}/evidence` | [Below](#get-apiv1runsrun_idevidence) |
 
 The interactive API docs, generated from the code, are at `/api/v1/docs`.
 
@@ -322,12 +322,12 @@ Body: a `Goal`, the same as `/plan/preview`. Response `201`:
   "goal": { "goal_type": "retirement", "target_amount": 1500000.0, "years": 25, "...": "..." },
   "investor_profile": { "risk_band": "balanced", "volatility_assumption": 0.15, "...": "..." },
   "market_research": { "benchmarks": [{ "symbol": "SYNTHETIC-SERIES", "...": "..." }], "inflation_rate": 0.0125, "coverage_gaps": ["ADX and DFM prices are not available as open data: ..."], "evidence": [{ "source_id": "market:synthetic-series", "...": "..." }, { "source_id": "market:inflation:ARE:2025", "...": "..." }] },
-  "fundamental_analysis": { "issuers": [], "coverage_gaps": ["..."], "evidence": [] },
+  "fundamental_analysis": { "issuers": [], "coverage_gaps": ["No company-level facts: ..."], "evidence": [{ "source_id": "fundamental:cma:licensed:2025", "...": "..." }, { "source_id": "fundamental:cma:revoked:2025", "...": "..." }] },
   "sentiment_evidence": { "status": "unavailable", "items": [], "evidence": [] },
   "data_quality_report": { "passed": true, "licence_notes": ["SYNTHETIC-SERIES is synthetic development data, ..."], "...": "..." },
   "risk_metrics": { "volatility_used": 0.1565, "p_goal_real": 0.4413, "volatility_model": { "model": "GARCH(1,1) with Student-t errors", "...": "..." }, "...": "..." },
   "monte_carlo_result": { "p_goal_real": 0.4488, "p_goal_nominal": 0.8952, "mean_real": 1661865.0, "median_real": 1391981.0, "percentiles_by_year": ["..."] },
-  "strategy_candidates": { "options": ["..."], "saving_options": ["..."], "benchmark": {}, "fallback_note": "Development stub: ..." },
+  "strategy_candidates": { "options": ["..."], "saving_options": ["..."], "benchmark": {}, "fallback_note": "Fixed allocations: the run has only one price series, SYNTHETIC-SERIES (synthetic data, not market data), so an optimiser would have nothing to choose between. Three fixed long-only mixes of the series and cash are tested instead (30%, 60% and 90% in the series). ... The benchmark is an equal 50/50 mix." },
   "validation_report": { "passed": true, "issues": [{ "type": "other", "detail": "Known limit: SYNTHETIC-SERIES is synthetic development data, not licensed market data.", "agent_to_rerun": null }], "revision_requested": false }
 }
 ```
