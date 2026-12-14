@@ -64,7 +64,7 @@ Still open for the chat:
 
 `Goal` now has a required `goal_type` (`retirement`, `education`, `investments`, `business_expansion`, `emergency_fund`, `equipment_purchase`; `GoalType` in `schemas/common.py`). Setup asks it first. A missing or unknown type is a 422 on `goal_type`. It is stored with the goal in `RunState.goal` and the consent store, and the engine figures do not depend on it. The profiling and later agents may read it for context. Shared-schema change: needs the agreement of all three.
 
-## A11. `[for C, through A] Return the full Monte Carlo result in the preview`
+## A11. `[done] Return the full Monte Carlo result in the preview` (`a/preview-monte-carlo`)
 
 - **Why:** Zedan wants every engine output on screen. `engine.simulate()` already computes `mean_real`, `median_real` and `percentiles_by_year` (10th to 90th, each year, today's AED), but `POST /api/v1/plan/preview` returns only `p_goal_real` and `p_goal_nominal`.
 - **Screen:** Dashboard, "How the Python engine computed these figures" (`app/dashboard/_components/engine-workings.tsx`) and the outcome chapter: a percentile fan by year.

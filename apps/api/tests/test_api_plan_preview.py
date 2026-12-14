@@ -69,6 +69,9 @@ def test_every_figure_has_an_engine_evidence_record():
         "preview:required_monthly_saving",
         "preview:p_goal_real",
         "preview:p_goal_nominal",
+        "preview:median_real",
+        "preview:mean_real",
+        "preview:percentiles_by_year",
     }
     assert preview.computed_at == at
     for record in preview.evidence:
@@ -130,3 +133,17 @@ def test_invalid_goals_get_fastapi_422_naming_the_field(change, field):
 
     assert response.status_code == 422
     assert any(problem["loc"][-1] == field for problem in response.json()["detail"])
+
+
+def test_preview_returns_the_full_simulation():
+    body = client.post("/api/v1/plan/preview", json=BASE_CASE).json()
+    simulation = body["monte_carlo"]
+    # The same seeded simulation as the two probabilities, so they agree exactly.
+    assert simulation["p_goal_real"] == body["p_goal_real"]
+    assert simulation["p_goal_nominal"] == body["p_goal_nominal"]
+    years = [row["year"] for row in simulation["percentiles_by_year"]]
+    assert years == list(range(BASE_CASE["years"] + 1))
+    last = simulation["percentiles_by_year"][-1]
+    assert last["p10"] <= last["p25"] <= last["p50"] <= last["p75"] <= last["p90"]
+    assert simulation["median_real"] == last["p50"]
+    assert simulation["mean_real"] > 0

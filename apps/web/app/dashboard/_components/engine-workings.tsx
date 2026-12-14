@@ -150,11 +150,24 @@ export function EngineWorkings({ data }: { data: PlanPreview }) {
               <span>Paths reaching G before inflation</span>{" "}
               <strong className="num">{formatProbability(data.p_goal_nominal)}</strong>
             </p>
+            {data.monte_carlo ? (
+              <>
+                <p className={styles.formulaResult}>
+                  <span>Median B<sub>n</sub> ÷ (1 + i)<sup>n</sup></span>{" "}
+                  <strong className="num">{formatAmount(data.monte_carlo.median_real)} AED</strong>
+                </p>
+                <p className={styles.formulaResult}>
+                  <span>Mean B<sub>n</sub> ÷ (1 + i)<sup>n</sup></span>{" "}
+                  <strong className="num">{formatAmount(data.monte_carlo.mean_real)} AED</strong>
+                </p>
+              </>
+            ) : null}
           </div>
           <p className={styles.formulaNote}>
-            The drift keeps the expected monthly growth at 1 + r/12. {mcSource}. The engine also
-            computes the mean, median and yearly percentile bands; the preview does not return them
-            yet (handoff A11).
+            The drift keeps the expected monthly growth at 1 + r/12. {mcSource}.{" "}
+            {data.monte_carlo
+              ? "The yearly percentile bands are in Range of outcomes above."
+              : "This API does not return the mean, median and yearly bands yet."}
           </p>
         </li>
       </ol>

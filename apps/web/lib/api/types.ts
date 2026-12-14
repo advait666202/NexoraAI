@@ -311,6 +311,12 @@ export interface PlanPreview {
   /** Share of simulated paths that reach the goal amount before inflation, 0 to 1. */
   p_goal_nominal: number;
   /**
+   * The full simulation behind the two probabilities (engine.simulate, 10,000 paths, seed 42):
+   * mean and median at the horizon and the 10th to 90th percentiles for every year, in today's
+   * AED. Absent from APIs that predate it and from the mock, which computes nothing.
+   */
+  monte_carlo?: MonteCarloResult | null;
+  /**
    * When the engine computed the figures (UTC). The API always sends it; only the mock
    * adapter, which computes nothing, sends null.
    */

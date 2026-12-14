@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { OptionTable } from "@/app/dashboard/_components/options-chapter";
+import { OutcomeFan } from "@/components/charts/outcome-fan";
 import { Reveal } from "@/components/motion/reveal";
 import { SplitWords } from "@/components/motion/split-words";
 import { Tag } from "@/components/tag";
@@ -12,7 +13,6 @@ import type { RunReport } from "@/lib/api/types";
 import { formatAmount, formatProbability, formatRate, formatUtc } from "@/lib/format";
 import { goalTypeCopy } from "@/lib/goal-types";
 import { usePlan } from "@/lib/plan-context";
-import { OutcomeFan } from "./outcome-fan";
 import shared from "../../review/review.module.css";
 import styles from "../report.module.css";
 

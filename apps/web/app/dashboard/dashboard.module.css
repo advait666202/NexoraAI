@@ -1263,3 +1263,54 @@
   font-weight: 500;
   color: var(--ink-secondary);
 }
+
+/* Range of outcomes: the engine's spread by year, beside the headline estimate. */
+.spread {
+  display: grid;
+  gap: var(--space-md);
+  margin-top: var(--space-xl);
+  padding: var(--space-lg);
+  background: var(--surface-2);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-panel);
+}
+
+.spreadFigures {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-md);
+}
+
+.spreadFigures dt {
+  font-size: var(--type-label);
+  color: var(--ink-secondary);
+}
+
+.spreadFigures dd.num {
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
+}
+
+.spreadTable summary {
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  font-weight: 550;
+  color: var(--ink-primary);
+  cursor: pointer;
+}
+
+.spreadTableWrap {
+  max-height: 22rem;
+  overflow: auto;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-control);
+}
+
+.spreadTableWrap thead th {
+  position: sticky;
+  top: 0;
+  background: var(--surface-1);
+}

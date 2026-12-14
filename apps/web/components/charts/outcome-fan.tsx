@@ -1,6 +1,6 @@
 import type { YearPercentiles } from "@/lib/api/types";
 import { formatAmount } from "@/lib/format";
-import styles from "../report.module.css";
+import styles from "./charts.module.css";
 
 const W = 760;
 const H = 320;

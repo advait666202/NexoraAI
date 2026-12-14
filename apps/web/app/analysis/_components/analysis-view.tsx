@@ -146,6 +146,10 @@ export function AnalysisView() {
                 )}
               </span>
             </p>
+          ) : error ? (
+            <p className={styles.statement} role="status">
+              The run could not be read.
+            </p>
           ) : null}
           <dl className={styles.meta}>
             <div>
