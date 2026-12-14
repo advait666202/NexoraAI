@@ -12,7 +12,7 @@ import httpx
 import pytest
 
 from nexora.agents import market
-from nexora.data import worldbank
+from nexora.data import dfm, worldbank
 from nexora.schemas import Goal, RunState
 
 GOAL = Goal(goal_type="retirement", target_amount=1_000_000, years=20, risk_comfort="balanced")
@@ -72,22 +72,29 @@ def test_market_research_has_inflation_with_its_evidence():
     assert "1.25%" in record.claim and "CC BY 4.0" in record.claim
 
 
-def test_prices_are_synthetic_and_say_so():
+def test_prices_are_the_dfm_file_and_carry_its_date():
     research = market.run_market(STATE)
+    data = dfm.daily_closes()
     (series,) = research.benchmarks
     assert research.assets == []
-    assert series.symbol == market.SYNTHETIC_SYMBOL
-    assert len(series.daily_returns) == market.SYNTHETIC_LENGTH
-    assert market.NO_PRICES_GAP in research.coverage_gaps
-    assert market.SYNTHETIC_GAP in research.coverage_gaps
-    record = next(e for e in research.evidence if e.source_id == "market:synthetic-series")
-    assert "Not market data" in record.claim
-    assert record.url is None and record.resource_id is None
+    assert series.symbol == "DFMGI"
+    assert series.last_price == data.closes[-1]
+    assert series.data_date == data.days[-1]
+    assert series.daily_returns == data.returns
+    assert market.NOT_LIVE_GAP in research.coverage_gaps
+    record = next(e for e in research.evidence if e.source_id == "market:dfm:dfmgi")
+    assert record.publisher == dfm.PUBLISHER and record.url == dfm.PAGE
+    assert record.data_date == data.days[-1]
 
 
-def test_synthetic_series_is_the_same_every_run():
-    first = market.run_market(STATE).benchmarks[0].daily_returns
-    assert market.run_market(STATE).benchmarks[0].daily_returns == first
+def test_without_the_dfm_file_no_prices_are_made_up(monkeypatch, tmp_path):
+    monkeypatch.setattr(dfm, "FILE", tmp_path / "missing.csv")
+    dfm.daily_closes.cache_clear()
+    research = market.run_market(STATE)
+    dfm.daily_closes.cache_clear()
+    assert research.benchmarks == [] and research.assets == []
+    assert any("No DFM price history" in gap for gap in research.coverage_gaps)
+    assert "market:dfm:dfmgi" not in {e.source_id for e in research.evidence}
 
 
 def test_without_the_world_bank_inflation_is_none_and_the_gap_says_why():
@@ -96,7 +103,7 @@ def test_without_the_world_bank_inflation_is_none_and_the_gap_says_why():
     assert research.inflation_rate is None
     assert any("World Bank inflation could not be read" in gap for gap in research.coverage_gaps)
     assert [e.source_id for e in research.evidence] == [
-        "market:synthetic-series",
+        "market:dfm:dfmgi",
         "market:assumption:return",
     ]
     assert any("platform default" in gap for gap in research.coverage_gaps)
@@ -105,6 +112,6 @@ def test_without_the_world_bank_inflation_is_none_and_the_gap_says_why():
 def test_every_figure_has_evidence():
     research = market.run_market(STATE)
     ids = {e.source_id for e in research.evidence}
-    assert {"market:synthetic-series", "market:inflation:ARE:2025"} <= ids
+    assert {"market:dfm:dfmgi", "market:inflation:ARE:2025"} <= ids
     assert research.risk_free_rate is None
     assert market.NO_RISK_FREE_GAP in research.coverage_gaps

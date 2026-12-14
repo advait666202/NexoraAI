@@ -29,7 +29,6 @@ Currency. A PriceSeries has no currency field: by the shared contract, prices ar
 returns are decimals. So the gate checks the units it can see: returns and the inflation rate.
 
 Licence notes: one per source the run used, with the terms recorded in docs/data-sources.md.
-The synthetic series always gets one, so it is never mistaken for licensed market data.
 
 No language model is used.
 """
@@ -38,8 +37,7 @@ from __future__ import annotations
 
 from datetime import UTC, date, datetime, timedelta
 
-from nexora.agents.market import SYNTHETIC_SYMBOL
-from nexora.data import cma, newsdata, worldbank
+from nexora.data import cma, dfm, newsdata, worldbank
 from nexora.schemas import DataQualityReport, Evidence, PriceSeries, RunState
 
 PRICE_FRESHNESS_DAYS = 7  # a week covers weekends and public holidays
@@ -51,7 +49,10 @@ MIN_RETURNS = 2  # the risk agent needs at least two daily returns
 MAX_DAILY_RETURN = 1.0  # a daily move above 100% means the returns are percentages
 MAX_INFLATION = 1.0  # inflation above 100% a year means the rate is a percentage
 
-SYNTHETIC_NOTE = f"{SYNTHETIC_SYMBOL} is synthetic development data, not licensed market data."
+DFM_NOTE = (
+    f"{dfm.PUBLISHER}: index closes downloaded from DFM's website. DFM requires written permission "
+    "for reuse and display; none has been received."
+)
 WORLD_BANK_NOTE = f"{worldbank.PUBLISHER}: CC BY 4.0. Attribution is given in each evidence record."
 CMA_NOTE = (
     "Capital Market Authority (CMA) open data: may be reused and republished, citing CMA as "
@@ -185,8 +186,8 @@ def check_quality(state: RunState, *, now: datetime | None = None) -> DataQualit
     _check_timestamps([*market_records, *fundamental_records, *news_records], now, report)
 
     # Licence notes, one per source the run used.
-    if any(item.symbol == SYNTHETIC_SYMBOL for item in series):
-        report.licence_notes.append(SYNTHETIC_NOTE)
+    if any(r.publisher == dfm.PUBLISHER for r in market_records):
+        report.licence_notes.append(DFM_NOTE)
     if any(r.publisher == worldbank.PUBLISHER for r in inflation_records):
         report.licence_notes.append(WORLD_BANK_NOTE)
     if any(r.publisher == cma.PUBLISHER for r in cma_records):

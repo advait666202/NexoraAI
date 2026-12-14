@@ -7,7 +7,7 @@ Every check is plain Python; the verdict never comes from a language model.
 1. Evidence. Every output that states facts carries evidence: market research, fundamental
    research and news each need records for what they report, every scored headline needs a
    record with the same link, and the risk agent's volatility model needs its engine records.
-   A record without a link must be Nexora's own (engine figures, synthetic data).
+   A record without a link must be Nexora's own (engine figures).
 2. Maths. The engine is seeded, so its figures can be recomputed exactly: the plan's
    simulation, the risk agent's drawdown, daily CVaR and constant-volatility baseline, and the
    goal probability and median of every allocation and saving option.
@@ -23,7 +23,7 @@ evidence, a breached exclusion, data that failed the quality gate) fail the vali
 without a revision, and the person sees them at review. Only issues that come with a
 revision name an agent, because the app shows that agent as asked to run again.
 
-Known limits are notes, not failures: the synthetic price series, unavailable news, missing
+Known limits are notes, not failures: unavailable news, missing
 company data, data the quality gate passed but marked (out of date, a series too short to
 use, a unit it could not use) and the fallbacks the risk and portfolio agents used. They are
 issues of type 'other' with no agent.
@@ -61,7 +61,7 @@ from nexora.schemas.common import AgentName
 from nexora.schemas.quant import WEIGHT_SUM_TOLERANCE
 from nexora.schemas.run import MAX_REVISIONS
 
-NEXORA_PUBLISHER_PREFIX = "Nexora AI"  # engine figures and synthetic data have no link
+NEXORA_PUBLISHER_PREFIX = "Nexora AI"  # engine figures have no link
 
 # Seeded engine figures are recomputed exactly; the tolerances only absorb float rounding.
 PROBABILITY_TOLERANCE = 1e-9

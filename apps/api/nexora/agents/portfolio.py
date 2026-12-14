@@ -4,7 +4,7 @@ Moved from Part C (Alex) to Zedan by Advait. Signature from docs/Nexora_AI_Tech_
 section 6.1.
 
 The plan's fallback (section 8.1 and section 10): the run has only one price series, the
-market agent's synthetic ``SYNTHETIC-SERIES``, so an optimiser would have nothing to choose
+market agent's DFM General Index (``DFMGI``), so an optimiser would have nothing to choose
 between. Instead of CVXPY the agent tests three fixed long-only mixes of that series and cash:
 
 - cautious: 30% series, 70% cash
@@ -18,7 +18,7 @@ Where the numbers come from:
 
 - The series is assumed to return the plan's ``annual_rate`` with the plan's
   ``volatility`` (nexora.plan: both from the published UAE share index, the same figures the
-  preview uses). The synthetic series' own volatility is not used.
+  preview uses). The series' own volatility is not used.
 - Cash earns nothing and does not move, so a mix with weight ``w`` in the series has an
   expected return of ``w * annual_rate`` and a volatility of ``w * volatility``. The mix is
   taken as rebalanced every month.
@@ -203,8 +203,8 @@ def _fallback_note(inputs: _Inputs, cash_allowed: bool) -> str:
             f"(from the UAE share index) with {volatility} volatility."
         )
     return (
-        f"Fixed allocations: the run has only one price series, {inputs.symbol} (synthetic data, "
-        "not market data), so an optimiser would have nothing to choose between. Three fixed "
+        f"Fixed allocations: the run has only one price series, {inputs.symbol}, so"
+        " an optimiser would have nothing to choose between. Three fixed "
         "long-only mixes of the series and cash are tested instead (30%, 60% and 90% in the "
         f"series). The series is assumed to return {rate} a year with "
         f"{volatility} volatility (both from the UAE share index); cash is assumed to earn 0% "

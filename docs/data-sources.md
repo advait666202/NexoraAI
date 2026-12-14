@@ -8,8 +8,8 @@ No paid plan or paid data vendor is used or proposed anywhere in this file.
 
 | Dataset | Publisher | Open data? | Used by | Status |
 |---|---|---|---|---|
-| Real-time market data | ADX | **No.** Bayanat links to the ADX home page only. | Market Research, Risk | Not available. A labelled synthetic series is used. |
-| Real-time market data | DFM | **No.** Bayanat links to DFM's list of licensed (paid) market-data providers. | Market Research, Risk | Not available. A labelled synthetic series is used. |
+| Real-time market data | ADX | **No.** Bayanat links to the ADX home page only. | Market Research, Risk | Not connected: no free source with price history was found. |
+| Real-time market data | DFM | **No.** Bayanat links to DFM's list of licensed (paid) market-data providers. | Market Research, Risk | General Index daily closes from a file downloaded from DFM's website. Not live. |
 | UAE data: consumer-price inflation | World Bank | **Yes.** Open API, no key, CC BY 4.0. | Market Research | **Connected** (`nexora/data/worldbank.py`). |
 | Licensed companies, revoked licences, legal actions, violations 2020–2025 | Capital Market Authority (CMA, formerly SCA) | **Yes, but yearly totals only.** Reuse allowed, citing CMA. | Fundamental Research, Critic | **Connected** for licensed-company and revoked-licence totals (`nexora/data/cma.py`). No per-company data exists. |
 | UAE Market Intelligence | Ministry of Economy | PENDING | Market Research | Not used yet |
@@ -30,7 +30,7 @@ Checked 14 December 2026.
 
 - **ADX:** the Bayanat entry "Real Time data on Abu Dhabi Securities Exchange (ADX)" links to https://www.adx.ae/, the exchange's home page. There is no dataset, download or documented open API.
 - **DFM:** the Bayanat entry "Real-time DFM market data" links to https://www.dfm.ae/the-exchange/market-information/marketdata-providers. As the address says, this is DFM's list of licensed market-data providers, which are paid vendors. The page is behind a bot check, which was not bypassed.
-- **What Nexora does:** the Market Research agent (`apps/api/nexora/agents/market.py`) gives the risk agent one **synthetic** series, `SYNTHETIC-SERIES`: 500 daily returns from a fixed seed. Its symbol, a coverage gap and its evidence record (publisher "Nexora AI (synthetic data, not market data)") all say it is not market data. Scraping the exchanges' websites is not open data and is not done.
+- **What Nexora does:** the Market Research agent reads DFM General Index daily closes from `apps/api/nexora/data/files/dfmgi_daily_close.csv`, exported by hand from [DFM's historical data page](https://www.dfm.ae/the-exchange/statistics-reports/historical-data/dfmgi) (487 closes, 2 January 2025 to 14 December 2026). To update it, export again, replace the file and redeploy. **[DFM's disclaimer](https://marketwatch.dfm.ae/) requires advance written permission to copy, display or redistribute its data; none has been received.** No price is generated: without the file there is no price series.
 
 ### UAE consumer-price inflation: World Bank (connected)
 
@@ -72,7 +72,7 @@ Checked 14 December 2026. Bayanat lists no news dataset, so this is a fallback s
 ## Decisions needed
 
 1. **Inflation in the engine.** The World Bank puts UAE inflation at 1.25% for 2025. The plan assumes 3%. Keep 3% (it matches the interim report's base case and every test), or move the run to the World Bank figure? Moving it changes every headline figure and must be agreed with Alex.
-2. **Market prices.** No open ADX or DFM price history exists. The tech stack's fallback sources (section 3A.3) are off by default and each needs its own key and your approval. Without one, the demo runs on the labelled synthetic series.
+2. **Market prices.** DFM's index comes from a downloaded file, so it is only as new as the last export. ADX prices are not connected: the free ADX MCP plan gives only the latest trading day and is for registered investors. Confirm DFM's terms before relying on the file.
 
 ## Planning assumptions (checked 14 December 2026)
 
@@ -83,7 +83,6 @@ Checked 14 December 2026. Bayanat lists no news dataset, so this is a fallback s
 
 Limits: yearly, not live; price only (no dividends); USD change (the dirham is pegged); 2008 has no value.
 
-### Daily prices: still synthetic
+### Daily prices: from the DFM file
 
-The risk agent's GARCH model, drawdown and CVaR need at least 500 daily closes. The World Bank series is yearly, ADX and DFM publish no open feed, and the free plans of Twelve Data and Tiingo are for internal use, not display (their pages, as found on 14 December 2026; read the current terms before relying on this).
-
+The risk section uses the file's 486 daily returns. The GARCH model needs at least 500, so the engine uses constant historical volatility and says so; a longer export turns GARCH on.

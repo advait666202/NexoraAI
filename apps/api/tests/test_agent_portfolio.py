@@ -1,20 +1,19 @@
 """Portfolio Strategy agent tests.
 
-No key and no network: the price series is the market agent's seeded synthetic series, built
-in memory, and every expected figure is recomputed here with nexora.engine.
+No key and no network: the price series is the DFM General Index from the repository's
+file, and every expected figure is recomputed here with nexora.engine.
 """
 
 from __future__ import annotations
 
-from datetime import date
-
 import pytest
 
 from nexora.agents import portfolio, stubs
-from nexora.agents.market import SYNTHETIC_SYMBOL, synthetic_series
+from nexora.agents.market import price_series
 from nexora.agents.portfolio import CASH, run_portfolio
 from nexora.agents.risk import run_risk
 from nexora.config import get_settings
+from nexora.data import dfm
 from nexora.engine.monte_carlo import simulate
 from nexora.engine.tvm import future_value, nominal_goal, required_monthly_saving
 from nexora.orchestrator import get_graph, start_run
@@ -31,7 +30,8 @@ BASE_CASE = Goal(
     risk_comfort="balanced",
     exclusions=[],
 )
-SERIES = synthetic_series(date(2026, 12, 14))
+SERIES = price_series(dfm.daily_closes())
+SYMBOL = dfm.SYMBOL
 ASSUMPTIONS = planning_assumptions(BASE_CASE)
 
 
@@ -43,7 +43,7 @@ def _state(goal: Goal = BASE_CASE, *, with_risk: bool = False) -> RunState:
 
 
 def _series_weight(option) -> float:
-    return option.weights.get(SYNTHETIC_SYMBOL, 0.0)
+    return option.weights.get(SYMBOL, 0.0)
 
 
 def test_three_fixed_long_only_allocations_of_the_series_and_cash():
@@ -57,14 +57,14 @@ def test_three_fixed_long_only_allocations_of_the_series_and_cash():
     ]
     assert [_series_weight(option) for option in result.options] == [0.3, 0.6, 0.9]
     for option in result.options:
-        assert set(option.weights) == {SYNTHETIC_SYMBOL, CASH}
+        assert set(option.weights) == {SYMBOL, CASH}
         assert all(0 <= weight <= 1 for weight in option.weights.values())
         assert sum(option.weights.values()) == pytest.approx(1)
 
 
 def test_every_option_figure_comes_from_the_engine():
     state = _state(with_risk=True)
-    # The published index volatility, not the synthetic series' own.
+    # The published index volatility, not the series' own.
     volatility = ASSUMPTIONS.volatility
     assert volatility != state.risk_metrics.volatility_used
     result = run_portfolio(state)
@@ -104,7 +104,7 @@ def test_the_plan_volatility_is_used_without_risk_metrics_too():
 
 def test_benchmark_is_an_equal_weight_mix():
     benchmark = run_portfolio(_state()).benchmark
-    assert benchmark.weights == {SYNTHETIC_SYMBOL: 0.5, CASH: 0.5}
+    assert benchmark.weights == {SYMBOL: 0.5, CASH: 0.5}
     assert benchmark.name.startswith("Equal weight")
 
 
@@ -163,12 +163,12 @@ def test_fallback_note_says_why_the_allocations_are_fixed():
     note = run_portfolio(_state()).fallback_note
     assert "Fixed allocations" in note
     assert "only one price series" in note
-    assert "synthetic" in note
+    assert "DFMGI" in note and "synthetic" not in note
     assert "0%" in note
 
 
 def test_excluding_the_series_leaves_only_cash():
-    goal = BASE_CASE.model_copy(update={"exclusions": ["synthetic-series"]})
+    goal = BASE_CASE.model_copy(update={"exclusions": ["dfmgi"]})
     result = run_portfolio(_state(goal))
 
     assert len(result.options) == 1
@@ -186,12 +186,12 @@ def test_excluding_cash_leaves_only_the_series():
     goal = BASE_CASE.model_copy(update={"exclusions": ["cash"]})
     result = run_portfolio(_state(goal))
 
-    assert [option.weights for option in result.options] == [{SYNTHETIC_SYMBOL: 1.0}]
+    assert [option.weights for option in result.options] == [{SYMBOL: 1.0}]
     assert "Cash is excluded" in result.fallback_note
 
 
 def test_excluding_everything_fails_with_a_reason():
-    goal = BASE_CASE.model_copy(update={"exclusions": [SYNTHETIC_SYMBOL, CASH]})
+    goal = BASE_CASE.model_copy(update={"exclusions": [SYMBOL, CASH]})
     with pytest.raises(ValueError, match="nothing to hold"):
         run_portfolio(_state(goal))
 

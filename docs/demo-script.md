@@ -8,7 +8,7 @@ For whoever presents the prototype (Advait or Zedan). It follows one goal from s
 
 Say each of these at the point the script marks. Don't soften them.
 
-1. **The prices are synthetic.** There is no open ADX or DFM price feed: Bayanat only links to the exchanges and to paid data vendors. So the price history is one generated series, `SYNTHETIC-SERIES` (fixed seed), and it is labelled as synthetic everywhere it appears. The method is real; the market data is not.
+1. **The prices are real but not live.** They are DFM General Index daily closes, downloaded from DFM's website, with the date of the last close shown in the evidence. No ADX prices are connected. Nothing is generated.
 2. **News is scored by VADER.** Headlines are real, from NewsData.io's free plan. FinBERT was the plan, but the free Hugging Face service asks for paid credit, so a general-purpose sentiment scorer (VADER) labels them. Each news evidence record names the scorer used.
 3. **This is not financial advice.** Nexora is decision support. It never trades, names nothing to buy and promises no return; the person makes the decision.
 
@@ -68,19 +68,19 @@ The goal used throughout is the base case:
 
 - **Profiling:** "It turns the answers into a risk band. A short horizon caps the band."
 - **Research, three agents in parallel:**
-  - Market: "**The prices are synthetic.** No open UAE price feed exists, so this is a generated series, labelled synthetic wherever it appears. UAE inflation is real, from the World Bank."
+  - Market: "Real DFM General Index closes, from DFM's website. **It's a downloaded file, not a live feed.** UAE inflation comes from the World Bank."
   - Fundamental: "The Capital Market Authority's open data gives yearly totals: licensed and revoked companies. It names no companies, so Nexora reports none rather than invent any."
   - News: "Real headlines from NewsData.io. **They are scored by VADER**, a general sentiment scorer, because the finance model needs paid credit."
 - **Quality gate:** "Checks the data before any analysis runs, and records the licence notes."
-- **Risk:** "GARCH(1,1) with Student-t errors on the series, a drawdown and a CVaR, then the simulation."
+- **Risk:** "The index's volatility, biggest fall and worst-day losses, then the simulation. With 486 daily returns it uses historical volatility; our GARCH model needs 500, and the screen says so."
 - **Portfolio:** "With one series there is nothing to optimise between, so it tests three fixed mixes of the series and cash, and says so."
-- **Critic:** "It recomputes every figure with the engine, checks that every claim has evidence, that the weights add up and that exclusions are respected. It can send the plan back once. The known limits, like the synthetic prices, come through as notes, not as failures."
+- **Critic:** "It recomputes every figure with the engine, checks that every claim has evidence, that the weights add up and that exclusions are respected. It can send the plan back once. The known limits, like prices not being live, come through as notes, not as failures."
 
 ### 2:45–3:30 · Evidence
 
 **Click:** **Evidence** in the menu.
 
-**Say:** "Every fact the run used, with its source, its link when it has one, and when it was retrieved: the synthetic series, World Bank inflation, the two CMA figures, each headline, and the engine's own records."
+**Say:** "Every fact the run used, with its source, its link when it has one, and when it was retrieved: the DFM index closes, World Bank inflation, the two CMA figures, each headline, and the engine's own records."
 
 **Show:** open one headline's link and one World Bank link.
 
@@ -112,19 +112,19 @@ The goal used throughout is the base case:
 
 ### 4:45–5:00 · Close
 
-**Say:** "To sum up: real agents, a tested engine and a critic that checks the maths, with a person deciding at the end. What's missing is licensed UAE market data; when that is available, the synthetic series is replaced and everything else stays the same."
+**Say:** "To sum up: real agents, a tested engine and a critic that checks the maths, with a person deciding at the end. What's next is a live, licensed UAE price feed in place of the downloaded file."
 
 ## Questions you may get
 
 | Question | Honest answer |
 |---|---|
-| Is the market data real? | No. The price series is synthetic because there is no open ADX or DFM feed. Inflation (World Bank), the CMA totals and the news headlines are real. |
+| Is the market data real? | Yes. DFM General Index closes from DFM's website, World Bank return and inflation, CMA totals and news headlines. The DFM prices are a downloaded file, not live. |
 | Why VADER and not FinBERT? | FinBERT through Hugging Face's free service asks for paid credit. VADER runs locally for free. The code still uses FinBERT whenever a working token is set. |
 | Can the language model change a figure? | No. Figures come only from the engine. Model text is checked and dropped if it holds a digit, an amount, a percentage or a recommendation. |
 | What does the critic do if the maths is wrong? | It names the problem. If rerunning risk and portfolio can fix it, it asks for the one revision; otherwise the validation fails and the plan can't be approved. |
 | Where do the return and inflation come from? | World Bank data: the UAE share index's compound average and volatility over the last ten published years, and the latest inflation. They are yearly figures, not live prices, without dividends, and past returns do not predict future ones. |
 | Why is the chance lower than a plan using 8%? | 8% was a placeholder. UAE shares returned about 4.18% a year in price terms over 2016 to 2025. |
-| Is any calculation still on synthetic data? | Yes: the risk chapter's GARCH model, drawdown and CVaR need daily prices, which have no free source that allows display. |
+| Is any calculation on synthetic data? | No. The goal chance comes from simulating many possible futures, but its inputs are real data. |
 | Is personal data stored? | Only the goal inputs, encrypted. No names or contact details. |
 | Is this advice? | No. Decision support only, not regulated financial advice. |
 

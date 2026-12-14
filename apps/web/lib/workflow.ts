@@ -1,7 +1,7 @@
 /**
  * The agent workflow, from Zedan's Nexora_AI_Agent_Workflow.html and the tech stack
  * (sections 1, 6 and 7). Content only: stage names, roles and outputs. Data sources say what
- * the API actually uses today (docs/data-sources.md): a labelled synthetic price series, World
+ * the API actually uses today (docs/data-sources.md): DFM General Index closes from a file, World
  * Bank inflation, and NewsData.io headlines scored by FinBERT or VADER.
  */
 import type { Stage } from "./api/types";
@@ -90,7 +90,7 @@ export const AGENTS: Agent[] = [
   {
     name: "Market Research",
     group: "Research, in parallel",
-    role: "Price history and UAE inflation, each with its date. The prices are one synthetic series, labelled as such: there is no open ADX or DFM feed.",
+    role: "Price history and UAE inflation, each with its date. The prices are DFM General Index daily closes downloaded from DFM: real, not live, with no ADX prices.",
     output: "MarketResearch",
   },
   {

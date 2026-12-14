@@ -12,7 +12,7 @@ Last updated with: `b/engine-garch` (GARCH volatility model in `RiskMetrics`; th
 
 - **A2, A5, A6, A7 are answered:** `POST /runs` (201, `{"run_id"}`), `GET /runs/{id}`, `POST /runs/{id}/decision` (409 bodies documented), `GET /runs/{id}/report` and `GET /runs/{id}/evidence`, with examples in `docs/api-examples.md`.
 - `POST /runs` runs the LangGraph graph until the human-review stop, so the Analysis screen normally sees `awaiting_approval`, `completed` or `failed`.
-- Locally, run the API with `USE_STUBS=1`: the agents that are not built yet use labelled development stand-ins (a synthetic price series, clearly marked).
+- Locally, run the API with `USE_STUBS=1`: the agents that are not built yet use labelled development stand-ins (clearly marked).
 - **Still open:** A4 (per-step statuses) and a Review screen with Approve and Request changes. The frontend has no decision controls yet; the route is ready.
 
 ## Done: GARCH volatility model in `RiskMetrics` (`b/engine-garch`)

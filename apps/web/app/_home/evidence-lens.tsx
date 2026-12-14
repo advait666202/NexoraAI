@@ -9,7 +9,7 @@ import styles from "./home.module.css";
 
 /** The kinds of evidence a run saves today (docs/data-sources.md); none is shown as live prices. */
 const SOURCES = [
-  { label: "Synthetic price series", x: 0.13, y: 0.34 },
+  { label: "DFM index closes", x: 0.13, y: 0.34 },
   { label: "World Bank inflation", x: 0.35, y: 0.7 },
   { label: "Engine calculations", x: 0.52, y: 0.3 },
   { label: "NewsData.io headlines", x: 0.69, y: 0.68 },

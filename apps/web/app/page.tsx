@@ -30,7 +30,7 @@ const FAQ = [
   },
   {
     q: "Where does the evidence come from?",
-    a: "Bayanat, the UAE government open data portal, is the planned source, but it has no open ADX or DFM price feed. So today the price history is one synthetic series, labelled as synthetic wherever its figures appear; UAE inflation comes from the World Bank; and news headlines come from NewsData.io when that source is switched on. Every fact is saved with its source, its link when it has one, and the time it was retrieved.",
+    a: "Price history is the DFM General Index, daily closes downloaded from the Dubai Financial Market's website; it is real but not a live feed, and no ADX prices are connected. UAE inflation and long-run share returns come from the World Bank; and news headlines come from NewsData.io when that source is switched on. Every fact is saved with its source, its link when it has one, and the time it was retrieved.",
   },
   {
     q: "What happens when data is out of date?",

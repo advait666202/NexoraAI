@@ -79,7 +79,7 @@ def test_a_real_run_passes_with_its_known_limits_as_notes(state):
     assert report.revision_requested is False
     assert _types(report) == []
     notes = [issue.detail for issue in report.issues]
-    assert any("SYNTHETIC-SERIES" in note for note in notes)
+    assert not any("synthetic" in note.lower() for note in notes)
     assert any("News sentiment was unavailable" in note for note in notes)
     assert all(note.startswith("Known limit: ") for note in notes)
     assert all(issue.agent_to_rerun is None for issue in report.issues)
@@ -128,10 +128,18 @@ def test_a_changed_risk_figure_is_caught(state):
     assert any("largest fall" in issue.detail for issue in report.issues)
 
 
-def test_a_changed_baseline_is_caught(state):
+@pytest.mark.parametrize("garch_ran", [True, False])
+def test_a_changed_baseline_is_caught(state, garch_ran):
+    """The constant-volatility figures: the baseline with GARCH, the result itself without."""
     risk = state.risk_metrics
-    baseline = risk.baseline.model_copy(update={"p_goal_real": 1.0, "p_goal_nominal": 1.0})
-    changed = risk.model_copy(update={"baseline": baseline})
+    wrong = {"p_goal_real": 1.0, "p_goal_nominal": 1.0}
+    model = risk.volatility_model.model_copy(update={"fallback": not garch_ran})
+    if garch_ran:
+        baseline = state.monte_carlo_result.model_copy(update=wrong)
+        update = {"volatility_model": model, "baseline": baseline}
+    else:
+        update = {"volatility_model": model, "baseline": None, **wrong}
+    changed = risk.model_copy(update=update)
     report = critic.run_critic(state.model_copy(update={"risk_metrics": changed}))
 
     assert any("constant-volatility" in issue.detail for issue in report.issues)
@@ -191,7 +199,7 @@ def test_a_negative_weight_is_caught(state):
     candidates = state.strategy_candidates
     good = candidates.options[0]
     broken = StrategyOption.model_construct(
-        **{**good.model_dump(), "weights": {"CASH": 1.2, "SYNTHETIC-SERIES": -0.2}}
+        **{**good.model_dump(), "weights": {"CASH": 1.2, "DFMGI": -0.2}}
     )
     changed = candidates.model_copy(update={"options": [broken, *candidates.options[1:]]})
     report = critic.run_critic(state.model_copy(update={"strategy_candidates": changed}))
@@ -247,7 +255,7 @@ def test_missing_risk_evidence_asks_risk_to_run_again(state):
 
 def test_failed_data_quality_fails_the_validation(state):
     quality = state.data_quality_report.model_copy(
-        update={"passed": False, "stale_series": ["SYNTHETIC-SERIES is old."]}
+        update={"passed": False, "stale_series": ["DFMGI is old."]}
     )
     report = critic.run_critic(state.model_copy(update={"data_quality_report": quality}))
 

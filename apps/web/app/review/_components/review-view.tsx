@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useRunPolling } from "@/app/analysis/_components/use-run-polling";
 import { OptionTable, SavingTable } from "@/app/dashboard/_components/options-chapter";
-import { NewsDataCredit, SyntheticDataNote } from "@/components/data-notes";
+import { NewsDataCredit } from "@/components/data-notes";
 import { DotField } from "@/components/dots/dot-field";
 import { stageIcons } from "@/components/dots/shapes";
 import { EvidenceReference, type EvidenceDetail } from "@/components/evidence-reference";
@@ -12,7 +12,7 @@ import { Reveal } from "@/components/motion/reveal";
 import { SplitWords } from "@/components/motion/split-words";
 import { Tag } from "@/components/tag";
 import type { Evidence, RunState } from "@/lib/api/types";
-import { isNewsEvidence, syntheticSymbols } from "@/lib/data-sources";
+import { isNewsEvidence } from "@/lib/data-sources";
 import { formatAmount, formatProbability, formatRate, formatUtc } from "@/lib/format";
 import { goalTypeCopy } from "@/lib/goal-types";
 import { usePlan } from "@/lib/plan-context";
@@ -69,9 +69,6 @@ export function ReviewView() {
   const stage = run?.stage ?? "queued";
   const stepIndex = Math.max(0, WORKFLOW.findIndex((step) => step.stages.includes(stage)));
   const evidence = run ? runEvidence(run) : [];
-  const synthetic = run
-    ? syntheticSymbols({ risk: run.risk_metrics, strategy: run.strategy_candidates, market: run.market_research })
-    : [];
   const news = run?.sentiment_evidence ?? null;
 
   return (
@@ -190,12 +187,6 @@ export function ReviewView() {
                     </>
                   ) : null}
                 </dl>
-                {run.risk_metrics ? (
-                  <SyntheticDataNote
-                    symbols={syntheticSymbols({ risk: run.risk_metrics, market: run.market_research })}
-                    subject="The fitted-model chance, the volatility and the largest fall"
-                  />
-                ) : null}
                 <EvidenceReference
                   subject="the engine figures"
                   detail={{
@@ -217,7 +208,6 @@ export function ReviewView() {
                     <Tag kind="provisional">Fallback used</Tag> {run.strategy_candidates.fallback_note}
                   </p>
                 ) : null}
-                <SyntheticDataNote symbols={synthetic} subject="These options" />
                 <OptionTable
                   options={run.strategy_candidates.options}
                   benchmark={run.strategy_candidates.benchmark}

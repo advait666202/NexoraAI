@@ -3,9 +3,7 @@
 import Link from "next/link";
 import { Tag } from "@/components/tag";
 import type { ApiError } from "@/lib/api/errors";
-import { SyntheticDataNote } from "@/components/data-notes";
 import type { RunState, SavingOption, StrategyOption } from "@/lib/api/types";
-import { syntheticSymbols } from "@/lib/data-sources";
 import { formatAmount, formatProbability, formatRate } from "@/lib/format";
 import { STAGE_LABEL } from "@/lib/stages";
 import styles from "../dashboard.module.css";
@@ -71,10 +69,6 @@ export function OptionsChapter({ id, runId, run, onRetry }: OptionsChapterProps)
               <Tag kind="provisional">Fallback used</Tag> {candidates.fallback_note}
             </p>
           ) : null}
-          <SyntheticDataNote
-            symbols={syntheticSymbols({ strategy: candidates, risk: run.data?.risk_metrics })}
-            subject="These options"
-          />
           <OptionTable options={candidates.options} benchmark={candidates.benchmark} />
           {candidates.saving_options.length > 0 ? <SavingTable options={candidates.saving_options} /> : null}
         </>
