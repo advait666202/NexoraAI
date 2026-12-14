@@ -72,7 +72,6 @@ export function AdvisorPanel({
 }: AdvisorPanelProps) {
   const [orb] = useState(createAdvisorOrb);
   const [draft, setDraft] = useState("");
-  const [needsGoal, setNeedsGoal] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const paused = useMotionPaused();
@@ -95,10 +94,6 @@ export function AdvisorPanel({
   const submit = (question: string) => {
     const text = question.trim();
     if (!text || busy) return;
-    if (!goal) {
-      setNeedsGoal(true);
-      return;
-    }
     onAsk(text);
     setDraft("");
   };
@@ -158,12 +153,12 @@ export function AdvisorPanel({
           </p>
         ) : null}
 
-        {!goal ? (
+        {!goal && entries.length === 0 ? (
           <div className={styles.intro}>
-            <h3>Set up a goal first</h3>
+            <h3>What would you like to know?</h3>
             <p>
-              Nexora answers questions about one goal, with figures the engine computes for it. Tell it what you are
-              planning for, then ask here.
+              Ask a general question, such as what inflation or volatility means. For figures about your own plan, set
+              up a goal first.
             </p>
             <p>
               <Link href="/setup" onClick={onClose}>
@@ -171,7 +166,7 @@ export function AdvisorPanel({
               </Link>
             </p>
           </div>
-        ) : entries.length === 0 ? (
+        ) : goal && entries.length === 0 ? (
           <>
             <div className={styles.intro}>
               <h3>What would you like to know?</h3>
@@ -206,10 +201,12 @@ export function AdvisorPanel({
                 </li>
               ))}
             </ol>
-            <details className={styles.more}>
-              <summary>More questions to ask</summary>
-              <Suggestions goal={goal} onAsk={submit} busy={busy} />
-            </details>
+            {goal ? (
+              <details className={styles.more}>
+                <summary>More questions to ask</summary>
+                <Suggestions goal={goal} onAsk={submit} busy={busy} />
+              </details>
+            ) : null}
           </>
         )}
       </div>
@@ -225,22 +222,13 @@ export function AdvisorPanel({
           rows={1}
           maxLength={MAX_CHARS}
           value={draft}
-          onChange={(event) => {
-            setDraft(event.target.value);
-            setNeedsGoal(false);
-          }}
+          onChange={(event) => setDraft(event.target.value)}
           onKeyDown={onInputKey}
           placeholder="Ask about your goal or the data"
-          aria-describedby={needsGoal ? "advisor-needs-goal" : undefined}
         />
         <button type="submit" className={styles.send} disabled={busy || draft.trim() === ""}>
           Ask
         </button>
-        {needsGoal ? (
-          <p id="advisor-needs-goal" className={styles.composerNote} role="alert">
-            Set up a goal first, so the engine has figures to work with.
-          </p>
-        ) : null}
       </form>
 
       <p className={styles.disclaimer}>{DISCLAIMER}</p>

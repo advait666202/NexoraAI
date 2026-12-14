@@ -373,6 +373,14 @@ def _run_evidence(draft: Draft, run: tools.RunSnapshot, agent: str | None = None
         draft.cite(record)
 
 
+# Topics whose answer is computed from the person's goal.
+GOAL_TOPICS = frozenset({"goals", "tvm", "invest_or_wait", "news"})
+NEED_GOAL = (
+    "To work that out I need your goal. Set it up (amount, years, savings and risk comfort) "
+    "and ask me again. Until then I can explain terms and general ideas."
+)
+
+
 def _general(draft: Draft) -> None:
     draft.paragraphs.append(
         "I can explain the figures for your goal, work out what you would need to save or "
@@ -442,10 +450,12 @@ def _intent(question: str) -> tuple[AssistantTopic, str]:
     return topic, tvm_focus(question) if topic == "tvm" else ""
 
 
-def _suggestions(topic: AssistantTopic, goal_type: GoalType, question: str) -> list[str]:
+def _suggestions(topic: AssistantTopic, goal_type: GoalType | None, question: str) -> list[str]:
     """Up to three follow-ups, led by one for the goal type, skipping what was just asked."""
     asked = _intent(question)
-    picks = [GOAL_TYPE_SUGGESTIONS[goal_type], *TOPIC_SUGGESTIONS[topic]]
+    picks = [*TOPIC_SUGGESTIONS[topic]]
+    if goal_type:
+        picks.insert(0, GOAL_TYPE_SUGGESTIONS[goal_type])
     unique: list[str] = []
     for item in picks:
         if item not in unique and _intent(item) != asked:
@@ -481,6 +491,8 @@ def answer(
     run = tools.read_run(request.run_id, store if request.run_id else None)
     if topic == "refusal":
         _refusal(draft)
+    elif goal is None and topic in GOAL_TOPICS:
+        draft.paragraphs.append(NEED_GOAL)
     elif topic == "goals":
         _goals(draft, goal, at)
     elif topic == "tvm":
@@ -517,7 +529,7 @@ def answer(
         options=draft.options,
         citations=[citation(record) for record in draft.evidence.values()],
         agents_used=draft.agents,
-        suggestions=_suggestions(topic, goal.goal_type, question),
+        suggestions=_suggestions(topic, goal.goal_type, question) if goal else [],
         llm_used=llm_used,
         computed_at=at,
     )
