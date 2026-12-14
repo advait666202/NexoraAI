@@ -87,6 +87,9 @@ class GraphState(TypedDict, total=False):
     # The parallel research branches report failures here; the quality gate reads them.
     research_errors: Annotated[list[str], operator.add]
     report: dict[str, Any] | None
+    # The goal fields the person actually sent. The checkpointer forgets which were left
+    # out, so profiling gets the goal rebuilt from these to fill missing_fields.
+    goal_fields: list[str]
 
 
 RUN_FIELDS = tuple(RunState.model_fields)
@@ -127,7 +130,6 @@ def _agent(name: str) -> Callable[[RunState], Any]:
         "critic": critic.run_critic,
     }
     stand_ins: dict[str, Callable[[RunState], Any]] = {
-        "profiling": stubs.run_profiling,
         "market": stubs.run_market,
         "fundamental": stubs.run_fundamental,
         "news": stubs.run_news,
@@ -140,10 +142,18 @@ def _agent(name: str) -> Callable[[RunState], Any]:
     return real[name]
 
 
+def _goal_as_sent(goal: Goal, state: GraphState) -> Goal:
+    """The goal with only the fields the person sent marked as set (defaults fill the rest)."""
+    return Goal.model_validate(goal.model_dump(include=set(state["goal_fields"])))
+
+
 def _call(name: str, state: GraphState) -> Any:
     """Run one agent on the current RunState, record it in the audit trail, and return its model."""
     started = _now()
-    result = _agent(name)(to_run_state(state))
+    run_state = to_run_state(state)
+    if name == "profiling" and "goal_fields" in state:
+        run_state = run_state.model_copy(update={"goal": _goal_as_sent(run_state.goal, state)})
+    result = _agent(name)(run_state)
     if result is None:
         raise AgentNotBuiltError(
             f"the {LABELS[name]} agent is not built yet. Set USE_STUBS=1 to run with the "
@@ -415,6 +425,7 @@ def start_run(goal: Goal) -> RunState:
         "error": None,
         "research_errors": [],
         "report": None,
+        "goal_fields": sorted(goal.model_fields_set),
     }
     get_graph().invoke(initial, _config(run_id))
     return get_run(run_id)

@@ -11,8 +11,7 @@ data are ready. They never pass themselves off as real data:
   state, TVM and the seeded Monte Carlo); nothing is invented.
 - The critic stand-in passes the plan and records, as an issue, that it is a stand-in.
 
-Profiling is deterministic and needs no data, so its stand-in is the real rule: the risk band
-is the person's own risk comfort and the volatility is the planning assumption.
+Profiling needs no data, so it has no stand-in: the real agent (agents/profiling.py) always runs.
 """
 
 from __future__ import annotations
@@ -28,7 +27,6 @@ from nexora.schemas import (
     DataQualityReport,
     Evidence,
     FundamentalAnalysis,
-    InvestorProfile,
     MarketResearch,
     PriceSeries,
     RunState,
@@ -49,17 +47,6 @@ STUB_NOTE = "Development stub (USE_STUBS=1): no Bayanat data is connected."
 
 def _now() -> datetime:
     return datetime.now(UTC)
-
-
-def run_profiling(state: RunState) -> InvestorProfile:
-    """The person's goal as validated, their risk comfort as the band, the planning volatility."""
-    goal = state.goal
-    return InvestorProfile(
-        goal=goal,
-        risk_band=goal.risk_comfort,
-        volatility_assumption=planning_assumptions(goal).volatility,
-        missing_fields=[],
-    )
 
 
 def synthetic_series() -> PriceSeries:

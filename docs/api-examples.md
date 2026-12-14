@@ -294,7 +294,7 @@ A run takes a goal through every agent: profiling, then market, fundamental and 
 
 - **Figures come only from `nexora.engine`** through the agents; no node writes a number of its own. `monte_carlo_result` is the plan's own simulation at the planning assumptions, the same figures as `/plan/preview`.
 - **`USE_STUBS=1`** replaces the agents that are not built yet with the stand-ins in `nexora/agents/stubs.py`. They never pass for real data: the market stand-in serves one synthetic series (`STUB-SYNTHETIC`, fixed seed), and its evidence, coverage gaps and licence notes say it is synthetic. Fundamental and news report nothing and say why. Portfolio figures come from the engine, and its `fallback_note` says the optimiser is not built yet. The critic passes the plan and records that it is a stand-in. Risk is always the real agent (GARCH on the series).
-- **Without `USE_STUBS`**, an agent that is still a placeholder fails the run: `stage: "failed"`, `error: "Investor Profiling: the Investor Profiling agent is not built yet. Set USE_STUBS=1 ..."`.
+- **Without `USE_STUBS`**, an agent that is still a placeholder fails the run: `stage: "failed"`, `error: "Research failed. Fundamental Research: the Fundamental Research agent is not built yet. ..."` (profiling is built; the research agents are not yet).
 - **Checkpoints:** in memory, or in Postgres when `DATABASE_URL` is set. In memory, runs last as long as the process, so a serverless deployment needs `DATABASE_URL`.
 - **Errors:** every 404 and 409 body is FastAPI's `{"detail": "<plain sentence>"}`; 422 is FastAPI's validation body.
 

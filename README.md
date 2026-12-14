@@ -64,7 +64,7 @@ vercel dev         # or `vercel dev --local` to run without logging in
 
 Open http://localhost:3000. The page should say `API health: ok, version 0.1.0`.
 
-**Agent runs need `USE_STUBS=1` for now.** Most agents are still placeholders, so without it every run stops at its first step with `Investor Profiling: the Investor Profiling agent is not built yet`, and Analysis, Review and Evidence have nothing to show. The LangGraph orchestrator is not at fault. `vercel dev --local` pulls no environment variables, so put the switch in `apps/api/.env.local` (git ignores it; the API reads it when it starts), then restart `vercel dev`:
+**Agent runs need `USE_STUBS=1` for now.** Most agents are still placeholders, so without it every run stops after profiling with `Research failed. ... agent is not built yet`, and Analysis, Review and Evidence have nothing to show. The LangGraph orchestrator is not at fault. `vercel dev --local` pulls no environment variables, so put the switch in `apps/api/.env.local` (git ignores it; the API reads it when it starts), then restart `vercel dev`:
 
 ```bash
 echo USE_STUBS=1 >> apps/api/.env.local                          # bash
