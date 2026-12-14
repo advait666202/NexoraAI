@@ -282,6 +282,8 @@ def test_redact_removes_every_figure(question: str, redacted: str) -> None:
         ("You should wait.", False),
         ("Returns are guaranteed.", False),
         ("Buy now.", False),
+        ("You could start with a smaller amount.", False),
+        ("Consider waiting for a while.", False),
         ("", False),
         ("x" * 800, False),
     ],

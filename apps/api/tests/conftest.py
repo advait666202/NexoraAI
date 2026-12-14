@@ -38,7 +38,14 @@ def _no_network(request: httpx.Request) -> httpx.Response:
 @pytest.fixture(autouse=True)
 def no_real_keys(monkeypatch):
     """A developer's .env.local keys are never used by tests; news services are offline."""
-    for name in ("AI_GATEWAY_API_KEY", "NEWS_API_KEY", "HF_API_TOKEN"):
+    for name in (
+        "AI_GATEWAY_API_KEY",
+        "LLM_API_KEY",
+        "LLM_BASE_URL",
+        "LLM_MODEL",
+        "NEWS_API_KEY",
+        "HF_API_TOKEN",
+    ):
         monkeypatch.setenv(name, "")  # set but empty, so .env.local cannot fill it in
     monkeypatch.setattr(newsdata, "transport", httpx.MockTransport(_no_network))
     monkeypatch.setattr(finbert, "transport", httpx.MockTransport(_no_network))
