@@ -5,13 +5,11 @@ docs/Nexora_AI_Tech_Stack.md, section 6.1, so the whole graph runs before the re
 data are ready. They never pass themselves off as real data:
 
 - Fundamental reports nothing and says why (coverage gaps).
-- Every figure in the portfolio stand-in comes from nexora.engine (risk metrics already in the
-  state, TVM and the seeded Monte Carlo); nothing is invented.
 - The critic stand-in passes the plan and records, as an issue, that it is a stand-in.
 
-Profiling, market research and news have no stand-in: their real agents always run. Profiling
-needs no data; market research serves its own labelled synthetic price series (no open ADX or
-DFM feed exists) and World Bank inflation (agents/market.py).
+Profiling, market research, news, risk and portfolio have no stand-in: their real agents
+always run. Profiling needs no data; market research serves its own labelled synthetic price
+series (no open ADX or DFM feed exists) and World Bank inflation (agents/market.py).
 """
 
 from __future__ import annotations
@@ -19,16 +17,10 @@ from __future__ import annotations
 from datetime import UTC, datetime
 
 from nexora.agents.market import SYNTHETIC_SYMBOL
-from nexora.engine.monte_carlo import simulate
-from nexora.engine.tvm import required_monthly_saving
-from nexora.plan import planning_assumptions
 from nexora.schemas import (
     DataQualityReport,
     FundamentalAnalysis,
     RunState,
-    SavingOption,
-    StrategyCandidates,
-    StrategyOption,
     ValidationIssue,
     ValidationReport,
 )
@@ -59,65 +51,6 @@ def check_quality(state: RunState) -> DataQualityReport:
         missing_values=[] if usable else ["No price series with daily returns."],
         currency_issues=[],
         licence_notes=[f"{STUB_SYMBOL} is synthetic development data, not licensed market data."],
-    )
-
-
-def run_portfolio(state: RunState) -> StrategyCandidates:
-    """One option at the planning assumptions and one saving option, every figure from the engine.
-
-    The CVXPY optimiser (Part C) is not built yet, so there is nothing to choose between; the
-    fallback note says so.
-    """
-    goal = state.goal
-    assumptions = planning_assumptions(goal)
-    risk = state.risk_metrics
-    volatility = risk.volatility_used if risk else assumptions.volatility
-    planned = simulate(
-        goal.current_savings,
-        goal.monthly_saving,
-        assumptions.annual_rate,
-        assumptions.inflation,
-        goal.years,
-        volatility,
-        goal.target_amount,
-    )
-    current = StrategyOption(
-        name="Planning assumptions",
-        weights={STUB_SYMBOL: 1.0},
-        expected_return=assumptions.annual_rate,
-        volatility=volatility,
-        p_goal_real=planned.p_goal_real,
-        median_real_value=planned.median_real,
-    )
-    needed = required_monthly_saving(
-        goal.target_amount,
-        goal.current_savings,
-        assumptions.annual_rate,
-        assumptions.inflation,
-        goal.years,
-    )
-    saving = simulate(
-        goal.current_savings,
-        needed,
-        assumptions.annual_rate,
-        assumptions.inflation,
-        goal.years,
-        volatility,
-        goal.target_amount,
-    )
-    return StrategyCandidates(
-        options=[current],
-        saving_options=[
-            SavingOption(
-                name=f"Save AED {needed:,.0f} a month",
-                monthly_saving=needed,
-                years=goal.years,
-                p_goal_real=saving.p_goal_real,
-            )
-        ],
-        benchmark=current,
-        fallback_note="Development stub: the portfolio optimiser is not built yet, so the only "
-        "allocation is the planning assumptions on the synthetic series.",
     )
 
 
