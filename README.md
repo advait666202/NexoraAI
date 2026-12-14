@@ -39,7 +39,7 @@ pytest
 ruff check .
 ```
 
-Environment variables are listed in [.env.example](.env.example). Get the shared development values with `vercel env pull apps/api/.env.local`. Without them the API still runs: with no `DATABASE_URL` it uses an in-memory store, and with no `AI_GATEWAY_API_KEY` the LLM client returns placeholder text. Agent runs are different: they need `USE_STUBS=1` until the agents are built (see [Run everything together](#run-everything-together)).
+Environment variables are listed in [.env.example](.env.example). Get the shared development values with `vercel env pull apps/api/.env.local`. Without them the API still runs: with no `DATABASE_URL` it uses an in-memory store, and with no `AI_GATEWAY_API_KEY` the LLM client returns placeholder text. Agent runs need no switch: every agent is built (see [Run everything together](#run-everything-together)).
 
 ## Database (Neon Postgres)
 
@@ -66,14 +66,7 @@ vercel dev         # or `vercel dev --local` to run without logging in
 
 Open http://localhost:3000. The page should say `API health: ok, version 0.1.0`.
 
-**Agent runs need `USE_STUBS=1` for now.** Most agents are still placeholders, so without it every run stops after profiling with `Research failed. ... agent is not built yet`, and Analysis, Review and Evidence have nothing to show. The LangGraph orchestrator is not at fault. `vercel dev --local` pulls no environment variables, so put the switch in `apps/api/.env.local` (git ignores it; the API reads it when it starts), then restart `vercel dev`:
-
-```bash
-echo USE_STUBS=1 >> apps/api/.env.local                          # bash
-Add-Content -Encoding ascii apps/api/.env.local "USE_STUBS=1"    # PowerShell
-```
-
-With a linked `vercel dev` (no `--local`), a value from the Vercel Development environment wins over the file, so set `USE_STUBS=1` there instead. A run then reaches Review with evidence from every agent (how many records depends on which keys are set). The stand-ins in [apps/api/nexora/agents/stubs.py](apps/api/nexora/agents/stubs.py) are labelled as such. Market Research is the real agent: there is no open ADX or DFM price feed, so its price history is one synthetic series, `SYNTHETIC-SERIES`, and its evidence says so; UAE inflation comes from the World Bank, and Fundamental Research reports the Capital Market Authority's yearly totals (no per-company data exists; [docs/data-sources.md](docs/data-sources.md)). `USE_STUBS` is a local development switch (docs/Nexora_AI_Tech_Stack.md, section 3.5).
+**Agent runs use the real agents.** Every agent is built, so a run reaches Review with evidence from every agent (how many records depends on which keys are set). `USE_STUBS` no longer changes anything and can be removed from `apps/api/.env.local` and Vercel. Market Research has no open ADX or DFM price feed, so its price history is one synthetic series, `SYNTHETIC-SERIES`, and its evidence and the quality gate's licence note say so; UAE inflation comes from the World Bank, and Fundamental Research reports the Capital Market Authority's yearly totals (no per-company data exists; [docs/data-sources.md](docs/data-sources.md)).
 
 **Windows, path with a space:** if `vercel dev` stops with `No dev server available for service "api"`, run it again with `--debug`. If the log says `Found uv at "C:\Users\Your Name\..." but could not run "uv --version"`, Vercel's Python builder is tripping over the space in the path. In PowerShell, put the short (no-space) form of uv's folder first on `PATH` for that session, then start `vercel dev` again:
 

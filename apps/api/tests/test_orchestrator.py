@@ -189,13 +189,22 @@ def test_a_failing_research_branch_fails_the_run(monkeypatch):
     assert "Fundamental Research: Bayanat timed out" in run.error
 
 
-def test_without_stubs_an_agent_that_is_not_built_fails_the_run(monkeypatch):
+def test_without_stubs_every_agent_is_real_and_the_run_reaches_review(monkeypatch):
     monkeypatch.setenv("USE_STUBS", "0")
     _reset()
     run = start_run(BASE_CASE)
+    assert run.stage == "awaiting_approval"
+    assert run.data_quality_report.passed is True
+    assert run.validation_report.passed is True
+
+
+def test_an_agent_that_is_not_built_fails_the_run(monkeypatch):
+    monkeypatch.setenv("USE_STUBS", "0")
+    _reset()
+    monkeypatch.setattr(critic, "run_critic", lambda state: None)
+    run = start_run(BASE_CASE)
     assert run.stage == "failed"
     assert "not built yet" in run.error
-    assert "USE_STUBS=1" in run.error
 
 
 def test_evidence_is_saved_in_the_store():
