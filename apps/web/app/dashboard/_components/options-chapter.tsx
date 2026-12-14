@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { Tag } from "@/components/tag";
 import type { ApiError } from "@/lib/api/errors";
-import type { RunState, StrategyOption } from "@/lib/api/types";
+import { SyntheticDataNote } from "@/components/data-notes";
+import type { RunState, SavingOption, StrategyOption } from "@/lib/api/types";
+import { syntheticSymbols } from "@/lib/data-sources";
 import { formatAmount, formatProbability, formatRate } from "@/lib/format";
 import { STAGE_LABEL } from "@/lib/stages";
 import styles from "../dashboard.module.css";
@@ -69,30 +71,12 @@ export function OptionsChapter({ id, runId, run, onRetry }: OptionsChapterProps)
               <Tag kind="provisional">Fallback used</Tag> {candidates.fallback_note}
             </p>
           ) : null}
+          <SyntheticDataNote
+            symbols={syntheticSymbols({ strategy: candidates, risk: run.data?.risk_metrics })}
+            subject="These options"
+          />
           <OptionTable options={candidates.options} benchmark={candidates.benchmark} />
-          {candidates.saving_options.length > 0 ? (
-            <table className={styles.table}>
-              <caption>Ways to reach the goal by changing the saving plan</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Option</th>
-                  <th scope="col" className={styles.numCol}>Monthly contribution</th>
-                  <th scope="col" className={styles.numCol}>Horizon</th>
-                  <th scope="col" className={styles.numCol}>Probability, today&apos;s money</th>
-                </tr>
-              </thead>
-              <tbody>
-                {candidates.saving_options.map((option) => (
-                  <tr key={option.name}>
-                    <th scope="row">{option.name}</th>
-                    <td className={`${styles.numCol} num`}>{formatAmount(option.monthly_saving)}</td>
-                    <td className={`${styles.numCol} num`}>{option.years} years</td>
-                    <td className={`${styles.numCol} num`}>{formatProbability(option.p_goal_real)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          ) : null}
+          {candidates.saving_options.length > 0 ? <SavingTable options={candidates.saving_options} /> : null}
         </>
       )}
     </section>
@@ -102,30 +86,61 @@ export function OptionsChapter({ id, runId, run, onRetry }: OptionsChapterProps)
 export function OptionTable({ options, benchmark }: { options: StrategyOption[]; benchmark: StrategyOption }) {
   const rows = [...options.map((option) => ({ option, benchmark: false })), { option: benchmark, benchmark: true }];
   return (
-    <table className={styles.table}>
-      <caption>Allocation options tested against the goal</caption>
-      <thead>
-        <tr>
-          <th scope="col">Option</th>
-          <th scope="col" className={styles.numCol}>Expected return</th>
-          <th scope="col" className={styles.numCol}>Volatility</th>
-          <th scope="col" className={styles.numCol}>Probability, today&apos;s money</th>
-          <th scope="col" className={styles.numCol}>Median value, today&apos;s money</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map(({ option, benchmark: isBenchmark }) => (
-          <tr key={`${option.name}-${isBenchmark}`}>
-            <th scope="row">
-              {option.name} {isBenchmark ? <Tag kind="model">Equal-weight benchmark</Tag> : null}
-            </th>
-            <td className={`${styles.numCol} num`}>{formatRate(option.expected_return)}</td>
-            <td className={`${styles.numCol} num`}>{formatRate(option.volatility)}</td>
-            <td className={`${styles.numCol} num`}>{formatProbability(option.p_goal_real)}</td>
-            <td className={`${styles.numCol} num`}>{formatAmount(option.median_real_value)}</td>
+    <div className={styles.tableScroll} tabIndex={0} role="region" aria-label="Allocation options">
+      <table className={styles.table}>
+        <caption>Allocation options tested against the goal</caption>
+        <thead>
+          <tr>
+            <th scope="col">Option</th>
+            <th scope="col" className={styles.numCol}>Expected return</th>
+            <th scope="col" className={styles.numCol}>Volatility</th>
+            <th scope="col" className={styles.numCol}>Probability, today&apos;s money</th>
+            <th scope="col" className={styles.numCol}>Median value, today&apos;s money, AED</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {rows.map(({ option, benchmark: isBenchmark }) => (
+            <tr key={`${option.name}-${isBenchmark}`}>
+              <th scope="row">
+                {option.name} {isBenchmark ? <Tag kind="model">Equal-weight benchmark</Tag> : null}
+              </th>
+              <td className={`${styles.numCol} num`}>{formatRate(option.expected_return)}</td>
+              <td className={`${styles.numCol} num`}>{formatRate(option.volatility)}</td>
+              <td className={`${styles.numCol} num`}>{formatProbability(option.p_goal_real)}</td>
+              <td className={`${styles.numCol} num`}>{formatAmount(option.median_real_value)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** Ways to reach the goal by changing the saving plan, as the Portfolio Strategy agent returned them. */
+export function SavingTable({ options }: { options: SavingOption[] }) {
+  return (
+    <div className={styles.tableScroll} tabIndex={0} role="region" aria-label="Saving options">
+      <table className={styles.table}>
+        <caption>Ways to reach the goal by changing the saving plan</caption>
+        <thead>
+          <tr>
+            <th scope="col">Option</th>
+            <th scope="col" className={styles.numCol}>Monthly saving, AED</th>
+            <th scope="col" className={styles.numCol}>Horizon</th>
+            <th scope="col" className={styles.numCol}>Probability, today&apos;s money</th>
+          </tr>
+        </thead>
+        <tbody>
+          {options.map((option) => (
+            <tr key={option.name}>
+              <th scope="row">{option.name}</th>
+              <td className={`${styles.numCol} num`}>{formatAmount(option.monthly_saving)}</td>
+              <td className={`${styles.numCol} num`}>{option.years} years</td>
+              <td className={`${styles.numCol} num`}>{formatProbability(option.p_goal_real)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

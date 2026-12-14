@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { NewsDataCredit } from "@/components/data-notes";
 import { Tag } from "@/components/tag";
 import type { RunState } from "@/lib/api/types";
 import { formatAmount, formatUtc } from "@/lib/format";
@@ -216,6 +217,7 @@ function Returned({ icon, run }: { icon: string; run: RunState }) {
               empty="None reported."
             />
           ) : null}
+          {news?.status === "ok" && news.items.length ? <NewsDataCredit /> : null}
         </Block>
       );
     }

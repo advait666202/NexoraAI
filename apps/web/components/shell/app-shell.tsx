@@ -5,6 +5,7 @@ import { Advisor } from "@/components/advisor/advisor";
 import { LaunchIdent } from "@/components/ident/launch-ident";
 import { ReplayIntroButton } from "@/components/ident/replay-intro-button";
 import { ApiStatus } from "./api-status";
+import { CompactMenu } from "./compact-menu";
 import { ControlSidebar } from "./control-sidebar";
 import { MotionToggle } from "./motion-toggle";
 import { NavList } from "./nav-list";
@@ -54,12 +55,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               ) : null}
               <ThemeToggle />
               <ControlSidebar />
-              <details className={styles.menu}>
-                <summary className={styles.menuButton}>Menu</summary>
-                <nav className={styles.menuPanel} aria-label="Product areas">
-                  <NavList />
-                </nav>
-              </details>
+              <CompactMenu />
             </div>
           </div>
         </header>

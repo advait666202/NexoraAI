@@ -1,8 +1,10 @@
 "use client";
 
+import { SyntheticDataNote } from "@/components/data-notes";
 import { EvidenceReference } from "@/components/evidence-reference";
 import { Tag } from "@/components/tag";
 import type { Goal, RiskMetrics } from "@/lib/api/types";
+import { syntheticSymbols } from "@/lib/data-sources";
 import { formatDate, formatProbability, formatRate } from "@/lib/format";
 import { sameGoal } from "@/lib/goal-form";
 import { riskEvidence } from "@/lib/risk-evidence";
@@ -41,6 +43,7 @@ export function VolatilityModel({ risk, runGoal, goal }: VolatilityModelProps) {
   return (
     <div className={styles.freshness}>
       <h3>Volatility model</h3>
+      <SyntheticDataNote symbols={syntheticSymbols({ risk })} subject="The volatility, value at risk and drawdown below" />
       <dl className={styles.freshList}>
         <div>
           <dt>Model</dt>

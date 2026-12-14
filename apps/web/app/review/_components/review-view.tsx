@@ -3,33 +3,25 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRunPolling } from "@/app/analysis/_components/use-run-polling";
-import { OptionTable } from "@/app/dashboard/_components/options-chapter";
+import { OptionTable, SavingTable } from "@/app/dashboard/_components/options-chapter";
+import { NewsDataCredit, SyntheticDataNote } from "@/components/data-notes";
 import { DotField } from "@/components/dots/dot-field";
 import { stageIcons } from "@/components/dots/shapes";
 import { EvidenceReference, type EvidenceDetail } from "@/components/evidence-reference";
 import { Reveal } from "@/components/motion/reveal";
 import { SplitWords } from "@/components/motion/split-words";
 import { Tag } from "@/components/tag";
-import type { AgentName, Evidence, RunState } from "@/lib/api/types";
+import type { Evidence, RunState } from "@/lib/api/types";
+import { isNewsEvidence, syntheticSymbols } from "@/lib/data-sources";
 import { formatAmount, formatProbability, formatRate, formatUtc } from "@/lib/format";
 import { goalTypeCopy } from "@/lib/goal-types";
 import { usePlan } from "@/lib/plan-context";
 import { riskRecordEvidence } from "@/lib/risk-evidence";
-import { ISSUE_LABEL, RISK_LABEL } from "@/lib/run-labels";
+import { AGENT_LABEL, ISSUE_LABEL, RISK_LABEL } from "@/lib/run-labels";
 import { STAGE_LABEL } from "@/lib/stages";
 import { WORKFLOW } from "@/lib/workflow";
 import { DecisionPanel } from "./decision-panel";
 import styles from "../review.module.css";
-
-const AGENT_LABEL: Record<AgentName, string> = {
-  profiling: "Investor Profiling",
-  market: "Market Research",
-  fundamental: "Fundamental Research",
-  news: "News and Sentiment",
-  risk: "Quantitative Risk",
-  portfolio: "Portfolio Strategy",
-  critic: "Validation and Critic",
-};
 
 /** Every evidence record in the run, each source once (the order of RunState.all_evidence). */
 function runEvidence(run: RunState): Evidence[] {
@@ -77,6 +69,10 @@ export function ReviewView() {
   const stage = run?.stage ?? "queued";
   const stepIndex = Math.max(0, WORKFLOW.findIndex((step) => step.stages.includes(stage)));
   const evidence = run ? runEvidence(run) : [];
+  const synthetic = run
+    ? syntheticSymbols({ risk: run.risk_metrics, strategy: run.strategy_candidates, market: run.market_research })
+    : [];
+  const news = run?.sentiment_evidence ?? null;
 
   return (
     <Reveal className={styles.page}>
@@ -194,6 +190,12 @@ export function ReviewView() {
                     </>
                   ) : null}
                 </dl>
+                {run.risk_metrics ? (
+                  <SyntheticDataNote
+                    symbols={syntheticSymbols({ risk: run.risk_metrics, market: run.market_research })}
+                    subject="The fitted-model chance, the volatility and the largest fall"
+                  />
+                ) : null}
                 <EvidenceReference
                   subject="the engine figures"
                   detail={{
@@ -215,20 +217,13 @@ export function ReviewView() {
                     <Tag kind="provisional">Fallback used</Tag> {run.strategy_candidates.fallback_note}
                   </p>
                 ) : null}
+                <SyntheticDataNote symbols={synthetic} subject="These options" />
                 <OptionTable
                   options={run.strategy_candidates.options}
                   benchmark={run.strategy_candidates.benchmark}
                 />
                 {run.strategy_candidates.saving_options.length ? (
-                  <ul className={styles.savingList} aria-label="Ways to reach the goal by saving differently">
-                    {run.strategy_candidates.saving_options.map((option) => (
-                      <li key={option.name}>
-                        <strong>{option.name}</strong> for <span className="num">{option.years}</span> years:{" "}
-                        <span className="num">{formatProbability(option.p_goal_real)}</span> chance of reaching the
-                        goal in today&apos;s money.
-                      </li>
-                    ))}
-                  </ul>
+                  <SavingTable options={run.strategy_candidates.saving_options} />
                 ) : null}
               </Section>
             ) : null}
@@ -242,6 +237,12 @@ export function ReviewView() {
                   {run.validation_report.issues.length
                     ? `${run.validation_report.issues.length} finding${run.validation_report.issues.length === 1 ? "" : "s"}.`
                     : "No findings."}
+                  {run.validation_report.revision_requested ? (
+                    <>
+                      {" "}
+                      <Tag kind="provisional">Revision requested</Tag>
+                    </>
+                  ) : null}
                 </p>
                 {run.validation_report.issues.length ? (
                   <ul className={styles.issues}>
@@ -275,8 +276,8 @@ export function ReviewView() {
                     ...(run.data_quality_report?.missing_values.map((s) => `Missing: ${s}`) ?? []),
                     ...(run.market_research?.coverage_gaps ?? []),
                     ...(run.fundamental_analysis?.coverage_gaps ?? []),
-                    ...(run.sentiment_evidence?.status === "unavailable"
-                      ? ["News and sentiment: unavailable, no news source is connected."]
+                    ...(news?.status === "unavailable"
+                      ? ["News and sentiment: unavailable for this run, so no headlines were scored."]
                       : []),
                   ]
                     .filter((line, index, all) => all.indexOf(line) === index)
@@ -284,6 +285,33 @@ export function ReviewView() {
                       <li key={line}>{line}</li>
                     ))}
                 </ul>
+                {news?.status === "ok" && news.items.length ? (
+                  <div className={styles.headlines}>
+                    <h3 className={styles.subTitle}>Headlines scored for sentiment</h3>
+                    <p className={styles.muted}>
+                      One piece of evidence, never a buy or sell signal. Each score is how the scorer
+                      named in its evidence record reads the headline.
+                    </p>
+                    <ul className={styles.notes}>
+                      {news.items.map((item, index) => (
+                        <li key={`${item.url ?? item.headline}-${index}`}>
+                          {item.url ? (
+                            <a href={item.url} target="_blank" rel="noreferrer">
+                              {item.headline}
+                            </a>
+                          ) : (
+                            item.headline
+                          )}{" "}
+                          <span className={styles.muted}>
+                            {item.label}, score <span className="num">{item.score.toFixed(2)}</span>
+                            {item.published_at ? `, ${formatUtc(item.published_at)}` : ""}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                    <NewsDataCredit />
+                  </div>
+                ) : null}
               </Section>
             ) : null}
 
@@ -309,6 +337,7 @@ export function ReviewView() {
                           "No link: produced by Nexora."
                         )}
                       </p>
+                      {isNewsEvidence(record) ? <NewsDataCredit /> : null}
                     </li>
                   ))}
                 </ul>

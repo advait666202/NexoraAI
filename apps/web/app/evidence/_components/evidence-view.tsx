@@ -17,6 +17,8 @@ import {
   type EvidenceFocus,
   type RecordOrigin,
 } from "@/lib/evidence-link";
+import { NewsDataCredit } from "@/components/data-notes";
+import { isNewsEvidence, isSyntheticSymbol } from "@/lib/data-sources";
 import { formatDate, formatUtc } from "@/lib/format";
 import { usePlan } from "@/lib/plan-context";
 import shared from "../../review/review.module.css";
@@ -268,6 +270,7 @@ function sentenceCase(text: string): string {
 /** One record, every field the API returned; a missing field is named as missing. */
 function RecordDetail({ record }: { record: Evidence }) {
   const origin = recordOrigin(record);
+  const synthetic = isSyntheticSymbol(record.source_id) || isSyntheticSymbol(record.publisher);
   return (
     <>
       <p className={styles.claim}>{record.claim}</p>
@@ -276,6 +279,12 @@ function RecordDetail({ record }: { record: Evidence }) {
           <dt>Origin</dt>
           <dd>
             <Tag kind={origin === "external" ? "evidence" : "model"}>{ORIGIN_LABEL[origin]}</Tag>
+            {synthetic ? (
+              <>
+                {" "}
+                <Tag kind="provisional">Synthetic data</Tag>
+              </>
+            ) : null}
           </dd>
         </div>
         <div>
@@ -303,6 +312,7 @@ function RecordDetail({ record }: { record: Evidence }) {
           </dd>
         </div>
       </dl>
+      {isNewsEvidence(record) ? <NewsDataCredit /> : null}
       <p className={`${styles.sourceId} mono`}>{record.source_id}</p>
     </>
   );
