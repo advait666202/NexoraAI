@@ -218,20 +218,19 @@ class DatasetEntry:
     status: str
 
 
-# From docs/Nexora_AI_Tech_Stack.md, section 3A.2. None is connected yet: the data lane
-# confirms each one in docs/data-sources.md before an agent reads it.
+# From docs/Nexora_AI_Tech_Stack.md, section 3A.2, with what docs/data-sources.md found.
 DATASET_CATALOGUE: tuple[DatasetEntry, ...] = (
     DatasetEntry(
         "Real-time market data",
         "Abu Dhabi Securities Exchange (ADX), via Bayanat",
         "Market Research, Risk",
-        "not connected yet",
+        "not available as open data; a labelled synthetic series is used instead",
     ),
     DatasetEntry(
         "Real-time market data",
         "Dubai Financial Market (DFM), via Bayanat",
         "Market Research, Risk",
-        "not connected yet",
+        "not available as open data; a labelled synthetic series is used instead",
     ),
     DatasetEntry(
         "Licensed companies, revoked licences, legal actions and violations",
@@ -245,7 +244,12 @@ DATASET_CATALOGUE: tuple[DatasetEntry, ...] = (
         "Market Research",
         "not connected yet",
     ),
-    DatasetEntry("UAE data", "World Bank", "Market Research", "not connected yet"),
+    DatasetEntry(
+        "UAE data: consumer-price inflation",
+        "World Bank",
+        "Market Research",
+        "connected (annual, CC BY 4.0)",
+    ),
     DatasetEntry(
         "Prices and Indices, Money and Banking, National Accounts",
         "Bayanat Economy category",

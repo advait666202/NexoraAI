@@ -76,7 +76,7 @@ def test_full_flow():
     evidence = client.get(f"/api/v1/runs/{run_id}/evidence")
     assert evidence.status_code == 200
     ids = [record["source_id"] for record in evidence.json()]
-    assert "stub:market:synthetic-series" in ids
+    assert "market:synthetic-series" in ids
     assert len(ids) == len(set(ids))
 
 
