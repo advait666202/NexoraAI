@@ -709,3 +709,10 @@ Run as: `npm run lint` and `npx tsc --noEmit`, both clean. `npm run build` with 
 ### Revision 1, 2026-12-13: first build (superseded visually)
 
 The first build used tokens derived from the master prompt. It was tested with the same tools and covered every data state, keyboard order, phone overflow and real-API mode; see the git history of this file. Its screenshots were replaced by revision 2.
+
+## Intro: logo start screen and sound, 2026-12-14 (`b/ui-intro-sound`)
+
+The launch introduction opens on the Nexora mark ("Click to start, with sound"). The click is the gesture the browser needs, so the film starts unmuted. Sound is on by default; turning it off lasts for the tab. If a browser refuses unmuted playback on replay, it plays muted and the first click or key press turns sound on.
+
+- Checked: `npm run lint`, `npx tsc --noEmit`, production build; headless Chromium: focus on the logo button, Enter starts playback unmuted.
+- Not checked: reduced motion with this change, footer replay, phone width, Firefox, Safari, audible output.

@@ -164,3 +164,71 @@
     transition: none;
   }
 }
+
+/* The opening screen: the Nexora mark (bars rise, the last one violet), the name, one click. */
+.logo {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  border: 0;
+  background: #07090f;
+  color: #f4f5fa;
+  cursor: pointer;
+}
+
+.mark {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  height: 4.5rem;
+}
+
+.mark span {
+  width: 1.1rem;
+  background: currentColor;
+  border-radius: 3px;
+  transform-origin: bottom;
+  animation: rise 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.mark span:nth-child(1) {
+  height: 40%;
+}
+
+.mark span:nth-child(2) {
+  height: 68%;
+  animation-delay: 120ms;
+}
+
+.mark span:nth-child(3) {
+  height: 100%;
+  background: #b9a2ff;
+  animation-delay: 240ms;
+}
+
+.word {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.hint {
+  font-size: 0.95rem;
+  color: #b8bccb;
+}
+
+@keyframes rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mark span {
+    animation: none;
+  }
+}

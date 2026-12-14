@@ -15,11 +15,11 @@ type IdentState = {
   reason: IdentReason;
   /** Counts openings, so each one starts a fresh player from time zero. */
   run: number;
-  /** Sound stays on for the rest of the tab once the person turns it on. */
+  /** On by default (Zedan, 2026-12-14); turning it off lasts for the rest of the tab. */
   sound: boolean;
 };
 
-const CLOSED: IdentState = { open: false, reason: "launch", run: 0, sound: false };
+const CLOSED: IdentState = { open: false, reason: "launch", run: 0, sound: true };
 
 let state: IdentState = CLOSED;
 let launchChecked = false;

@@ -29,12 +29,12 @@ function listenToCues(track: TextTrack, onCue: (text: string) => void) {
   return () => track.removeEventListener("cuechange", handler);
 }
 
-/** starting: trying to autoplay. still: showing the poster, play on request. failed: no video. */
-type Phase = "starting" | "playing" | "still" | "failed";
+/** logo: waiting for the click on the logo. starting: trying to autoplay. still: showing the poster, play on request. failed: no video. */
+type Phase = "logo" | "starting" | "playing" | "still" | "failed";
 
 /**
  * The launch introduction (design-spec section 9). It opens over the home page once per page
- * load, starts muted, and can always be skipped. With reduced motion it shows the final frame
+ * load, with sound where the browser allows it, and can always be skipped. With reduced motion it shows the final frame
  * and a Play button instead. Replay introduction (footer and Controls) opens it again from the
  * start.
  */
@@ -51,20 +51,25 @@ export function LaunchIdent() {
   if (!open) return null;
   // A launch respects reduced motion and the site-wide pause; a replay is the person's request.
   const still = reason === "launch" && (reduced || paused);
-  return <IdentDialog key={run} still={still} sound={sound} />;
+  return <IdentDialog key={run} still={still} gate={reason === "launch" && !still} sound={sound} />;
 }
 
-function IdentDialog({ still, sound }: { still: boolean; sound: boolean }) {
+function IdentDialog({ still, gate, sound }: { still: boolean; gate: boolean; sound: boolean }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const logoRef = useRef<HTMLButtonElement>(null);
   const primaryRef = useRef<HTMLButtonElement>(null);
   // Fixed for the life of this player: later changes must not restart playback.
   const [startStill] = useState(still);
+  /** A launch opens on the logo: the click that starts the film also lets it play with sound. */
+  const [startGate] = useState(gate);
   const [startMuted] = useState(!sound);
-  const [phase, setPhase] = useState<Phase>(still ? "still" : "starting");
+  const [phase, setPhase] = useState<Phase>(still ? "still" : gate ? "logo" : "starting");
   const [leaving, setLeaving] = useState(false);
   const [captions, setCaptions] = useState(false);
   const [cue, setCue] = useState("");
+  /** The browser refused sound before any click or key press, so the film started muted. */
+  const [blocked, setBlocked] = useState(false);
 
   // Open as a modal over the page; on the way out, close it and put focus back where it was.
   useEffect(() => {
@@ -72,18 +77,18 @@ function IdentDialog({ still, sound }: { still: boolean; sound: boolean }) {
     if (!dialog) return;
     const previous = document.activeElement;
     if (!dialog.open) dialog.showModal();
-    primaryRef.current?.focus();
+    (logoRef.current ?? primaryRef.current)?.focus();
     return () => {
       if (dialog.open) dialog.close();
       if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true });
     };
   }, []);
 
-  // Autoplay, muted unless the person turned sound on earlier. If the browser refuses, retry
+  // Autoplay with sound unless the person turned it off. If the browser refuses, retry
   // muted; if it still refuses, fall back to the poster and a Play button.
   useEffect(() => {
     const video = videoRef.current;
-    if (!video || startStill) return;
+    if (!video || startStill || startGate) return;
     let cancelled = false;
     const settle = (next: Phase) => {
       if (!cancelled) setPhase((current) => (current === "failed" ? current : next));
@@ -97,6 +102,7 @@ function IdentDialog({ still, sound }: { still: boolean; sound: boolean }) {
         if (!video.muted) {
           video.muted = true;
           setIntroductionSound(false);
+          setBlocked(true);
           video.play().then(
             () => settle("playing"),
             () => settle("still"),
@@ -110,7 +116,26 @@ function IdentDialog({ still, sound }: { still: boolean; sound: boolean }) {
       cancelled = true;
       video.pause();
     };
-  }, [startStill, startMuted]);
+  }, [startStill, startGate, startMuted]);
+
+  // Browsers allow sound only after a click or key press: the first one turns it on. Buttons
+  // keep their own job (Sound, Skip), and Tab and Escape are left alone.
+  useEffect(() => {
+    if (!blocked) return;
+    const enable = (event: Event) => {
+      if (event.target instanceof Element && event.target.closest("button")) return;
+      if (event instanceof KeyboardEvent && (event.key === "Tab" || event.key === "Escape")) return;
+      setBlocked(false);
+      setIntroductionSound(true);
+      if (videoRef.current) videoRef.current.muted = false;
+    };
+    window.addEventListener("pointerdown", enable);
+    window.addEventListener("keydown", enable);
+    return () => {
+      window.removeEventListener("pointerdown", enable);
+      window.removeEventListener("keydown", enable);
+    };
+  }, [blocked]);
 
   // Captions are drawn by the page (larger than the video's own cues on a phone).
   useEffect(() => {
@@ -129,6 +154,7 @@ function IdentDialog({ still, sound }: { still: boolean; sound: boolean }) {
 
   const toggleSound = () => {
     const next = !sound;
+    setBlocked(false);
     setIntroductionSound(next);
     if (videoRef.current) videoRef.current.muted = !next;
   };
@@ -188,11 +214,25 @@ function IdentDialog({ still, sound }: { still: boolean; sound: boolean }) {
         >
           <track kind="captions" src={CAPTIONS} srcLang="en" label="English" />
         </video>
+        {phase === "logo" ? (
+          <button type="button" className={styles.logo} ref={logoRef} onClick={play}>
+            <span className={styles.mark} aria-hidden="true">
+              <span />
+              <span />
+              <span />
+            </span>
+            <span className={styles.word}>Nexora AI</span>
+            <span className={styles.hint}>Click to start, with sound</span>
+          </button>
+        ) : null}
       </div>
 
       <div className={styles.bar}>
         <div className={styles.text}>
           {captions && cue && phase === "playing" ? <p className={styles.caption}>{cue}</p> : null}
+          {blocked && phase === "playing" ? (
+            <p className={styles.notice}>Click anywhere to turn the sound on.</p>
+          ) : null}
           {phase === "failed" ? (
             <p className={styles.notice}>The introduction video could not be played.</p>
           ) : null}
