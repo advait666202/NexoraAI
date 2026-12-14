@@ -259,6 +259,7 @@ export const mockApi: NexoraApi = {
 
   sendAssistantMessage: async (body, options = {}) => {
     options.onProgress?.({ stage: "routing" });
+    if (!body.goal) throw new ApiError("bad_response", null); // Mock answers only restate a goal's preview.
     const preview = await mockApi.previewPlan(body.goal, options.signal);
     options.onProgress?.({ stage: "answered", agents_used: [] });
     return mockAssistantReply(preview, body.goal);

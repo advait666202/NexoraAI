@@ -33,7 +33,7 @@ const COPY: Record<Decision, { action: string; confirm: string; consequence: str
     action: "Request changes",
     confirm: "Confirm request",
     consequence:
-      "Risk, portfolio and the critic run again once, then the plan comes back to you. This uses the run's one revision.",
+      "Risk, portfolio and the critic check the same goal again once. Your note is saved but does not change the figures. This uses the run's one revision.",
   },
 };
 
@@ -159,7 +159,7 @@ export function DecisionPanel({ run, onDecided }: { run: RunState; onDecided: (r
           Note <span className={styles.optional}>Optional</span>
         </label>
         <p id="decision-note-help" className={styles.help}>
-          Saved with your decision. With Request changes, say what should change.
+          Saved with your decision. A note does not change the figures: to change them, edit your goal and start a new analysis.
         </p>
         <textarea
           id="decision-note"
@@ -218,6 +218,11 @@ export function DecisionPanel({ run, onDecided }: { run: RunState; onDecided: (r
         </div>
       )}
 
+      <p className={styles.help}>
+        Want a different amount, timeframe, saving or risk level? <Link href="/setup">Edit your goal</Link> and start a
+        new analysis.
+      </p>
+
       {!canDecide ? (
         <p className={styles.help}>
           The buttons are available once both conditions above are met.
@@ -232,7 +237,7 @@ export function DecisionPanel({ run, onDecided }: { run: RunState; onDecided: (r
       ) : null}
       {phase.kind === "sent" && phase.decision === "changes" ? (
         <p className={styles.sent} role="status" ref={resultRef} tabIndex={-1}>
-          Changes requested. Risk, portfolio and the critic ran again; the plan below is the revised one.
+          Changes requested. Risk, portfolio and the critic ran again on the same goal.
         </p>
       ) : null}
 

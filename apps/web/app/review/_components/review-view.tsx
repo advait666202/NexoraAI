@@ -14,6 +14,7 @@ import { Tag } from "@/components/tag";
 import type { Evidence, RunState } from "@/lib/api/types";
 import { isNewsEvidence } from "@/lib/data-sources";
 import { formatAmount, formatProbability, formatRate, formatUtc } from "@/lib/format";
+import { sameGoal } from "@/lib/goal-form";
 import { goalTypeCopy } from "@/lib/goal-types";
 import { usePlan } from "@/lib/plan-context";
 import { riskRecordEvidence } from "@/lib/risk-evidence";
@@ -41,7 +42,7 @@ function runEvidence(run: RunState): Evidence[] {
  * shown as the API returned it.
  */
 export function ReviewView() {
-  const { runId } = usePlan();
+  const { runId, goal } = usePlan();
   const poll = useRunPolling(runId);
   const [decided, setDecided] = useState<RunState | null>(null);
   const run = decided && decided.run_id === runId ? decided : poll.run;
@@ -133,6 +134,12 @@ export function ReviewView() {
         <div className={styles.layout}>
           <div className={styles.content}>
             <Section id="goal" title="The goal">
+              {goal && !sameGoal(goal, run.goal) ? (
+                <p className={styles.note} role="status">
+                  <Tag kind="alert">Out of date</Tag> You have changed your goal since this analysis. Start a new
+                  analysis to update this review. <Link href="/setup">Go to setup</Link>
+                </p>
+              ) : null}
               <dl className={styles.facts}>
                 <Fact label="Planning for" value={goalTypeCopy(run.goal.goal_type)?.label ?? "Savings goal"} />
                 <Fact label="Goal, today's money" value={`${formatAmount(run.goal.target_amount)} AED`} num />

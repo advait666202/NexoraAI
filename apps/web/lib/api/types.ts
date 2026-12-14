@@ -358,7 +358,8 @@ export interface AssistantMessage {
 /** Body of POST /api/v1/assistant/messages. The last message must come from the user. */
 export interface AssistantRequest {
   run_id?: string | null;
-  goal: Goal;
+  /** Left out until a goal is set up; the reply then has no figures. */
+  goal?: Goal | null;
   /** Optional; when sent it must equal goal.goal_type (else 422). */
   goal_type?: GoalType | null;
   /** Oldest first, at most 20. */

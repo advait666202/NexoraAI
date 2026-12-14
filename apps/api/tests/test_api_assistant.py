@@ -380,7 +380,6 @@ def test_run_id_reaches_the_store_through_the_route(monkeypatch) -> None:
         {"goal": GOAL, "messages": [{"role": "user", "content": "hi"}] * 21},
         {"goal": GOAL, "messages": [{"role": "system", "content": "hi"}]},
         {"goal": {**GOAL, "goal_type": None}, "messages": [{"role": "user", "content": "hi"}]},
-        {"messages": [{"role": "user", "content": "hi"}]},
         {"goal": GOAL, "messages": [{"role": "user", "content": "hi"}], "extra": 1},
     ],
 )
@@ -518,3 +517,10 @@ def test_greetings_and_basic_terms_get_a_fixed_answer(message):
 @pytest.mark.parametrize("message", ["hi, which stock should I buy?", "what is my chance?"])
 def test_fixed_answers_only_match_the_whole_message(message):
     assert basics.reply_for(message) is None
+
+
+@pytest.mark.parametrize("message", ["hi", "What are my chances of reaching my goal?"])
+def test_the_chat_answers_before_a_goal_is_set_up(message):
+    body = {"messages": [{"role": "user", "content": message}]}
+    reply = answer(AssistantRequest.model_validate(body))
+    assert reply.text and not reply.figures

@@ -14,7 +14,7 @@ export interface AdvisorEntry {
   id: number;
   question: string;
   /** The goal the question was asked about. */
-  goal: Goal;
+  goal: Goal | null;
   status: "pending" | "done" | "error";
   reply: AssistantReply | null;
   error: string | null;
@@ -90,7 +90,7 @@ export function Advisor() {
           {
             run_id: plan.runId,
             goal: entry.goal,
-            goal_type: entry.goal.goal_type,
+            goal_type: entry.goal?.goal_type ?? null,
             messages: history(earlier, entry.question),
           },
           { signal: abort.signal, onProgress: (step) => setProgress(PROGRESS[step.stage] ?? PROGRESS.routing) },
@@ -112,7 +112,7 @@ export function Advisor() {
 
   const ask = useCallback(
     (question: string) => {
-      if (!plan.goal || busy) return;
+      if (busy) return;
       const entry: AdvisorEntry = {
         id: nextId.current++,
         question,
@@ -140,7 +140,7 @@ export function Advisor() {
   );
 
   const isStale = useCallback(
-    (entry: AdvisorEntry) => plan.goal !== null && !sameGoal(entry.goal, plan.goal),
+    (entry: AdvisorEntry) => entry.goal !== null && plan.goal !== null && !sameGoal(entry.goal, plan.goal),
     [plan.goal],
   );
 

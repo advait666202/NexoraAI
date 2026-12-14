@@ -63,7 +63,10 @@ class AssistantRequest(NexoraModel):
         max_length=100,
         description="The run the conversation is about, if a full analysis was started.",
     )
-    goal: Goal = Field(description="The goal on screen. Figures are computed for this goal.")
+    goal: Goal | None = Field(
+        default=None,
+        description="The goal on screen, if one is set up. Figures are computed only with a goal.",
+    )
     goal_type: GoalType | None = Field(
         default=None,
         description="What the goal is for. Optional; when sent it must equal goal.goal_type.",
@@ -77,7 +80,7 @@ class AssistantRequest(NexoraModel):
 
     @model_validator(mode="after")
     def _check_consistency(self) -> "AssistantRequest":
-        if self.goal_type is not None and self.goal_type != self.goal.goal_type:
+        if self.goal is not None and self.goal_type not in (None, self.goal.goal_type):
             raise ValueError("goal_type must equal goal.goal_type")
         if self.messages[-1].role != "user":
             raise ValueError("the last message must come from the user")
