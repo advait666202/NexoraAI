@@ -9,9 +9,8 @@
 
 POST /api/v1/runs runs the graph until the human_review interrupt, as section 7 of
 docs/Nexora_AI_Tech_Stack.md specifies; the decision route resumes it. Every figure comes from
-nexora.engine through the agents; no node invents a number. With USE_STUBS=1 the agents that
-are not built yet are replaced by the labelled stand-ins in nexora/agents/stubs.py; without
-it, an agent that is not built yet fails the run with a message that says so.
+nexora.engine through the agents; no node invents a number. Every agent is built; an agent
+that returns nothing (not built yet) fails the run with a message that says so.
 """
 
 from __future__ import annotations
@@ -116,7 +115,7 @@ def to_run_state(values: dict[str, Any]) -> RunState:
 
 def _agent(name: str) -> Callable[[RunState], Any]:
     """The real agent, or its development stand-in when USE_STUBS=1 and one exists."""
-    from nexora.agents import critic, fundamental, market, news, portfolio, profiling, risk, stubs
+    from nexora.agents import critic, fundamental, market, news, portfolio, profiling, risk
     from nexora.data import quality
 
     real: dict[str, Callable[[RunState], Any]] = {
@@ -129,9 +128,9 @@ def _agent(name: str) -> Callable[[RunState], Any]:
         "portfolio": portfolio.run_portfolio,
         "critic": critic.run_critic,
     }
-    stand_ins: dict[str, Callable[[RunState], Any]] = {
-        "quality": stubs.check_quality,
-    }
+    # Every agent is built, so no stand-in is left and USE_STUBS changes nothing. A future
+    # agent's stand-in goes in nexora/agents/stubs.py and here, until the agent is built.
+    stand_ins: dict[str, Callable[[RunState], Any]] = {}
     if get_settings().use_stubs and name in stand_ins:
         return stand_ins[name]
     return real[name]
@@ -151,8 +150,7 @@ def _call(name: str, state: GraphState) -> Any:
     result = _agent(name)(run_state)
     if result is None:
         raise AgentNotBuiltError(
-            f"the {LABELS[name]} agent is not built yet. Set USE_STUBS=1 to run with the "
-            "labelled development stand-ins."
+            f"the {LABELS[name]} agent is not built yet: it returned nothing."
         )
     run_id = state["run_id"]
     store = get_store()

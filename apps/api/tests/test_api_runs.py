@@ -128,9 +128,12 @@ def test_invalid_decision_is_422():
 
 
 def test_a_failed_run_is_still_created(monkeypatch):
-    # Stubs off: the research agents are not built yet, so the run fails, and says why.
+    # An agent that returns nothing (one not built yet) fails the run, and the run says why.
+    from nexora.agents import critic
+
     monkeypatch.setenv("USE_STUBS", "0")
     _reset()
+    monkeypatch.setattr(critic, "run_critic", lambda state: None)
     run_id = _start()
     body = client.get(f"/api/v1/runs/{run_id}").json()
     assert body["stage"] == "failed"

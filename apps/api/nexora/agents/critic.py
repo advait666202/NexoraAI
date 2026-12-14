@@ -24,8 +24,9 @@ without a revision, and the person sees them at review. Only issues that come wi
 revision name an agent, because the app shows that agent as asked to run again.
 
 Known limits are notes, not failures: the synthetic price series, unavailable news, missing
-company data and the fallbacks the risk and portfolio agents used. They are issues of type
-'other' with no agent.
+company data, data the quality gate passed but marked (out of date, a series too short to
+use, a unit it could not use) and the fallbacks the risk and portfolio agents used. They are
+issues of type 'other' with no agent.
 
 The optional language-model note. When a model key is set, the model writes one or two
 sentences reviewing the plan's caveats. It sees only check names and the notes' wording with
@@ -384,7 +385,11 @@ def _notes(state: RunState) -> list[str]:
     """Known limits of the data and the methods, shown to the person, never failures."""
     notes: list[str] = []
     quality = state.data_quality_report
-    notes += quality.licence_notes if quality else []
+    if quality is not None:
+        notes += quality.licence_notes
+        if quality.passed:  # a failed report is a failure, listed by _check_quality
+            notes += [f"Date check: {item}" for item in quality.stale_series]
+            notes += [*quality.missing_values, *quality.currency_issues]
     market = state.market_research
     notes += market.coverage_gaps if market else []
     fundamental = state.fundamental_analysis
