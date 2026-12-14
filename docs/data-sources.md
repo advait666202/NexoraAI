@@ -14,7 +14,7 @@ No paid plan or paid data vendor is used or proposed anywhere in this file.
 | Licensed companies, revoked licences, legal actions, violations 2020–2025 | SCA | PENDING | Fundamental Research, Critic | PENDING (Fundamental Research PR) |
 | UAE Market Intelligence | Ministry of Economy | PENDING | Market Research | Not used yet |
 | Prices and Indices, Money and Banking, National Accounts | Bayanat Economy category | PENDING (the dataset catalogue returned HTTP 500 when checked) | Market Research | Not used yet |
-| News | — | No news dataset is listed on Bayanat | News and Sentiment | PENDING (News PR) |
+| News headlines | NewsData.io (fallback source) | Not Bayanat: no news dataset is listed there. Free plan. | News and Sentiment | **Connected** (`nexora/data/newsdata.py`), with FinBERT for the scores |
 
 ## How Bayanat works
 
@@ -44,6 +44,15 @@ Checked 14 December 2026.
 ### SCA company data
 
 PENDING: checked in the Fundamental Research PR.
+
+### News: NewsData.io (fallback source) and FinBERT
+
+Checked 14 December 2026. Bayanat lists no news dataset, so this is a fallback source under section 3A.3: used only with `ENABLE_FALLBACK_SOURCES=1`.
+
+- **Free plan:** 200 credits a day (the API's own limit headers), no card. `content` and the AI fields are locked; only the headline, link, source and date are used. NewsData's blog says free-plan news is delayed 12 hours.
+- **Terms:** NewsData.io's terms ask for attribution; every evidence record carries it. Whether the free plan allows commercial use was not confirmed: check before any commercial use.
+- **Query:** English headlines naming the Abu Dhabi Securities Exchange or the Dubai Financial Market. Matches are by words, so some are only loosely about UAE markets.
+- **Scores:** FinBERT (`ProsusAI/finbert`) on Hugging Face Inference Providers, `HF_API_TOKEN`. Free accounts get a small monthly credit (about $0.10) with no overage charge. Without the token the agent reports `unavailable`.
 
 ## Decisions needed
 

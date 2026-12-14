@@ -266,10 +266,11 @@ class NewsResult:
 
 
 def read_news(goal: Goal) -> NewsResult:
-    """News feed stub. No news dataset is connected, so the status is 'unavailable'."""
+    """The chat fetches no news itself; headlines are read by the News agent in a run."""
     del goal
     return NewsResult(
         status="unavailable",
-        note="No news source is connected yet. The planned datasets do not include a news "
-        "feed, so the News and Sentiment agent reports 'unavailable' rather than guessing.",
+        note="This chat does not fetch news. The News and Sentiment agent reads headlines "
+        "during a full analysis, when a news source is set up; otherwise it reports "
+        "'unavailable' rather than guessing.",
     )

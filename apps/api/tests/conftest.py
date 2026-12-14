@@ -7,7 +7,8 @@ from pathlib import Path
 import httpx
 import pytest
 
-from nexora.data import worldbank
+from nexora.config import get_settings
+from nexora.data import finbert, newsdata, worldbank
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -28,3 +29,21 @@ def offline_world_bank(monkeypatch):
     worldbank._cache.clear()
     yield
     worldbank._cache.clear()
+
+
+def _no_network(request: httpx.Request) -> httpx.Response:
+    return httpx.Response(500, text="tests do not use the network")
+
+
+@pytest.fixture(autouse=True)
+def no_real_keys(monkeypatch):
+    """A developer's .env.local keys are never used by tests; news services are offline."""
+    for name in ("AI_GATEWAY_API_KEY", "NEWS_API_KEY", "HF_API_TOKEN"):
+        monkeypatch.setenv(name, "")  # set but empty, so .env.local cannot fill it in
+    monkeypatch.setattr(newsdata, "transport", httpx.MockTransport(_no_network))
+    monkeypatch.setattr(finbert, "transport", httpx.MockTransport(_no_network))
+    newsdata._cache.clear()
+    get_settings.cache_clear()
+    yield
+    newsdata._cache.clear()
+    get_settings.cache_clear()
