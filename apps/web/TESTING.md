@@ -776,11 +776,11 @@ Without a key the API has no headlines, so this check rewrote the run and eviden
 - **Report dropped the critic's finding type**, and never said "no findings" when there were none. It now matches Review, and also lists the quality gate's licence notes.
 - **Phone tables** squeezed the option names into a narrow column. They now keep a 36rem minimum and scroll inside their own frame, with the caption kept in view.
 
-### For Advait ([for A], drafted, not posted)
+### For Advait ([for A] issues, posted 2026-12-14)
 
-1. **Vercel preview access.** The pull requests show no Vercel check, and I cannot see the project, so end-to-end runs on the preview are not possible from my side. Please share the preview URL for #38 and the frontend PR, or add me to the Vercel project.
-2. **Per-step statuses (A4).** `POST /runs` returns only after the run reaches review, so the Analysis page cannot show progress while agents work.
-3. **`docs/api-examples.md` is out of date.** The route table still says "Not added yet" for the five run routes. The runs section says the portfolio `fallback_note` "says the optimiser is not built yet", but after #38 it explains the fixed allocations.
+1. **Vercel preview access** ([#41](https://github.com/advait666202/NexoraAI/issues/41)). The pull requests show no Vercel check, and I cannot see the project, so end-to-end runs on the preview are not possible from my side. Please share the preview URL for #38 and the frontend PR, or add me to the Vercel project.
+2. **Per-step statuses, A4** ([#42](https://github.com/advait666202/NexoraAI/issues/42)). `POST /runs` returns only after the run reaches review, so the Analysis page cannot show progress while agents work.
+3. **`docs/api-examples.md` is out of date** ([#43](https://github.com/advait666202/NexoraAI/issues/43)). The route table still says "Not added yet" for the five run routes. The runs section says the portfolio `fallback_note` "says the optimiser is not built yet", but after #38 it explains the fixed allocations.
 
 ### Checks
 
