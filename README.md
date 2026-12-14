@@ -37,7 +37,7 @@ pytest
 ruff check .
 ```
 
-Environment variables are listed in [.env.example](.env.example). Get the shared development values with `vercel env pull apps/api/.env.local`. Without them the API still runs: with no `DATABASE_URL` it uses an in-memory store, and with no `AI_GATEWAY_API_KEY` the LLM client returns placeholder text.
+Environment variables are listed in [.env.example](.env.example). Get the shared development values with `vercel env pull apps/api/.env.local`. Without them the API still runs: with no `DATABASE_URL` it uses an in-memory store, and with no `AI_GATEWAY_API_KEY` the LLM client returns placeholder text. Agent runs are different: they need `USE_STUBS=1` until the agents are built (see [Run everything together](#run-everything-together)).
 
 ## Database (Neon Postgres)
 
@@ -63,6 +63,15 @@ vercel dev         # or `vercel dev --local` to run without logging in
 ```
 
 Open http://localhost:3000. The page should say `API health: ok, version 0.1.0`.
+
+**Agent runs need `USE_STUBS=1` for now.** Most agents are still placeholders, so without it every run stops at its first step with `Investor Profiling: the Investor Profiling agent is not built yet`, and Analysis, Review and Evidence have nothing to show. The LangGraph orchestrator is not at fault. `vercel dev --local` pulls no environment variables, so put the switch in `apps/api/.env.local` (git ignores it; the API reads it when it starts), then restart `vercel dev`:
+
+```bash
+echo USE_STUBS=1 >> apps/api/.env.local                          # bash
+Add-Content -Encoding ascii apps/api/.env.local "USE_STUBS=1"    # PowerShell
+```
+
+With a linked `vercel dev` (no `--local`), a value from the Vercel Development environment wins over the file, so set `USE_STUBS=1` there instead. A run then reaches Review with 6 evidence records. The stand-ins in [apps/api/nexora/agents/stubs.py](apps/api/nexora/agents/stubs.py) are labelled as such: the market data is one synthetic series, `STUB-SYNTHETIC`, and its evidence says so. `USE_STUBS` is a local development switch (docs/Nexora_AI_Tech_Stack.md, section 3.5).
 
 **Windows, path with a space:** if `vercel dev` stops with `No dev server available for service "api"`, run it again with `--debug`. If the log says `Found uv at "C:\Users\Your Name\..." but could not run "uv --version"`, Vercel's Python builder is tripping over the space in the path. In PowerShell, put the short (no-space) form of uv's folder first on `PATH` for that session, then start `vercel dev` again:
 
