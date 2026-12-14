@@ -33,7 +33,8 @@ SYSTEM_PROMPT = (
 BANNED = re.compile(
     r"\d|%|\b(percent|per cent|hundred|thousand|million|billion|dirhams?|aed)\b|"
     r"\b(you should|you must|i recommend|i suggest|we recommend|my advice|guarantee\w*|"
-    r"risk[- ]free|will definitely|certain to)\b|"
+    r"you could|you can (start|invest|wait)|you might (want|consider|start|invest|wait)|"
+    r"consider \w+ing|it makes sense to|risk[- ]free|will definitely|certain to)\b|"
     r"\b(buy|sell|short)\b",
     re.IGNORECASE,
 )

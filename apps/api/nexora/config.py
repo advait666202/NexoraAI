@@ -23,6 +23,9 @@ API_DIR = Path(__file__).resolve().parent.parent
 # Fixed public addresses, not secrets.
 AI_GATEWAY_BASE_URL = "https://ai-gateway.vercel.sh/v1"
 DEFAULT_BAYANAT_BASE_URL = "https://bayanat.ae"
+# Used when LLM_API_KEY is set and LLM_BASE_URL / LLM_MODEL are not: Groq's free plan.
+DEFAULT_LLM_BASE_URL = "https://api.groq.com/openai/v1"
+DEFAULT_DIRECT_MODEL = "openai/gpt-oss-20b"
 
 
 def _first(env: Mapping[str, str], *names: str) -> str:
@@ -45,6 +48,8 @@ class Settings:
 
     ai_gateway_api_key: str = field(default="", repr=False)
     llm_model: str = ""
+    llm_api_key: str = field(default="", repr=False)
+    llm_base_url: str = DEFAULT_LLM_BASE_URL
     bayanat_base_url: str = DEFAULT_BAYANAT_BASE_URL
     bayanat_api_key: str = field(default="", repr=False)
     hf_api_token: str = field(default="", repr=False)
@@ -61,6 +66,8 @@ class Settings:
         return cls(
             ai_gateway_api_key=_first(env, "AI_GATEWAY_API_KEY"),
             llm_model=_first(env, "LLM_MODEL"),
+            llm_api_key=_first(env, "LLM_API_KEY"),
+            llm_base_url=_first(env, "LLM_BASE_URL") or DEFAULT_LLM_BASE_URL,
             bayanat_base_url=_first(env, "BAYANAT_BASE_URL") or DEFAULT_BAYANAT_BASE_URL,
             bayanat_api_key=_first(env, "BAYANAT_API_KEY"),
             hf_api_token=_first(env, "HF_API_TOKEN"),
@@ -76,8 +83,8 @@ class Settings:
 
     @property
     def llm_enabled(self) -> bool:
-        """False when AI_GATEWAY_API_KEY is empty: llm.py then returns placeholder text."""
-        return bool(self.ai_gateway_api_key)
+        """False when no model key is set: llm.py then returns placeholder text."""
+        return bool(self.llm_api_key or self.ai_gateway_api_key)
 
     @property
     def use_memory_store(self) -> bool:

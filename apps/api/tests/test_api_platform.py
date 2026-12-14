@@ -85,7 +85,7 @@ class _FakeCompletions:
 def _use(monkeypatch, settings, client=None):
     monkeypatch.setattr(llm, "get_settings", lambda: settings)
 
-    def fake_client(api_key):
+    def fake_client(api_key, base_url):
         if client is None:
             raise AssertionError("no model should be called")
         return client
@@ -152,3 +152,15 @@ def test_skeleton_module_imports_with_its_functions(module_name):
 
     for function_name in SKELETON[module_name]:
         assert callable(getattr(module, function_name)), f"{module_name}.{function_name}"
+
+
+def test_complete_calls_the_provider_directly_with_llm_api_key(monkeypatch):
+    completions = _FakeCompletions()
+    client = SimpleNamespace(chat=SimpleNamespace(completions=completions))
+    _use(monkeypatch, Settings(llm_api_key="gsk_test", ai_gateway_api_key="other"), client)
+
+    assert llm.complete("Explain compounding.", max_tokens=220) == "model reply"
+    call = completions.calls[0]
+    assert call["model"] == "openai/gpt-oss-20b"
+    assert call["reasoning_effort"] == "low"
+    assert call["max_tokens"] == 220 + llm.REASONING_HEADROOM

@@ -4,6 +4,12 @@ Ask Nexora (`POST /api/v1/assistant/messages`) works with no model: every answer
 
 The model is called through Vercel AI Gateway by [apps/api/nexora/llm.py](../apps/api/nexora/llm.py). It needs two server-side variables: `AI_GATEWAY_API_KEY` (secret) and `LLM_MODEL` (not secret). Neither is ever a `NEXT_PUBLIC_` variable, and neither is ever committed.
 
+## Using a Groq key instead
+
+Set `LLM_API_KEY` (a Groq key starts with `gsk_`) in `apps/api/.env.local` and in Vercel, and redeploy. Nothing else is needed: the address defaults to `https://api.groq.com/openai/v1` and the model to `openai/gpt-oss-20b`; `LLM_BASE_URL` and `LLM_MODEL` override them. `LLM_API_KEY` wins over `AI_GATEWAY_API_KEY`, so leave `LLM_MODEL` empty unless it names a model of that provider.
+
+Checked 14 December 2026 on a free key: the API's own limit headers showed 100 requests a day and 8,000 tokens a minute. Past the limit the chat falls back to its templates. The redacted question is sent to Groq.
+
 ## Guardrails (in [apps/api/nexora/assistant/phrasing.py](../apps/api/nexora/assistant/phrasing.py))
 
 - **The model never sees an amount.** It gets the topic, the option names and the question with every figure, number word and currency replaced by `[number]`. The goal's amounts are never sent.
