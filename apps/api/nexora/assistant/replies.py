@@ -11,7 +11,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
-from nexora.assistant import phrasing, tools
+from nexora.assistant import basics, phrasing, tools
 from nexora.assistant.router import route, tvm_focus
 from nexora.engine.timing import TIMING_KEYS
 from nexora.plan import planning_assumptions, preview_plan
@@ -497,11 +497,16 @@ def answer(
         _general(draft)
 
     llm_used = False
-    if topic != "refusal":
+    fixed = basics.reply_for(question) if topic == "general" else None
+    if fixed:
+        draft.paragraphs[:] = [fixed]
+    elif topic != "refusal":
         titles = [option.title for option in draft.options]
         explanation = phrasing.explain(topic, question, titles, complete=complete)
         if explanation:
             draft.use("llm_phrasing")
+            if topic == "general":
+                draft.paragraphs.clear()  # Answer the question, not the stock description.
             draft.paragraphs.append(explanation)
             llm_used = True
 

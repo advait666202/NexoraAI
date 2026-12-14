@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 
+from nexora.assistant import basics
 from nexora.schemas import AssistantTopic
 
 # Regulated advice and execution. Each pattern is matched on the lower-cased question.
@@ -99,6 +100,8 @@ def route(question: str) -> AssistantTopic:
     """The topic of a question. Regulated-advice requests return 'refusal'."""
     if is_regulated_advice(question):
         return "refusal"
+    if basics.reply_for(question):
+        return "general"
     text = question.lower()
     for topic, pattern in TOPIC_PATTERNS:
         if pattern.search(text):
