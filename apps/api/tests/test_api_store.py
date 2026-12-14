@@ -343,6 +343,47 @@ def test_postgres_holds_only_ciphertext_in_the_consent_store(pg_pool):
     assert b"balanced" not in row["goal_encrypted"]
 
 
+class _RecordingConnection:
+    """Stands in for a psycopg connection: records the SQL instead of running it."""
+
+    def __init__(self) -> None:
+        self.statements: list[str] = []
+
+    def transaction(self):
+        from contextlib import nullcontext
+
+        return nullcontext()
+
+    def execute(self, statement: str) -> None:
+        self.statements.append(statement)
+
+
+class _RecordingPool:
+    def __init__(self) -> None:
+        self.conn = _RecordingConnection()
+
+    def connection(self):
+        from contextlib import nullcontext
+
+        return nullcontext(self.conn)
+
+
+def test_make_store_creates_the_app_tables_when_it_opens_postgres(monkeypatch):
+    # No database needed: the pool records the SQL. The real tables are checked below
+    # against TEST_DATABASE_URL in CI.
+    pool = _RecordingPool()
+    monkeypatch.setattr(nexora.store, "open_pool", lambda url: pool)
+    settings = Settings(database_url="postgresql://example/db", goal_encryption_key=_key_text())
+
+    store = make_store(settings)
+
+    assert isinstance(store, PostgresStore)
+    created = " ".join(pool.conn.statements)
+    for table in TABLES:
+        assert f"CREATE TABLE IF NOT EXISTS {table}" in created
+    assert all("IF NOT EXISTS" in statement for statement in pool.conn.statements)
+
+
 @needs_postgres
 def test_make_store_uses_postgres_when_database_url_is_set(monkeypatch, pg_pool):
     urls = []
