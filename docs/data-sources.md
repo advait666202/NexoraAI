@@ -30,7 +30,7 @@ Checked 14 December 2026.
 
 - **ADX:** the Bayanat entry "Real Time data on Abu Dhabi Securities Exchange (ADX)" links to https://www.adx.ae/, the exchange's home page. There is no dataset, download or documented open API.
 - **DFM:** the Bayanat entry "Real-time DFM market data" links to https://www.dfm.ae/the-exchange/market-information/marketdata-providers. As the address says, this is DFM's list of licensed market-data providers, which are paid vendors. The page is behind a bot check, which was not bypassed.
-- **What Nexora does:** the Market Research agent reads DFM General Index daily closes from `apps/api/nexora/data/files/dfmgi_daily_close.csv`, exported by hand from [DFM's historical data page](https://www.dfm.ae/the-exchange/statistics-reports/historical-data/dfmgi) (487 closes, 2 January 2025 to 14 December 2026). To update it, export again, replace the file and redeploy. **DFM's terms for reuse and display have not been confirmed.** No price is generated: without the file there is no price series.
+- **What Nexora does:** the Market Research agent reads DFM General Index daily closes from `apps/api/nexora/data/files/dfmgi_daily_close.csv`, exported by hand from [DFM's historical data page](https://www.dfm.ae/the-exchange/statistics-reports/historical-data/dfmgi) (487 closes, 2 January 2025 to 14 December 2026). To update it, export again, replace the file and redeploy. **[DFM's disclaimer](https://marketwatch.dfm.ae/) requires advance written permission to copy, display or redistribute its data; none has been received.** No price is generated: without the file there is no price series.
 
 ### UAE consumer-price inflation: World Bank (connected)
 

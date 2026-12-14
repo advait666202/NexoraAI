@@ -50,8 +50,8 @@ MAX_DAILY_RETURN = 1.0  # a daily move above 100% means the returns are percenta
 MAX_INFLATION = 1.0  # inflation above 100% a year means the rate is a percentage
 
 DFM_NOTE = (
-    f"{dfm.PUBLISHER}: index closes downloaded from DFM's website. Terms for reuse and display "
-    "are not confirmed."
+    f"{dfm.PUBLISHER}: index closes downloaded from DFM's website. DFM requires written permission "
+    "for reuse and display; none has been received."
 )
 WORLD_BANK_NOTE = f"{worldbank.PUBLISHER}: CC BY 4.0. Attribution is given in each evidence record."
 CMA_NOTE = (

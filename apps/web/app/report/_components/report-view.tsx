@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { OptionTable, SavingTable } from "@/app/dashboard/_components/options-chapter";
-import { NewsDataCredit, SyntheticDataNote } from "@/components/data-notes";
+import { NewsDataCredit } from "@/components/data-notes";
 import { OutcomeFan } from "@/components/charts/outcome-fan";
 import { Reveal } from "@/components/motion/reveal";
 import { SplitWords } from "@/components/motion/split-words";
@@ -12,7 +12,7 @@ import { Tag } from "@/components/tag";
 import { api, isAbort } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/errors";
 import type { RunReport } from "@/lib/api/types";
-import { isNewsEvidence, isSyntheticSymbol, syntheticSymbols } from "@/lib/data-sources";
+import { isNewsEvidence } from "@/lib/data-sources";
 import { formatAmount, formatProbability, formatRate, formatUtc } from "@/lib/format";
 import { goalTypeCopy } from "@/lib/goal-types";
 import { usePlan } from "@/lib/plan-context";
@@ -65,12 +65,6 @@ export function ReportView() {
 
   const current = load && load.key === key ? load : null;
   const report = current?.status === "ready" ? current.report : null;
-  const synthetic = report
-    ? syntheticSymbols({ risk: report.risk_metrics, strategy: report.strategy_candidates })
-    : [];
-  const syntheticEvidence = report?.evidence.some(
-    (record) => isSyntheticSymbol(record.source_id) || isSyntheticSymbol(record.publisher),
-  );
 
   return (
     <Reveal className={shared.page}>
@@ -207,10 +201,6 @@ export function ReportView() {
 
           {report.risk_metrics ? (
             <Section id="risk" title="Risk">
-              <SyntheticDataNote
-                symbols={syntheticSymbols({ risk: report.risk_metrics })}
-                subject="These risk figures"
-              />
               <dl className={shared.figures}>
                 <Figure label="Volatility used" value={`${formatRate(report.risk_metrics.volatility_used)} a year`} />
                 <Figure
@@ -255,7 +245,6 @@ export function ReportView() {
                   <Tag kind="provisional">Fallback used</Tag> {report.strategy_candidates.fallback_note}
                 </p>
               ) : null}
-              <SyntheticDataNote symbols={synthetic} subject="These options" />
               <OptionTable options={report.strategy_candidates.options} benchmark={report.strategy_candidates.benchmark} />
               {report.strategy_candidates.saving_options.length ? (
                 <SavingTable options={report.strategy_candidates.saving_options} />
@@ -307,7 +296,6 @@ export function ReportView() {
           <Section id="sources" title="Sources">
             <p className={shared.muted}>
               {report.evidence.length} evidence record{report.evidence.length === 1 ? "" : "s"} back this report.
-              {syntheticEvidence ? " The price history among them is synthetic, not market data." : ""}
             </p>
             {report.evidence.some(isNewsEvidence) ? <NewsDataCredit /> : null}
             <Link href="/evidence" className={shared.secondaryLink}>
