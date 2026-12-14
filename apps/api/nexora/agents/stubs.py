@@ -4,31 +4,27 @@ One stand-in per agent, with the same name as the real function in
 docs/Nexora_AI_Tech_Stack.md, section 6.1, so the whole graph runs before the real agents and
 data are ready. They never pass themselves off as real data:
 
-- The market stand-in serves ONE synthetic price series, generated from a fixed seed, and its
-  evidence record says in so many words that it is synthetic and not market data.
 - Fundamental and news report nothing and say why (coverage gaps, 'unavailable').
 - Every figure in the portfolio stand-in comes from nexora.engine (risk metrics already in the
   state, TVM and the seeded Monte Carlo); nothing is invented.
 - The critic stand-in passes the plan and records, as an issue, that it is a stand-in.
 
-Profiling needs no data, so it has no stand-in: the real agent (agents/profiling.py) always runs.
+Profiling and market research have no stand-in: their real agents always run. Profiling
+needs no data; market research serves its own labelled synthetic price series (no open ADX or
+DFM feed exists) and World Bank inflation (agents/market.py).
 """
 
 from __future__ import annotations
 
 from datetime import UTC, datetime
 
-import numpy as np
-
+from nexora.agents.market import SYNTHETIC_SYMBOL
 from nexora.engine.monte_carlo import simulate
 from nexora.engine.tvm import required_monthly_saving
 from nexora.plan import planning_assumptions
 from nexora.schemas import (
     DataQualityReport,
-    Evidence,
     FundamentalAnalysis,
-    MarketResearch,
-    PriceSeries,
     RunState,
     SavingOption,
     SentimentEvidence,
@@ -39,58 +35,12 @@ from nexora.schemas import (
 )
 
 STUB_PUBLISHER = "Nexora AI (development stub)"
-STUB_SYMBOL = "STUB-SYNTHETIC"
-STUB_SERIES_LENGTH = 500
-STUB_SEED = 20261213
+STUB_SYMBOL = SYNTHETIC_SYMBOL  # the market agent's labelled synthetic series
 STUB_NOTE = "Development stub (USE_STUBS=1): no Bayanat data is connected."
 
 
 def _now() -> datetime:
     return datetime.now(UTC)
-
-
-def synthetic_series() -> PriceSeries:
-    """500 synthetic daily returns from a fixed seed. Never market data, and labelled as such."""
-    rng = np.random.default_rng(STUB_SEED)
-    returns = rng.normal(loc=0.0003, scale=0.0095, size=STUB_SERIES_LENGTH)
-    prices = 100.0 * np.cumprod(1.0 + returns)
-    return PriceSeries(
-        symbol=STUB_SYMBOL,
-        last_price=float(prices[-1]),
-        data_date=_now().date(),
-        daily_returns=[float(r) for r in returns],
-    )
-
-
-def run_market(state: RunState) -> MarketResearch:
-    """One labelled synthetic benchmark series, so the risk agent has returns to model."""
-    del state
-    at = _now()
-    series = synthetic_series()
-    return MarketResearch(
-        assets=[],
-        benchmarks=[series],
-        inflation_rate=None,
-        risk_free_rate=None,
-        coverage_gaps=[
-            STUB_NOTE,
-            f"{STUB_SYMBOL} is a synthetic series made from a fixed seed, not market data.",
-            "No inflation or risk-free rate source is connected; "
-            "the planning assumptions are used.",
-        ],
-        evidence=[
-            Evidence(
-                source_id="stub:market:synthetic-series",
-                claim=f"{STUB_SYMBOL}: {STUB_SERIES_LENGTH} synthetic daily returns "
-                f"(seed {STUB_SEED}). Not market data.",
-                source_name="Development stub: synthetic price series",
-                publisher=STUB_PUBLISHER,
-                url=None,
-                retrieved_at=at,
-                data_date=series.data_date,
-            )
-        ],
-    )
 
 
 def run_fundamental(state: RunState) -> FundamentalAnalysis:

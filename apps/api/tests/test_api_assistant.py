@@ -136,6 +136,7 @@ def test_datasets_and_news_never_invent_data() -> None:
     assert datasets["topic"] == "datasets"
     assert datasets["figures"] == [] and datasets["citations"] == []
     assert "not connected yet" in datasets["text"]
+    assert "not available as open data; a labelled synthetic series" in datasets["text"]
     assert "https://bayanat.ae/en/Real-Time-Data" in datasets["text"]
 
     news = ask("Is there any news about the market?")

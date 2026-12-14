@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import pytest
 
-from nexora.agents import stubs
+from nexora.agents import market, stubs
 from nexora.config import get_settings
 from nexora.orchestrator import (
     DecisionRejectedError,
@@ -82,12 +82,12 @@ def test_plan_simulation_matches_the_preview():
     assert run.monte_carlo_result.p_goal_nominal == preview.p_goal_nominal
 
 
-def test_stub_data_is_labelled_as_synthetic():
+def test_synthetic_prices_are_labelled_as_synthetic():
     run = start_run(BASE_CASE)
-    market = run.market_research
-    assert [series.symbol for series in market.benchmarks] == [stubs.STUB_SYMBOL]
-    assert any("not market data" in gap for gap in market.coverage_gaps)
-    (record,) = market.evidence
+    research = run.market_research
+    assert [series.symbol for series in research.benchmarks] == [market.SYNTHETIC_SYMBOL]
+    assert any("not market data" in gap for gap in research.coverage_gaps)
+    record = next(e for e in research.evidence if e.source_id == "market:synthetic-series")
     assert "synthetic" in record.source_name.lower()
     assert record.url is None
     assert "synthetic" in " ".join(run.data_quality_report.licence_notes).lower()
@@ -171,7 +171,7 @@ def test_validation_that_did_not_pass_cannot_be_approved(monkeypatch):
 
 
 def test_quality_gate_stops_a_run_without_data(monkeypatch):
-    monkeypatch.setattr(stubs, "run_market", lambda state: MarketResearch(coverage_gaps=["none"]))
+    monkeypatch.setattr(market, "run_market", lambda state: MarketResearch(coverage_gaps=["none"]))
     run = start_run(BASE_CASE)
     assert run.stage == "failed"
     assert run.error.startswith("Quality gate")
@@ -201,7 +201,7 @@ def test_without_stubs_an_agent_that_is_not_built_fails_the_run(monkeypatch):
 def test_evidence_is_saved_in_the_store():
     run = start_run(BASE_CASE)
     stored = {record.source_id for record in get_store().list_evidence(run.run_id)}
-    assert "stub:market:synthetic-series" in stored
+    assert "market:synthetic-series" in stored
     assert get_store().load_goal(run.run_id) == BASE_CASE
     nodes = [entry.node for entry in get_store().list_audit_entries(run.run_id)]
     assert {

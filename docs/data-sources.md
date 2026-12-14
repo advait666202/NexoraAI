@@ -1,21 +1,51 @@
 # Data sources: what each dataset really provides
 
-Checked on 12–13 December 2026 (UTC) by opening each page, its downloads and, where one exists, its API. This file answers section 3A.2 of [Nexora_AI_Tech_Stack.md](Nexora_AI_Tech_Stack.md). The resource GUIDs we use are in [apps/api/nexora/data/bayanat_resources.json](../apps/api/nexora/data/bayanat_resources.json).
+This file answers section 3A.2 of [Nexora_AI_Tech_Stack.md](Nexora_AI_Tech_Stack.md). Each entry was checked by opening the page and, where one exists, calling its API. Only what was actually checked is written here; the rest is marked **PENDING**.
 
 No paid plan or paid data vendor is used or proposed anywhere in this file.
 
 ## Summary
 
-PENDING
+| Dataset | Publisher | Open data? | Used by | Status |
+|---|---|---|---|---|
+| Real-time market data | ADX | **No.** Bayanat links to the ADX home page only. | Market Research, Risk | Not available. A labelled synthetic series is used. |
+| Real-time market data | DFM | **No.** Bayanat links to DFM's list of licensed (paid) market-data providers. | Market Research, Risk | Not available. A labelled synthetic series is used. |
+| UAE data: consumer-price inflation | World Bank | **Yes.** Open API, no key, CC BY 4.0. | Market Research | **Connected** (`nexora/data/worldbank.py`). |
+| Licensed companies, revoked licences, legal actions, violations 2020–2025 | SCA | PENDING | Fundamental Research, Critic | PENDING (Fundamental Research PR) |
+| UAE Market Intelligence | Ministry of Economy | PENDING | Market Research | Not used yet |
+| Prices and Indices, Money and Banking, National Accounts | Bayanat Economy category | PENDING (the dataset catalogue returned HTTP 500 when checked) | Market Research | Not used yet |
+| News | — | No news dataset is listed on Bayanat | News and Sentiment | PENDING (News PR) |
 
 ## How Bayanat works
 
-PENDING
+Checked 14 December 2026.
+
+- **The Real-Time Data page** (https://bayanat.ae/en/Real-Time-Data) is a list of links. Most go to other government sites. It holds no market data itself.
+- **The API** `GET https://bayanat.ae/api/DatasetResources/GetDatasetResource` answers HTTP 200 with an empty body when no resource id is given. It is only useful for resources hosted on Bayanat itself, which the market entries are not.
+- **Licence:** Bayanat's *Copyright and Data Licensing* page (last updated 14 May 2026) puts datasets on the portal under **CC BY 4.0**. Required attribution: "Data source: Bayanat Portal – UAE Open Data Platform (https://bayanat.ae/en)", with a link to the dataset page where possible. Its *Terms and Conditions* (last updated 1 June 2026) say the data is provided "as is", with no guarantee of accuracy or continuous availability.
 
 ## The datasets on the plan
 
-PENDING
+### ADX and DFM real-time market data: not available as open data
+
+- **ADX:** the Bayanat entry "Real Time data on Abu Dhabi Securities Exchange (ADX)" links to https://www.adx.ae/, the exchange's home page. There is no dataset, download or documented open API.
+- **DFM:** the Bayanat entry "Real-time DFM market data" links to https://www.dfm.ae/the-exchange/market-information/marketdata-providers. As the address says, this is DFM's list of licensed market-data providers, which are paid vendors. The page is behind a bot check, which was not bypassed.
+- **What Nexora does:** the Market Research agent (`apps/api/nexora/agents/market.py`) gives the risk agent one **synthetic** series, `SYNTHETIC-SERIES`: 500 daily returns from a fixed seed. Its symbol, a coverage gap and its evidence record (publisher "Nexora AI (synthetic data, not market data)") all say it is not market data. Scraping the exchanges' websites is not open data and is not done.
+
+### UAE consumer-price inflation: World Bank (connected)
+
+- **Source:** the Bayanat entry "UAE Data – the world bank" links to https://data.worldbank.org/country/AE.
+- **API:** `GET https://api.worldbank.org/v2/country/ARE/indicator/FP.CPI.TOTL.ZG?format=json`. No key. JSON: `[metadata, rows]`, one row per year, `value` in percent.
+- **Latest value (checked 14 December 2026):** 1.25% for 2025. Dataset last updated 11 November 2026. Annual, so a year's value appears months after the year ends.
+- **Licence:** CC BY 4.0 (World Bank Data Catalog, public licences page). Attribution is in each evidence record.
+- **How it is used:** `MarketResearch.inflation_rate`, as a decimal, with an evidence record (`market:inflation:ARE:<year>`). If the API fails, the last good value from the past day is served; with none, `inflation_rate` is `None` and a coverage gap says why. Tests use the saved response in `apps/api/tests/fixtures/worldbank/` and never call the API.
+- **Not yet used by the engine:** the TVM and Monte Carlo figures still use the planning assumption of 3% inflation (`nexora/plan.py`). See *Decisions needed*.
+
+### SCA company data
+
+PENDING: checked in the Fundamental Research PR.
 
 ## Decisions needed
 
-PENDING
+1. **Inflation in the engine.** The World Bank puts UAE inflation at 1.25% for 2025. The plan assumes 3%. Keep 3% (it matches the interim report's base case and every test), or move the run to the World Bank figure? Moving it changes every headline figure and must be agreed with Alex.
+2. **Market prices.** No open ADX or DFM price history exists. The tech stack's fallback sources (section 3A.3) are off by default and each needs its own key and your approval. Without one, the demo runs on the labelled synthetic series.
