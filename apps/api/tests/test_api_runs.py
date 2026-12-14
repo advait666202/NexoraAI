@@ -128,7 +128,7 @@ def test_invalid_decision_is_422():
 
 
 def test_a_failed_run_is_still_created(monkeypatch):
-    # Stubs off: profiling is not built yet, so the run fails, and says why.
+    # Stubs off: the research agents are not built yet, so the run fails, and says why.
     monkeypatch.setenv("USE_STUBS", "0")
     _reset()
     run_id = _start()
