@@ -6,6 +6,8 @@ The full plan is in [docs/Nexora_AI_Tech_Stack.md](docs/Nexora_AI_Tech_Stack.md)
 
 Presenting? [docs/demo-script.md](docs/demo-script.md) is the five-minute walkthrough of the live site, with what to click, what to say and the honest limits.
 
+Demo Link: https://nexora-ai-rho-ten.vercel.app/
+
 ## Lanes
 
 Each path has exactly one owner. Edit only your own lane; if you need something from another lane, open an issue titled `[for A]`, `[for B]` or `[for C]`.
